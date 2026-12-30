@@ -41,7 +41,7 @@ export function arrangeTopRail(root) {
   ctl.setAttribute("aria-label", "Open, save and export");
   bar.append(ctl);
   for (const id of TOP_RIGHT) { const b = bar.querySelector(`[data-cmd="${id}"]`) ?? bar.querySelector(`[data-top="${id}"]`); if (b) { b.remove(); ctl.append(b); } }   // in order
-  const frames = bar.querySelector('[aria-label="Frames"]');
+  const frames = bar.querySelector('[aria-label="Cycles"]');
   if (frames) { frames.remove(); frames.className = (frames.className ?? "").replace(/\bfe-group-end\b/, "").trim(); bar.prepend(frames); }
   for (const g of bar.querySelectorAll(".fe-group")) if (g !== ctl && !g.children.length && !g.classList?.contains?.("fe-rail-menus") && !(g.className ?? "").includes("fe-rail-menus")) g.remove();
   // STAB2: Keys and the rest stay with the tools; only the right group is pushed to the edge.
@@ -55,7 +55,7 @@ const NAME_MIN = 80;
 export function centreTools(bar) {
   const name = bar.querySelector(".fe-name"), end = bar.querySelector(".fe-rail-ctl");
   if (!bar.getBoundingClientRect || !bar.clientWidth || !end?.getBoundingClientRect) return;
-  const kids = [...bar.children], from = Math.max(kids.indexOf(name), kids.findIndex((k) => k.getAttribute("aria-label") === "Frames"));
+  const kids = [...bar.children], from = Math.max(kids.indexOf(name), kids.findIndex((k) => k.getAttribute("aria-label") === "Cycles"));
   const mids = kids.slice(from + 1, kids.indexOf(end)).filter((g) => g.classList.contains("fe-group"));
   for (const g of mids) g.style.marginLeft = "";
   if (name) name.style.width = "";

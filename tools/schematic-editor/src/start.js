@@ -7,7 +7,7 @@ export const CHOICES = [
   { id: "open", key: "3" },
 ];
 
-export const EXAMPLE_STATUS = "A full adder to start: step through its eight frames with ◀ ▶, or open Timing Diagram.";
+export const EXAMPLE_STATUS = "A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.";
 export const EMPTY_STATUS = "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.";
 
 /** "chooser" only when nothing was opened by link and there is no autosave; otherwise the figure loads as before. */

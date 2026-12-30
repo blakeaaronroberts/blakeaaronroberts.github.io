@@ -13,8 +13,8 @@ const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title:
 // WB2.1: the Timing Diagram step points at its tab; its body is a new string, not approved by Blake.
 export function tourSteps({ timing }) {
   if (timing) return [
-    { id: "frames", target: ".fe-stepper", place: "below", title: "Step through the frames", body: "A full adder to start: step through its eight frames with ◀ ▶." },
-    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight frames, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it", restore: "viewfigure" },
+    { id: "frames", target: ".fe-stepper", place: "below", title: "Step through the cycles", body: "A full adder to start: step through its eight cycles with ◀ ▶." },
+    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight cycles, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it", restore: "viewfigure" },
     ELEMENTS,
   ];
   return [

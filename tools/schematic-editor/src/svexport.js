@@ -77,12 +77,12 @@ export function testbenchScenario(doc, pack, circuit = exportCircuitOf(doc, pack
   const scenario = { schema: "scenario/0.2", id: `${circuit.id}_tb`, circuit: `${circuit.id}.json`, inputs, steps: [] };
   if (frames.length > 1) {
     const net = networkOf(doc, pack);
-    scenario.steps = frames.map((f, i) => ({ duration: TB_STEP, values: inputLevels(inputs, net, f.levels), label: f.name ?? `Frame ${i}` }));
+    scenario.steps = frames.map((f, i) => ({ duration: TB_STEP, values: inputLevels(inputs, net, f.levels), label: f.name ?? `Cycle ${i}` }));
   } else if (!circuitOf(doc, pack).stateful && inputs.length && inputs.length <= TB_ROWS_MAX) {
     scenario.steps = [...Array(1 << inputs.length)].map((_, r) => ({ duration: TB_STEP,
       values: Object.fromEntries(inputs.map((id, k) => [id, String((r >> (inputs.length - 1 - k)) & 1)])) }));
   } else {
-    return { problems: [{ where: circuit.id, construct: "testbench", message: `capture frames first: the testbench steps through the frames (every input row is used only for a combinational circuit with 1 to ${TB_ROWS_MAX} inputs)` }] };
+    return { problems: [{ where: circuit.id, construct: "testbench", message: `capture cycles first: the testbench steps through the cycles (every input row is used only for a combinational circuit with 1 to ${TB_ROWS_MAX} inputs)` }] };
   }
   // A level holds until the step that changes it, so each step after the first lists only what changes.
   scenario.steps = scenario.steps.map((step, k) => k === 0 ? step

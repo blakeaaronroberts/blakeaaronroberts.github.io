@@ -5,7 +5,7 @@
 import { CHOICES, choiceForKey } from "./start.js";
 
 const TEXT = {
-  example: ["Full adder example", "Eight frames and a timing diagram"],
+  example: ["Full adder example", "Eight cycles and a timing diagram"],
   empty: ["Empty figure", "Place elements, press W to wire"],
   open: ["Open…", "A saved .json or an SVG"],
 };

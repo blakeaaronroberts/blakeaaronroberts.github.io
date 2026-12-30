@@ -89,13 +89,13 @@ export function lendToolbar(element, key) {
   const lent = [], tagged = [];
   const place = (g) => { g.dataset.tb = key; g.classList.add("fe-mod-pane"); g.hidden = !toolbarShows(key, view); lent.push(g); };
   const before = [...bar.children].find((g) => g.getAttribute("aria-label") === "File") ?? null;
-  for (const g of [...own.children].filter((x) => ["Tool", "Edit", "Clipboard", "View"].includes(x.getAttribute("aria-label")))) {
+  for (const g of [...own.children].filter((x) => ["Tool", "Edit", "Clipboard", "View", "Machine menus"].includes(x.getAttribute("aria-label")))) {
     place(g); before ? before.before(g) : bar.append(g); bar.watchGroup?.(g);
   }
   const files = element.ownerDocument.createElement("div");
   files.className = "fe-group"; files.setAttribute("role", "group"); files.setAttribute("aria-label", W.diagramFile);
   for (const id of ["open", "saveProject", "saveJson"]) { const b = own.querySelector(`[data-cmd="${id}"]`); if (b) files.append(b); }
-  if (files.children.length) {
+  if (files.children.length && key === "blocks") {   // the State Machine tab keeps the circuit's Open, New and Save
     for (const id of ["open", "new", "save"]) {
       const b = bar.querySelector(`[data-cmd="${id}"]`);
       if (b) { b.dataset.tb = "circuitfile"; b.hidden = !toolbarShows("circuitfile", view); tagged.push(b); }

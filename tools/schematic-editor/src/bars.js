@@ -7,9 +7,9 @@ export const AUTOSAVE_OFF = "Autosave is off: this browser will not store the fi
 /** The zoom readout: 100% is the opening view, 20 screen pixels to the module (0.05 modules to the pixel). */
 export const zoomText = (scale) => `${Math.round(0.05 / scale * 100)}%`;
 /** "Frame 3/8": `selected` is the frame shown, `count` how many frames the figure has (frame 0 included). */
-export const frameText = (selected, count) => count ? `Frame ${Math.max(0, selected)}/${count - 1}` : "No frames";
+export const frameText = (selected, count) => count ? `Cycle ${Math.max(0, selected)}/${count - 1}` : "No cycles";
 /** The part after the stepper's number input: "/8". */
-export const frameTotalText = (count) => count ? `/${count - 1}` : "no frames";
+export const frameTotalText = (count) => count ? `/${count - 1}` : "no cycles";
 /** "Snap ½" or "Snap 1": `grid` is 1 for half a module (the default), 2 for a whole one. */
 export const gridText = (grid) => `Snap ${grid === 2 ? "1" : "½"}`;
 export const figureName = (title) => title?.trim() || UNTITLED;

@@ -46,7 +46,7 @@ export function slideDeck({ source, slide, frames = 0, selected = -1, perFrame =
   const wanted = slide.kmapOutputs ? kmaps.filter((o) => slide.kmapOutputs.includes(o)) : kmaps;
   if (Array.isArray(slide.tableOutputs) && truth) notes.push("the truth table's choice of outputs");
   const count = perFrame && frames > 0 ? frames : 1;
-  if (perFrame && !frames) notes.push("frames: the circuit has none, so one slide");
+  if (perFrame && !frames) notes.push("cycles: the circuit has none, so one slide");
   const dropped = new Set();
   const slides = [];
   for (let i = 0; i < count; i++) {

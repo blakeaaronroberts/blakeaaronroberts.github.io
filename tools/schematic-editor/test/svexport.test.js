@@ -239,7 +239,7 @@ Deno.test("refusals come back as problems with a reason, and nothing is download
   const doc = opened(await imported(ENREG, "enreg"));
   const tb = testbenchFile(doc, pack);   // storage and no frames
   assertEquals(tb.text, undefined);
-  assert(/capture frames first/.test(tb.problems[0].message), tb.problems[0].message);
+  assert(/capture cycles first/.test(tb.problems[0].message), tb.problems[0].message);
   const loose = D.parse(JSON.stringify({ schema: "circuit/0.3", id: "loose", grid_cm: 0.25,
     elements: [{ id: "g1", type: "and_gate", at: [0, 0] }], ports: [{ id: "y", dir: "out", at: [8, 0] }], wires: [{ id: "w1", from: "g1.Y", to: "y" }], nets: {} })).doc;
   const m = moduleFile(loose, pack);

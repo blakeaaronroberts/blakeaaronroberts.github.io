@@ -61,9 +61,7 @@ export const machinePane = {
   title: S.machine,
   html(doc) {
     const m = doc.machine;
-    return sel("Type", "kind", [["moore", "Moore"], ["mealy", "Mealy"]], m.kind)
-      + inp("Inputs", "inputs", m.inputs.join(", ")) + inp("Outputs", "outputs", m.outputs.join(", "))
-      + sel("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), m.reset)
+    return inp("Inputs", "inputs", m.inputs.join(", ")) + inp("Outputs", "outputs", m.outputs.join(", "))
       + flagFixes(doc);
   },
   onField: null,   // below, shared with Options
@@ -99,8 +97,7 @@ export const encodingPane = {
   html(doc) {
     let err = "", bits = [];
     try { bits = encode(D.toFsm(doc)).bits; } catch (e) { err = String(e.message ?? e); }
-    return sel("Encoding", "encoding", [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]], doc.machine.encoding?.type ?? "binary")
-      + doc.states.map((s) => inp(s.id, `code:${s.id}`, D.codeOf(doc, s.id))).join("") + inp(S.bits, "bits", bits.join(", ")) + (err ? hint(err) : "");
+    return doc.states.map((s) => inp(s.id, `code:${s.id}`, D.codeOf(doc, s.id))).join("") + inp(S.bits, "bits", bits.join(", ")) + (err ? hint(err) : "");
   },
   onField(doc, name, value) {
     if (name === "bits") { const r = D.setBits(doc, value); return r.error ? { refused: r.error } : r.doc; }

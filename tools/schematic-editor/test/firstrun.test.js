@@ -9,12 +9,12 @@ import { assertEquals } from "./helpers.js";
 const memory = (init = {}) => { const m = new Map(Object.entries(init)); return { get: (k) => m.get(k) ?? null, set: (k, v) => { m.set(k, v); return true; }, m }; };
 
 Deno.test("the frame readout: Frame n/last, and No frames when there are none", () => {
-  assertEquals(frameText(0, 9), "Frame 0/8");
-  assertEquals(frameText(3, 9), "Frame 3/8");
-  assertEquals(frameText(-1, 9), "Frame 0/8", "no frame selected shows frame 0");
-  assertEquals(frameText(0, 0), "No frames");
+  assertEquals(frameText(0, 9), "Cycle 0/8");
+  assertEquals(frameText(3, 9), "Cycle 3/8");
+  assertEquals(frameText(-1, 9), "Cycle 0/8", "no frame selected shows frame 0");
+  assertEquals(frameText(0, 0), "No cycles");
   assertEquals(frameTotalText(9), "/8");
-  assertEquals(frameTotalText(0), "no frames");
+  assertEquals(frameTotalText(0), "no cycles");
 });
 
 Deno.test("the grid readout names the step: ½ by default, 1 for a whole module", () => {

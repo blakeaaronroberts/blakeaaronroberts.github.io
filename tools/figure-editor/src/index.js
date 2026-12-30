@@ -24,7 +24,7 @@ import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { embedPanel, layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
-import { legacy, MODULES } from "./modules.js";
+import { legacy, MODULES, lendToolbar } from "./modules.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
@@ -45,7 +45,10 @@ export const parts = {
   sim: { mount: async (...a) => (await import("../../simulator/src/index.js")).mount(...a) },   // PERF2: loaded on the Simulator section's first use
   blocks: legacy.blocks,   // BUG25: the host's hook for the diagram in the project ZIP (diagram.json); the tab itself is a module (modules.js)
   interface: legacy.interface,   // BUG25: no longer a view of the diagram: a form-tool module (modules.js)
-  fsm: { mount: async (...a) => (await import("../../fsm-editor/src/index.js")).mount(...a), codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
+  fsm: { mount: async (element, options) => {
+      const tool = await (await import("../../fsm-editor/src/index.js")).mount(element, options), giveBack = lendToolbar(element, "fsm"), owned = tool.destroy?.bind(tool);   // the Workbench's one top bar
+      return Object.assign(tool, { destroy() { giveBack(); owned?.(); } });
+    }, codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
@@ -78,7 +81,7 @@ export function shell(tg, tabKeys = REAL) {
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Timing views", tg.timingviews ?? "", false, "timingviews")}${group("Tool", tg.tool, false, "tool")}${group("Edit", tg.edit, false, "edit")}${group("Clipboard", tg.clipboard, false, "clipboard")}${group("View", tg.view, false, "view")}${group("Part grid: snap step for parts", tg.grid, false, "grid")}
       ${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
+      <div class="fe-group fe-group-end" role="navigation" aria-label="Cycles">${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
