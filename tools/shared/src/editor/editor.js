@@ -14,6 +14,7 @@ import { editableName } from "../shell.js";
 import { createTypesetQueue } from "./typeset.js";
 import { bindKeys } from "./keys.js";
 import { createStore } from "./store.js";
+import { STRINGS as SHARED } from "../strings.js";
 import { createExports } from "./exports.js";
 import { createExportWindow } from "./shell/export-window.js";
 import { coreExportProvider } from "./shell/export-provider.js";
@@ -30,6 +31,8 @@ const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1;
 /** onField may return the next document, or {doc, selection} (the selection to hold after the edit, as a rename needs). */
 const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+const fillKey = (text, v) => text.replace(/\{(key|message)\}/g, (_, k) => v[k] ?? "");
 
 export function createEditor(root, config, options = {}) {
   const { format, units = {}, kinds, connect, modes = [], buttons: extraButtons = [], strings = {} } = config;
@@ -198,9 +201,17 @@ export function createEditor(root, config, options = {}) {
   // ---- wire-style connect (connect.wire): click a port, the rubber follows the pointer, click the other; drag works too ----
   function cancelWire() { if (!wiring) return false; wiring = hover = null; return true; }
   const toGrid = (p) => (grid ? p.map((v) => Math.round(v / grid) * grid) : p.map(Math.round));
+  /** End the wire on empty canvas at p, where the tool allows it (connect.freeAt); a wire that began free needs a port. */
+  function endFree(p) {
+    const { from, via } = wiring, to = from.free ? null : connect.freeAt?.(doc, p, { mode });
+    if (!to) { if (strings.connectMiss) say(strings.connectMiss); return; }
+    wiring = hover = null;
+    join(from, to, via);
+  }
   function addCorner(p) {
     const q = toGrid(p), last = wiring.via[wiring.via.length - 1];
     if (!last || last[0] !== q[0] || last[1] !== q[1]) wiring.via.push(q);
+    else if (connect.freeAt) { wiring.via.pop(); endFree(p); render(); return; }   // the same spot twice (a double click) ends the wire there
     overlay.innerHTML = overlayMarkup();
   }
   function join(from, to, via = []) {
@@ -325,7 +336,7 @@ export function createEditor(root, config, options = {}) {
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
     if (m?.down && m.down(modeCtx(), p, e) !== false) return;   // a mode with no `down`, or one returning false, leaves the press to the default handling
-    const port = connect?.portAt(doc, p, { mode, selection });
+    const port = connect?.portAt(doc, p, { mode, selection }) ?? connect?.freeAt?.(doc, p, { mode, start: true });
     if (port) { gesture.begin("connect", null, { from: port, at: p, to: null, screen: [e.clientX, e.clientY], moved: false, shift: e.shiftKey }); hover = null; render(); return; }
     const one = single(), px = camera.cam.scale;
     const grab = one && (kinds[one.kind].handles?.(doc, one.id) ?? []).find((h) => within(p, { min: [h.p[0] - HANDLE_PX * px, h.p[1] - HANDLE_PX * px], max: [h.p[0] + HANDLE_PX * px, h.p[1] + HANDLE_PX * px] }));
@@ -380,6 +391,7 @@ export function createEditor(root, config, options = {}) {
         return select(!top ? sel.none() : ctx.shift ? sel.toggle(selection, top.kind, top.id) : sel.only(top.kind, top.id));
       }
       if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null, via: [] }; render(); return; }   // a click: the wire stays on the pointer
+      if (!ctx.to && !ctx.from.free) ctx.to = connect.freeAt?.(doc, ctx.at, { mode }) ?? null;
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
       join(ctx.from, ctx.to);
     } else if (did) changed();
@@ -423,6 +435,7 @@ export function createEditor(root, config, options = {}) {
     handle: (a, e) => (typeof a === "string" ? actions[a](e) : actions[a.action](a, e)),
     letter: (e) => {
       if (e.key === "?") { shell.keys.toggle(); return; }
+      if (e.key === "Enter" && wiring && connect.freeAt) { endFree(wiring.at); render(); return; }   // as the schematic: Enter ends the wire where it is
       const m = modes.find((x) => x.key && x.key === e.key.toLowerCase());
       if (m && !e.ctrlKey && !e.metaKey) setMode(m.id);
       else config.key?.(e, { ...modeCtx(), setMode });
@@ -513,7 +526,8 @@ export function createEditor(root, config, options = {}) {
 
   // ---- start ----
   const saved = store.read();
-  if (saved) { try { doc = format.parse(saved); } catch { /* a bad saved file starts empty */ } }
+  // A saved document that will not open (damaged, or from a newer version) is moved aside before anything can write over it.
+  if (saved) { try { doc = format.parse(saved); } catch (e) { const key = store.setAside(saved); say(fillKey(key ? SHARED.savedAside : SHARED.savedBlocked, { key, message: e.message }), true); } }
   stops.push(store.attach(d.defaultView, d));
   camera.applyCamera();
   fitView();

@@ -8,7 +8,7 @@
 //     ctx      { block: name of the block this section is about, if any }
 import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
-import { parseName, project } from "../../block-diagram/src/index.js";
+import { isFree, parseName, project } from "../../block-diagram/src/index.js";
 import { interfaceName, readDiagram, readInterfaces, readRequirements } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 
@@ -33,6 +33,10 @@ const figure = (doc, view, file, caption, id) => {
 };
 
 const text = (v) => cell(v?.text ?? "");
+/** The name of an open arrow's free end ("" for an arrow between blocks). */
+const openName = (e) => [e.from, e.to].filter(isFree).map((end) => end.name.trim())[0] ?? "";
+/** The end the arrow points at, as the shared reader has it: "start" is drawn backwards. */
+const headOf = (e) => (e.arrows === "start" ? e.from : e.to);
 /** What one arrow shows: its interface (when linked and found) or its own props. rows: [property, why, how]. */
 function arrowInterface(e, set, doc) {
   const i = e.interfaceId && set?.interfaces?.find((x) => x.id === e.interfaceId);
@@ -40,17 +44,20 @@ function arrowInterface(e, set, doc) {
     const rows = i.properties.filter((p) => String(p.name ?? "").trim()).map((p) => [`${cell(p.name)} = ${cell(p.value)}`, text(p.why), text(p.how)]);
     return { name: e.label?.text?.trim() || interfaceName(i, readDiagram(doc)), rows, linked: true };
   }
-  return { name: e.label?.text?.trim() || "", rows: Object.entries(e.props ?? {}).filter(([k]) => k.trim()).map(([k, v]) => [`${cell(k)} = ${cell(v)}`, "", ""]), linked: false };
+  return { name: e.label?.text?.trim() || openName(e), open: !e.label?.text?.trim(), rows: Object.entries(e.props ?? {}).filter(([k]) => k.trim()).map(([k, v]) => [`${cell(k)} = ${cell(v)}`, "", ""]), linked: false };
 }
 
 function interfaceTables(doc, edges, direction, notes, set) {
-  const out = [];
+  const out = [], ids = new Set();
   for (const e of edges) {
     const a = arrowInterface(e, set, doc), name = a.name || "unnamed interface";
     if (!a.name) notes.push(S.note.unnamed);
-    else if (!a.linked && !parseName(name)) notes.push(fill(S.note.badName, { name }));
+    else if (!a.linked && !a.open && !parseName(name)) notes.push(fill(S.note.badName, { name }));
     if (a.rows.length < MIN_PROPERTIES) notes.push(fill(S.note.fewProps, { name, n: a.rows.length, min: MIN_PROPERTIES }));
-    out.push([`Table: Interface ${name} (${direction(e)}) {#tbl:if-${slug(name)}}`, "",
+    let id = slug(name);
+    for (let k = 2; ids.has(id); k++) id = `${slug(name)}_${k}`;   // two arrows may share a name; a table id may not repeat
+    ids.add(id);
+    out.push([`Table: Interface ${name} (${direction(e)}) {#tbl:if-${id}}`, "",
       "| Interface property | Why is this property this value? | How do you know it will be met? |", "| :--- | :--- | :--- |",
       ...(a.rows.length ? a.rows.map((r) => `| ${r[0]} | ${r[1]} | ${r[2]} |`) : ["|  |  |  |"])].join("\n"));
   }
@@ -86,7 +93,7 @@ const A = {
     if (!src.diagram) return none(MISSING.diagram);
     const { inside, edges } = systemEdges(src.diagram), notes = [];
     if (!edges.length) return none(S.note.noCrossing);
-    return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(e.to.block) ? "input" : "output"), notes, src.interfaces), figures: [], notes };
+    return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(headOf(e).block) ? "input" : "output"), notes, src.interfaces), figures: [], notes };
   },
   "block-diagram"(src, ctx) {
     if (!src.diagram) return none(MISSING.diagram);
@@ -101,7 +108,7 @@ const A = {
     if (!b) return none(ctx.block ? fill(S.note.noBlockNamed, { name: ctx.block }) : S.note.pickInterfaces);
     const edges = src.diagram.edges.filter((e) => e.from.block === b.id || e.to.block === b.id), notes = [];
     if (!edges.length) return none(fill(S.note.noInterfaces, { name: b.name || b.id }));
-    return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes, src.interfaces), figures: [], notes };
+    return { body: interfaceTables(src.diagram, edges, (e) => (headOf(e).block === b.id ? "input" : "output"), notes, src.interfaces), figures: [], notes };
   },
 };
 

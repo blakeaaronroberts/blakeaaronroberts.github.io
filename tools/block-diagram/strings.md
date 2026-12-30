@@ -45,7 +45,7 @@ Place {name}
 Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.
 
 ### `STRINGS.hintConnect`
-Drag from one port to another to join them.
+Drag from one port to another to join them. Drag from a port to empty canvas, or the other way, for an open arrow.
 
 ### `STRINGS.none`
 Nothing selected. Select a block or an edge to edit its labels.
@@ -68,14 +68,17 @@ Port removed.
 ### `STRINGS.edgeAdded`
 Edge added.
 
+### `STRINGS.openAdded`
+Open arrow added. Name its free end in the Selection pane.
+
 ### `STRINGS.cleared`
 Cleared.
 
 ### `STRINGS.connectStart`
-Start the edge on a port.
+Start the edge on a port or on empty canvas, not inside a block.
 
 ### `STRINGS.connectMiss`
-Drop the edge on another port.
+Drop the edge on another port. One end may be on empty canvas, clear of every block.
 
 ### `STRINGS.blockRemoved`
 Block removed.
@@ -145,6 +148,9 @@ Text
 
 ### `STRINGS.labelTex`
 LaTeX
+
+### `STRINGS.freeName`
+Free end (outside the system)
 
 ### `STRINGS.interfaceId`
 Interface (id)

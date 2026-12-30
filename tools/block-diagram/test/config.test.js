@@ -1,6 +1,6 @@
 // EC1.8: the Block Diagram's configuration of the shared editor core, on a DOM stand-in. No browser, no MathJax.
 import * as D from "../src/doc.js";
-import { config } from "../src/config.js";
+import { config, STRINGS } from "../src/config.js";
 import { createEditor } from "../../shared/src/editor/editor.js";
 import { client, mouse, page } from "./dom.js";
 
@@ -73,13 +73,13 @@ Deno.test("connect: drag from a port to another is one edge and one Undo; a miss
   const { p, m, ed } = mounted();
   const t = twoBlocks(); load(ed, t.doc); p.press("Connect");
   const from = D.portPoint(ed.doc, t.a, t.pa).at, to = D.portPoint(ed.doc, t.b, t.pb).at;
-  m.down(100, 100); eq(p.status().textContent, "Start the edge on a port."); m.up();
+  m.down(30, 30); eq(p.status().textContent, STRINGS.connectStart); m.up();
   m.down(...from); m.move(...to); m.up();
   eq(ed.doc.edges.length, 1); eq([ed.doc.edges[0].from.port, ed.doc.edges[0].to.port], [t.pa, t.pb]);
   eq(sel(ed).edge, [ed.doc.edges[0].id]); eq(p.status().textContent, "Edge added.");
   ed.undo(); eq(ed.doc.edges.length, 0);
-  m.down(...from); m.move(150, 150); m.up();
-  eq(ed.doc.edges.length, 0); eq(p.status().textContent, "Drop the edge on another port.");
+  m.down(...from); m.move(230, 30); m.up();   // inside a block: no port there, and no free end either
+  eq(ed.doc.edges.length, 0); eq(p.status().textContent, STRINGS.connectMiss);
   m.down(...from); m.move(...from); m.up(); eq(ed.doc.edges.length, 0, "a port to itself is no edge");
 });
 

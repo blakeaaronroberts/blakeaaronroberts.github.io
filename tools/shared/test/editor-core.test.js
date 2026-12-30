@@ -201,3 +201,34 @@ Deno.test("BUG41: canUndo and canRedo follow the history", () => {
   eq([ed.canUndo, ed.canRedo], [true, false]);
   ed.undo(); eq([ed.canUndo, ed.canRedo], [false, true]);
 });
+
+/** Run f with a stand-in localStorage holding `kept`; `full` refuses every write. */
+function withStorage(kept, f, full = false) {
+  const real = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const store = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { if (full) throw new Error("full"); kept[k] = v; } };
+  Object.defineProperty(globalThis, "localStorage", { value: store, configurable: true });
+  try { f(kept); } finally { if (real) Object.defineProperty(globalThis, "localStorage", real); else delete globalThis.localStorage; }
+}
+const oneBox = () => ({ ...newDoc(), boxes: [{ id: 1, name: "", x: 0, y: 0 }], next: 2 });
+
+Deno.test("a saved document that will not open is kept under another key and said; the next edit does not lose it", () => {
+  withStorage({ "t/block-diagram": "{not a file" }, (kept) => {
+    const { p, ed } = mounted({ storage: "t/" });
+    eq(ed.doc.boxes.length, 0);
+    assert(p.status().textContent.includes("t/block-diagram.unreadable"), p.status().textContent);
+    ed.commit(oneBox()); ed.destroy();
+    eq(kept["t/block-diagram.unreadable"], "{not a file"); eq(JSON.parse(kept["t/block-diagram"]).boxes.length, 1);
+    kept["t/block-diagram"] = "{another"; mounted({ storage: "t/" }).ed.destroy(); mounted({ storage: "t/" }).ed.destroy();
+    eq([kept["t/block-diagram.unreadable"], kept["t/block-diagram.unreadable-2"], kept["t/block-diagram.unreadable-3"]], ["{not a file", "{another", undefined], "no copy is replaced, none is made twice");
+  });
+});
+
+Deno.test("no room for the copy: the saved text stays as it was, nothing is written over it, and the message says so", () => {
+  const kept = { "t/block-diagram": "{not a file" };
+  withStorage(kept, () => {
+    const { p, ed } = mounted({ storage: "t/" });
+    assert(p.status().textContent.includes("no copy"), p.status().textContent);
+    Object.defineProperty(globalThis, "localStorage", { value: { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } }, configurable: true });
+    ed.commit(oneBox()); ed.destroy(); eq(kept, { "t/block-diagram": "{not a file" });
+  }, true);
+});

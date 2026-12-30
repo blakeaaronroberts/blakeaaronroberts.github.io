@@ -5,7 +5,7 @@
 //   system        one block (the document title) and the blocks tagged "external"; only edges that cross the boundary
 //   architecture  every block and every interface
 //   block         one block, the blocks it joins to, and the edges between them
-import { block, migrateBlock, setEdgeLabel } from "./doc.js";
+import { block, freeSide, isFree, migrateBlock, portPoint, setEdgeLabel } from "./doc.js";
 
 export const EXTERNAL = "outside";   // a block whose tag is this lies outside the system ("external" is still read)
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
@@ -24,9 +24,9 @@ export function parseName(text) {
 /** The type of an interface edge: the third part of its label, or the whole label when it does not follow the rule yet. "" with no label. */
 export const typeOf = (e) => (e.label ? parseName(e.label.text)?.type ?? e.label.text : "");
 
-/** The full name an edge has for `type`, from the current block names (a blank block name falls back to its id). */
+/** The full name an edge has for `type`, from the current block names (a blank block name falls back to its id, a blank free end to "outside"). */
 export function fullName(doc, e, type) {
-  const name = (end) => { const b = block(doc, end.block); return part(b?.name, end.block); };
+  const name = (end) => { if (isFree(end)) return part(end.name, EXTERNAL); const b = block(doc, end.block); return part(b?.name, end.block); };
   return `${name(e.from)}_${name(e.to)}_${type}`;
 }
 
@@ -50,6 +50,8 @@ function blockView(doc, id) {
   return { ...doc, blocks: doc.blocks.filter((b) => ids.has(b.id)), edges };
 }
 
+const FREE_OUT = 80;   // how far a free end is from the system block, at least (px)
+
 function systemView(doc) {
   const inner = doc.blocks.filter((b) => !external(b)), outer = doc.blocks.filter(external);
   const inside = new Set(inner.map((b) => b.id));
@@ -59,7 +61,7 @@ function systemView(doc) {
   const w = inner.length ? Math.max(140, Math.max(...xs) - x) : 140, h = inner.length ? Math.max(80, Math.max(...ys) - y) : 80;
   const cx = x + w / 2, cy = y + h / 2, want = [];
   for (const e of crossing) {
-    const out = inside.has(e.from.block) ? e.to.block : e.from.block, o = block(doc, out);
+    const out = inside.has(e.from.block) ? e.to : e.from, o = isFree(out) ? { x: out.at[0], y: out.at[1], w: 0, h: 0 } : block(doc, out.block);
     const dx = o.x + o.w / 2 - cx, dy = o.y + o.h / 2 - cy;
     const horizontal = Math.abs(dx) / w > Math.abs(dy) / h;
     const side = horizontal ? (dx > 0 ? "e" : "w") : dy > 0 ? "s" : "n";
@@ -74,7 +76,12 @@ function systemView(doc) {
   const sys = migrateBlock({ id: SYSTEM_ID, shape: "box", x, y, w, h, name: doc.title, tag: "", desc: "", link: "", ports: ports.map(({ id, side, t }) => ({ id, side, t })) });
   const edges = crossing.map((e) => {
     const q = ports.find((p) => p.edge === e.id), end = { block: SYSTEM_ID, port: q.id };
-    return { ...e, from: inside.has(e.from.block) ? end : e.from, to: inside.has(e.to.block) ? end : e.to };
+    const r = { ...e, from: inside.has(e.from.block) ? end : e.from, to: inside.has(e.to.block) ? end : e.to }, side = freeSide(r);
+    if (!side) return r;
+    // An open arrow runs straight out of its pin, its free end clear of the system block wherever it was among the blocks inside.
+    const { via: _, ...open } = r, { at, dir } = portPoint({ blocks: [sys] }, SYSTEM_ID, q.id), far = r[side].at;
+    const out = Math.max(FREE_OUT, (far[0] - at[0]) * dir[0] + (far[1] - at[1]) * dir[1]);
+    return { ...open, [side]: { ...r[side], at: [at[0] + dir[0] * out, at[1] + dir[1] * out] } };
   });
   return { ...doc, blocks: [sys, ...outer], edges };
 }
