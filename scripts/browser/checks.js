@@ -1,9 +1,10 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: Slides (SLIDESBUG); 38: the interface of an open arrow. 39: maths with other hosts blocked (F26m). 51: Markdown to LaTeX (MDTEX2). 60: State Machine run and gap fixes (FSM2). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: Slides (SLIDESBUG); 38: the interface of an open arrow. 39: maths with other hosts blocked (F26m). 51: Markdown to LaTeX (MDTEX2). 60: State Machine run and gap fixes (FSM2). 40 to 50: checks-merged.js. Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // 80: Schematic Editor records kept by id (SCHFIX). 70, 71: Timing Diagram and Calculate (TIMFIX).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
+import { mergedChecks } from "./checks-merged.js";
 import { PAGES, open, ready, tab } from "./lib.js";
 
 const ADDER = "?open=examples/full-adder-levels.json";
@@ -643,3 +644,4 @@ export const checks = {
     const a = await levels(); t.ok(a.S?.length > 0 && !wrong(a).length, `${id}: A ${a.A} B ${a.B} Cin ${a.Cin} gives S ${a.S} Cout ${a.Cout}; wrong at steps ${wrong(a)}`);
   })],
 };
+Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));
