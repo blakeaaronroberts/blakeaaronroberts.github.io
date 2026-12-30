@@ -15,6 +15,7 @@ const root = `http://127.0.0.1:${port}/tools/slides/`;
 
 // Count add/remove on the page targets, labelled by whether a Slides script is anywhere in the call stack (first frames only: see check below).
 const SPY = String.raw`(() => {
+  if (window !== top) return;   // in the preview frame the spy kept its mouse listeners from working
   const live = new Map(), fns = new WeakMap(), add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
   const page = (t) => t === window || t === document || t === document.body || t === document.head || t === document.documentElement;
   const id = (t, type, fn, o) => (t === window ? "window" : t.nodeName) + "|" + type + "|" + (typeof o === "boolean" ? o : !!o?.capture) + "|" + String(fns.get(fn));
@@ -75,10 +76,13 @@ try {
   ok(await page.eval(`document.querySelector(".slides-source").value.includes("theme: scenario")`), "the deck uses the built theme");
   ok(await page.eval(`!document.querySelector("dialog[open]")`), "no modal dialog for the theme builder");
   await page.eval(`document.querySelector("[data-add-box]").click()`);
-  await page.sleep(500);
+  await page.waitFor(`!document.querySelector("[data-print]").disabled`);   // drawn
   ok(await page.eval(`document.querySelector(".slides-source").value.includes('class="sbox"')`), "Add box writes a box");
   const pv = `document.querySelector("iframe.slides-preview").contentDocument`;
-  await page.eval(`(() => { const d = ${pv}, b = d.querySelector(".sbox"), r = b.getBoundingClientRect(); b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: r.left + 5, clientY: r.top + 5, button: 0 })); d.defaultView.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })); })()`);
+  ok(await page.eval(`(${pv}.querySelector(".sbox")?.getBoundingClientRect().width ?? 0) > 0`), "the new box shows on the slide in view");
+  // A real press on the box.
+  const at = await page.eval(`(() => { const f = document.querySelector("iframe.slides-preview"); f.scrollIntoView({ block: "center" }); const o = f.getBoundingClientRect(), r = ${pv}.querySelector(".sbox").getBoundingClientRect(); return [o.left + f.clientLeft + r.left + 5, o.top + f.clientTop + r.top + 5]; })()`);
+  await page.click(...at);
   ok((await page.eval(`${pv}.querySelectorAll(".md-handle").length`)) === 4, "a selected box shows four handles");
   await page.eval(`window.slidesTool.destroy()`);
   await page.sleep(300);

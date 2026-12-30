@@ -11,7 +11,6 @@ export const SLIDE_ICONS = {
   savedeck: ICONS.projectzip,
   savefolder: '<path d="M2 4h4l1.5 2H14v7H2z"/><path d="M8 7.5v4M6.2 9.8L8 11.5l1.8-1.7"/>',
   single: '<path d="M2 4h12v8H2z"/>',
-  list: '<path d="M4 2h8v3H4zM4 6.5h8v3H4zM4 11h8v3H4z"/>',
   slides: '<path d="M2 3h12v8H2zM5 14h6M8 11v3"/>',
   source: '<path d="M3 4h10M3 7h7M3 10h10M3 13h5"/>',
   both: '<path d="M2 3h12v10H2zM8 3v10M4 6h2M4 8.5h2"/>',

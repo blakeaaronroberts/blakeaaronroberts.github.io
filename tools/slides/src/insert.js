@@ -46,7 +46,7 @@ export function classify(lines) {
 }
 
 const clamp = (text, offset) => Math.max(0, Math.min(Number(offset) || 0, text.length));
-const lineAt = (lines, offset) => { let n = 0; while (n + 1 < lines.length && lines[n + 1].at <= offset) n++; return n; };
+export const lineAt = (lines, offset) => { let n = 0; while (n + 1 < lines.length && lines[n + 1].at <= offset) n++; return n; };
 
 /** The slide holding the caret: { index (0-based), first, last (its line numbers, breaks excluded), lines, kind }. A caret on a break belongs to the slide above. */
 export function slideAt(text, offset) {
