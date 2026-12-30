@@ -43,3 +43,7 @@ This feedback **supersedes** the earlier BD4 choice of one 247 px side pane widt
 
 - The complaint is the icon strip that opens the selection pane, not the pane. Panes must scale to their content per tool; the top bar and icon strip stay persistent.
 - REVFIX-E merges together with REVFIX-L, after its browser check.
+
+## Status
+
+UXFB1a: review stop 2026-12-30, branch uxfb1a f0178039. No new on-screen strings (tab tips reuse tab titles). Check 29 skipped.
