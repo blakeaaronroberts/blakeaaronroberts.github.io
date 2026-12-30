@@ -1,11 +1,11 @@
-# Gameplan (2026-12-29)
+# Gameplan (2026-12-30)
 
-**Where we are:** Pushed: Block Diagram hotfix (panes, Workbench top bar, open arrows, interface editing), FSM label spacing, Doc Generator dropdowns, adder page (placeholder intro), Slides toolbar icons, CI test steps.
+**Where we are:** Pushed: ten audit-fix branches, then Slides, editor, toy, K-map and minimiser fixes (`ac08e53d`, model-v0.21.2). Browser checks 55 passed, 0 failed, picture check skipped.
 
-**Next:** Slides dead Markdown box (on branch slidesbug, unfinished); Block Diagram extras; full browser check run on main.
+**Next:** UXFB1 (your picture review, `docs/batches/UXFB1.md`): shell and panes first, then prompts and outputs, dark mode and setup-hold.
 
-**Later:** baseline pictures (check 29), interface set per diagram, parked branches (keep f21, ex1c; salvage ex1d, uxrev5, mdtex line), MathJax self-host, FSM2 remainder.
+**Later:** REVFIX (converter citation build error, MathJax hang), EDFIX2, SITEFIX (MathJax extensions), TIMFIX2, design brainstorm, Slides features, fresh baseline pictures.
 
-**Needs you:** adder page intro; D1 deck facts; look at new Slides toolbar and Doc Generator dropdowns; approve new strings.
+**Needs you:** cap stored Conway runs (50?); "X or Z" note wording; adder page intro; D1 deck facts; edit new strings.
 
-**Known issues:** Slides Markdown box does nothing (live); Interface Definition and Block Diagram share one interface set per browser.
+**Known issues:** side panes too wide and some top bars clip; timing diagrams stay light in dark mode.
