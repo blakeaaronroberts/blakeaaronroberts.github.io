@@ -1,5 +1,5 @@
 // The Workbench's Function section: the Truth Table, K-map and Boolean Solver (Algebra) modules (through their index.js,
-// tool interface 1) and Function Lab's Circuit view, kept on one function. The function either follows the circuit (the Circuit Analyzer computes it) or was written by hand, and
+// tool interface 1) and a drawn Circuit view, kept on one function. The function either follows the circuit (the Circuit Analyzer computes it) or was written by hand, and
 // then it is saved with the figure; the host (the Schematic Editor) holds both, so Undo covers either.
 //
 //   const section = await mount(element, { circuit, written, write, build, status }); section.refresh()
@@ -11,7 +11,7 @@ import * as analyzer from "../../logic/analyze/src/index.js";
 import * as truthTable from "../../logic/truth-table/src/index.js";
 import * as kmap from "../../logic/kmap/src/index.js";
 import * as solver from "../../logic/solver/src/index.js";
-import { mountView } from "../../logic/function-lab/src/views.js";
+import { typesetSvg } from "../../shared/src/logic/svgmath.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
 import { equationsOf } from "../../shared/src/logic/machine.js";
 import { compareFunctions, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
@@ -178,13 +178,37 @@ export async function mount(element, host) {
     return true;
   }
 
-  /** Function Lab's Circuit view in the shape of a module; its gate style is the bar's. */
-  async function drawn(el, slot) {
-    const controls = make("div");
-    const view = await mountView("circuit", el, { schemaUrl, exportSlot: slot, controlSlot: controls });
+  /** The Circuit view, as Function Lab draws it: the gates in the bar's style, and the Circuit Analyzer's reading of them. */
+  async function drawn(el) {
+    const picture = make("div", { className: "fl-drawing" }), reading = make("div");
+    el.append(picture, reading);
+    const tool = await analyzer.mount(reading, { chrome: false, features: ["analyze.export"], examples: [] });
+    reading.querySelector(".ts-toolbar")?.remove();
+    let drawing = 0, pack = null;
+    async function draw(text, names) {
+      const mine = ++drawing;
+      try {
+        const { loadPack, parseCircuit, convertHandLevels, resolveLogic, texNeeded, exportSvg } = await import("../../schematic-editor/src/index.js");
+        const base = new URL("../../schematic-editor/symbol-pack/", import.meta.url);
+        pack ??= loadPack(async (path) => { const r = await fetch(new URL(path, base)); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); });
+        const symbols = await pack, doc = resolveLogic(convertHandLevels(parseCircuit(text).doc, symbols), symbols), typeset = new Map();
+        await typesetSvg(texNeeded(doc, symbols), typeset);
+        const svg = exportSvg(doc, symbols, { typeset, preserveLevels: true });
+        if (mine === drawing) picture.replaceChildren(make("img", { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, alt: `Gate circuit of ${names}` }));
+      } catch (e) {
+        if (mine === drawing) picture.replaceChildren(make("p", { className: "an-error", role: "alert", textContent: `No drawing: ${e.message}` }));
+      }
+    }
     return {
-      load(_format, text) { slot?.replaceChildren(); const own = controls.querySelector("select"); if (own) own.value = style.value; return view.load(text); },
-      on() {}, destroy: () => view.destroy(),
+      load(_format, text) {
+        const list = functionsOf(text);
+        let circuit;
+        try { circuit = JSON.stringify(buildCircuit(list, { style: style.value })); }
+        catch (e) { picture.replaceChildren(make("p", { className: "an-error", textContent: e.message })); return { shown: false, message: e.message }; }
+        draw(circuit, list.map(nameOf).join(", "));
+        return tool.load("circuit", circuit);
+      },
+      on() {}, destroy: () => tool.destroy(),
     };
   }
 
@@ -211,7 +235,7 @@ export async function mount(element, host) {
     tabs.append(tab);
     // The view's copy and export controls go to the host's Results pane, shown with the view.
     const slot = host.exportSlot ? host.exportSlot.appendChild(make("div", { hidden: true })) : null;
-    const view = { id, element: el, tab, slot, key: null, tool: module ? await module.mount(el, { schemaUrl, exportSlot: slot, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) : await drawn(el, slot) };
+    const view = { id, element: el, tab, slot, key: null, tool: module ? await module.mount(el, { schemaUrl, exportSlot: slot, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) : await drawn(el) };
     // The solver and the analyzer take no export slot: their button bars are moved there as they are drawn.
     if (slot && (id === "solver" || id === "circuit")) {
       view.observer = new MutationObserver(() => { const bars = el.querySelectorAll(".an-bar"); if (bars.length) slot.replaceChildren(...bars); });
