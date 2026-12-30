@@ -34,14 +34,14 @@ const FORM = /^(input|select|textarea)$/i;
  * other key (the tool's letter map); `ctx()` gives { selected }; `space(held)` hears Space go down and up (pan by drag).
  * Keys typed into form controls are left alone. Returns the stop function.
  */
-export function bindKeys(target, { handle, letter, ctx = () => ({}), space }) {
+export function bindKeys(target, { handle, letter, ctx = () => ({}), space, skip }) {
   const down = (e) => {
-    if (FORM.test(e.target?.tagName ?? "")) return;
+    if (FORM.test(e.target?.tagName ?? "") || skip?.(e)) return;
     if (e.key === " " && !e.ctrlKey && !e.metaKey) { e.preventDefault?.(); if (!e.repeat) space?.(true); return; }
     const a = keyAction(e, ctx());
     if (a) { e.preventDefault?.(); handle(a, e); } else letter?.(e);
   };
-  const up = (e) => { if (e.key === " ") space?.(false); };
+  const up = (e) => { if (e.key === " " && !skip?.(e)) space?.(false); };
   target.addEventListener("keydown", down);
   target.addEventListener("keyup", up);
   return () => { target.removeEventListener("keydown", down); target.removeEventListener("keyup", up); };

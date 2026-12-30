@@ -70,7 +70,7 @@ export function mountPanes(ctx) {
   const RAIL = true;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
   const setOpen = (el, yes) => { if (el.matches("details")) el.open = yes; else el.toggleAttribute("data-open", yes); };
-  // SHELL5: the properties pane (.fe-right) is a rail pane (key "selection") that opens apart from the flyout: never closed by adopt, saved in float.props.
+  // SHELL5: the properties pane (.fe-right) is a rail pane (key "selection") that opens in place of the flyout (BDHOT1), saved in float.props.
   const rightEl = ctx.rightEl ?? root.querySelector(".fe-right");
   const propsDesc = () => (rightEl?.dataset.views ? [{ el: rightEl, key: rightEl.dataset.pane ?? "selection", title: rightEl.dataset.title ?? "", icon: rightEl.dataset.icon || undefined, views: rightEl.dataset.views.split(" "), group: false, present: true, props: true }] : []);
   const paneDescs = () => [...leftEl.children].filter((el) => el.matches("[data-views], .fe-warnings")).map((el) => {
@@ -89,13 +89,14 @@ export function mountPanes(ctx) {
   function selectionChanged() {}
   let railSig = "", railLayoutSig = "", railPush = false;
   const props = rightEl && propsDesc().length ? mountProps({ editor, rightEl, leftEl, strip: root.querySelector(".fe-strip"), grip: root.querySelector('[data-resize="right"]'), rail, life, save: saveOptions,
-    sync: () => { if (props?.isOpen() && sameSide()) closeFly(); railSync(); }, otherWidth: () => (editor.dataset.fly === "open" ? leftEl.getBoundingClientRect?.().width || 0 : 0), doc,
+    inView: () => listedNow().some((p) => p.el === rightEl), elsewhere: () => { const p = listedFly().find((x) => x.key === "selection"); if (p) railToggle(p.key); return !!p; },
+    sync: () => { if (props?.isOpen() && replaces()) closeFly(); railSync(); }, doc,
     returnTo: () => railEl.querySelector(`[data-pane="${rightEl.dataset.pane}"]`) ?? railEl.querySelector("button") }) : null;
-  // STAB2 A4: one pane per side. The Selection pane is always at the right, so docked right the flyout and it close each other.
-  const sameSide = () => !!props && fl.dock === "right" && (editor.clientWidth || 1280) >= SINGLE_BELOW && listedNow().some((p) => p.el === rightEl);
+  // BDHOT1: the Selection pane docks on the flyout's side, whichever that is, and the two replace each other (not on a phone, which has no docking).
+  const replaces = () => !!props && (editor.clientWidth || 1280) >= SINGLE_BELOW && listedNow().some((p) => p.el === rightEl);
   const flyOpen = () => listedFly().some((p) => isOpen(p.el));
   function closeFly() { if (!flyOpen()) return; for (const p of listedFly()) setOpen(p.el, false); railRecord(); }
-  function yieldProps() { if (flyOpen() && sameSide() && props.isOpen()) props.toggle(false); }
+  function yieldProps() { if (props?.isOpen() && flyOpen() && replaces()) props.toggle(false); }
   function railRecord() {   // the open panes of the module in view, saved
     const listed = listedFly();
     if (!listed.length) return;   // SHELL2.14: a tool still loading lists no pane yet; its saved (or first-visit) state stays
@@ -122,7 +123,7 @@ export function mountPanes(ctx) {
     L.leftPush = L.flyout && L.leftPush !== undefined ? L.leftPush && mode === "docked" : L.push && L.flyout && mode === "docked";
     const propsIn = listed.some((p) => p.el === rightEl);   // the module in view lists it
     const propsOn = !!props && props.isOpen() && propsIn && (fl.slide || mode === "sheet"), propsPush = propsOn && !!L.propsPush && mode === "docked";
-    L.push = L.leftPush || propsPush;   // only a pane docked left or right pushes the module; a floating one lies over it   // only a pane docked left or right pushes the module; a floating one lies over it
+    L.push = L.leftPush || propsPush;   // only a pane docked left or right pushes the module; a floating one lies over it
     editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
     editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
     const sig = listed.map((p) => `${p.key}${p.next ? "|" : ""}`).join(" ");
@@ -186,7 +187,9 @@ export function mountPanes(ctx) {
     for (const p of paneDescs()) adopt(p.el);   // the properties pane is not adopted: exempt from the one-open rule
     const warnings = leftEl.querySelector(".fe-warnings");   // only a tool with a Warnings pane has one
     if (warnings) life.observe(new MutationObserver(railSync), warnings, { attributes: true, attributeFilter: ["hidden"] });
-    const sizes = new ResizeObserver(railSync); life.observe(sizes, editor);
+    const sizes = new ResizeObserver(() => { if (editor.clientWidth) yieldProps(); railSync(); });   // BDHOT1: a phone may show both panes; once wide enough to dock, one
+    life.observe(sizes, editor);
+   
     if (bar) {   // STAB2: a tool group that comes, goes or changes width re-centres the tools; one added later calls watchGroup
       bar.watchGroup = (g) => sizes.observe(g);
       for (const g of bar.children) if (/\bfe-group\b/.test(g.className)) bar.watchGroup(g);
@@ -242,7 +245,7 @@ export function mountPanes(ctx) {
     });
     life.on(doc, "pointermove", (e) => {
       if (!drag) return;
-      drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280, fl.dock, props?.width() ?? 0);
+      drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280);
       editor.style.setProperty("--fe-left-width", `${drag.last}px`);
     });
     // SHELLFIX2 1: a drag ends on pointerup, and also when the browser takes the pointer (pointercancel) or the grip loses capture; the same end.

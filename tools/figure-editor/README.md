@@ -113,7 +113,7 @@ CI runs `test/run.js` (unit tests). `check.js` drives headless Chrome against th
 
 ## How to extend
 
-- A tool with a tab of its own: add `module(key, store, tool, extra)` to `MODULES` in `src/modules.js` (it is mounted with `chrome: true`; its side panes go to the host's rail), add its tab to `SECTIONS` and an icon to `TAB_ICONS` in `src/tabs.js`, and its CSS to `tools/workbench/index.qmd`.
+- A tool with a tab of its own: add `module(key, store, tool, extra)` to `MODULES` in `src/modules.js` (it is mounted with `chrome: true`; its side panes go to the host's rail), add its tab to `SECTIONS` and an icon to `TAB_ICONS` in `src/tabs.js`, and its CSS to `tools/workbench/index.qmd`. `lendToolbar(element, key)` moves a tool's own Tool, Edit, Clipboard, View and file buttons to the Workbench's top bar on its tab (Block Diagram only so far).
 - A new on-screen string: edit `strings.md`, not `src/strings.js` (see [src/README.md](src/README.md)).
 - A part the Schematic Editor should be lent: add it to `parts` in `src/index.js`.
 
