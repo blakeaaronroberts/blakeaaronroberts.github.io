@@ -172,3 +172,64 @@ Deno.test("an open arrow (one free end): interface pane, Undo and paste work, an
   eq(twice.doc.edges.map((e) => e.interfaceId ?? null), ["I1", null]);
   ed.undo(); ed.undo(); eq(store.read().interfaces[0].name ?? "", ""); ed.undo(); eq(store.read().interfaces, []); eq(D.serialize(ed.doc), D.serialize(D.parse(D.serialize(r.doc))));
 });
+
+/** The real editor with one open arrow, its interface created from the pane; `tag` is the tag of its block, "Host". */
+function openArrow({ tag = "", name = "Battery", create = true, store = memoryInterfaces(newInterfaceSet()) } = {}) {
+  let { doc, id: a } = D.addBlock(D.newDoc("t"), "box", [0, 0]);
+  doc = D.setBlockField(D.setBlockField(doc, a, "name", "Host"), a, "tag", tag);
+  const r = D.addEdge(doc, { block: a, port: "@e1" }, { at: [400, 0], name }), p = page(), c = createConfig(undefined, { interfaces: store });
+  const ed = createEditor(p.root, c, { actions: false, className: "bd", storage: undefined });
+  ed.load("block-diagram", D.serialize(r.doc)); ed.select(sel(r.id));
+  const change = (field, value) => { const t = { dataset: { field }, value }; p.pane().fire("change", { target: t }); return t; };
+  const press = (action, data = {}) => { const el = { dataset: { action, ...data }, closest: (q) => (q === "[data-action]" ? el : null) }; p.pane().fire("click", { target: el }); };
+  const t = { a, e: r.id, ed, change, press, store, html: () => c.pane(ed.doc, sel(r.id)).html, status: () => p.root.querySelector(".fe-status").textContent, row: () => store.read().interfaces[0], ends: () => { const i = store.read().interfaces[0]; return [i.from, i.fromLabel, i.to, i.toLabel, i.type]; } };
+  if (create) press("open-interface", { edge: r.id });
+  return t;
+}
+
+Deno.test("an open arrow at an outside block: flagged while unlinked, and Create and New make an interface with the system", () => {
+  const t = openArrow({ tag: "outside", create: false });
+  assert(t.html().includes("bd-warn"), "flagged"); assert(t.html().includes("Free end (inside the system)"), "its free end is the system");
+  t.press("open-interface", { edge: t.e });
+  eq(t.ed.doc.edges[0].interfaceId, "I1"); eq(t.ends(), ["outside", "Host", "system", undefined, "Battery"]);
+  assert(!t.html().includes("bd-warn"), "linked"); t.press("add-signal", { interface: "I1" }); assert(t.html().includes("Host to system"), t.html());
+  t.change("interfaceLink", "__new"); eq(t.ed.doc.edges[0].interfaceId, "I2");
+  assert(openArrow({ create: false }).html().includes("Free end (outside the system)"), "at a block inside, as before");
+});
+
+Deno.test("an arrow between two outside blocks: Create and New say why there is no interface", () => {
+  const d = two(), store = memoryInterfaces(newInterfaceSet()), c = createConfig(undefined, { interfaces: store });
+  const doc = [d.a, d.b].reduce((x, id) => D.setBlockField(x, id, "tag", "outside"), d.doc);
+  for (const r of [c.onAction(doc, "open-interface", { edge: d.e }, sel(d.e)), c.onField(doc, "interfaceLink", "__new", sel(d.e))]) assert(r.error && /outside the system/.test(r.message), JSON.stringify(r));
+  eq(store.read().interfaces, []);
+});
+
+Deno.test("renaming the free end renames it in the linked interface and its signal directions; one Undo step", () => {
+  const t = openArrow(); t.press("add-signal", { interface: "I1" });
+  t.change("freeName", "USB");
+  eq(t.ends(), [t.a, undefined, "outside", "USB", "USB"]); assert(t.html().includes("Host to USB") && !t.html().includes("Battery"), t.html());
+  t.ed.undo(); eq(t.ed.doc.edges[0].to.name, "Battery"); eq(t.ends().slice(3), ["Battery", "Battery"]);
+  t.ed.redo(); eq(t.ed.doc.edges[0].to.name, "USB"); eq(t.ends().slice(3), ["USB", "USB"]);
+  t.change("freeName", ""); eq(t.ends().slice(3), ["", ""]); t.change("freeName", "HDMI"); eq(t.ends().slice(3), ["HDMI", "HDMI"], "cleared, then named");
+});
+
+Deno.test("the rename keeps a type or an outside name set in Interface Definition, and an interface another arrow still names", () => {
+  const set = (t, patch) => t.store.write({ ...t.store.read(), interfaces: t.store.read().interfaces.map((i) => ({ ...i, ...patch })) });
+  const typed = openArrow(); set(typed, { type: "power" }); typed.change("freeName", "USB"); eq(typed.ends().slice(3), ["USB", "power"]);
+  const named = openArrow(); set(named, { toLabel: "Pack" }); named.change("freeName", "USB"); eq(named.ends()[3], "Pack");
+  const labelled = openArrow({ create: false }); labelled.change("label", "Battery"); labelled.press("open-interface", { edge: labelled.e }); labelled.change("freeName", "USB"); eq(labelled.ends().slice(3), ["USB", "Battery"], "the type came from the label");
+  const shared = openArrow(), r = D.addEdge(shared.ed.doc, { block: shared.a, port: "@e2" }, { at: [400, 60], name: "Battery" });
+  shared.ed.commit(D.setEdgeInterface(r.doc, r.id, "I1")); shared.ed.select(sel(shared.e)); shared.change("freeName", "USB"); eq(shared.ends().slice(3), ["Battery", "Battery"]);
+});
+
+Deno.test("renaming an outside block renames it in the interfaces of its arrows", () => {
+  const t = openArrow({ tag: "outside" });
+  t.ed.select({ block: [t.a], edge: [] }); t.change("name", "Laptop"); eq(t.ends(), ["outside", "Laptop", "system", undefined, "Battery"]);
+  t.ed.undo(); eq(t.ends()[1], "Host");
+});
+
+Deno.test("a rename the browser cannot keep in the interface changes nothing and says so", () => {
+  const box = memoryInterfaces(newInterfaceSet()); let full = false;
+  const t = openArrow({ store: { ...box, write: (s) => !full && box.write(s) } });
+  full = true; t.change("freeName", "USB"); eq(t.ed.doc.edges[0].to.name, "Battery"); assert(/not keep/i.test(t.status()), t.status());
+});

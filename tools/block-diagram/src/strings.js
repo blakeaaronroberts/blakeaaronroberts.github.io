@@ -21,7 +21,7 @@ export const STRINGS = {
   portRow: "Port {id}, side {side}", removePort: "Remove",
   fieldName: "Name (inside)", fieldTag: "Tag (outside)", fieldDesc: "Description (under the name)", fieldLink: "Link to child diagram",
   edgeTitle: "Edge {id}", edgeLabel: "Label", labelIs: "Label is", labelText: "Text", labelTex: "LaTeX",
-  freeName: "Free end (outside the system)",
+  freeName: "Free end (outside the system)", freeNameIn: "Free end (inside the system)",
   interfaceId: "Interface (id)",
   // BDHOT1 step 4: the linked interface's own fields (unapproved wording)
   ifHead: "Interface {id}", ifShared: "Shared by {n} arrows. A change here changes it for all of them.", ifName: "Name", ifDescription: "Description",
@@ -33,6 +33,7 @@ export const STRINGS = {
   ifBadWidth: "Width must be a whole number of bits, 1 to {max}.", ifBadDirection: "Choose a direction from the list.", ifNameUsed: "Another signal already has that name.", ifNoSignal: "That signal is no longer there.",
   interfaceNone: "(no interface)", interfaceNew: "New interface from this arrow", interfaceMissing: "{id} (not in the interface list)",
   interfaceUnlinked: "This arrow has no interface definition yet. Pick one or create a stub.",
+  interfaceBothOutside: "Both ends of this arrow are outside the system, so it has no interface to define.",
   interfaceStub: "Create interface stub", interfaceOpen: "Open linked interface",
   interfaceCreated: "Interface {id} created from this arrow and linked.", interfaceOpened: "Opened interface {id} in the Interface Definition tool.", interfaceLinkedOnly: "Linked to interface {id}.",
   labelPosition: "Label position along the edge (%)",

@@ -10,7 +10,7 @@ import { addInterface, addProperty, SYSTEM } from "./schema.js";
 import { readDiagram, readInterfaces } from "./read.js";
 
 /** The type part of an arrow label: from_to_type gives type, anything else is taken whole. */
-const typeOf = (label) => { const bits = label.split("_"); return bits.length >= 3 ? bits.slice(2).join("_") : label; };
+export const typeOf = (label) => { const bits = label.split("_"); return bits.length >= 3 ? bits.slice(2).join("_") : label; };
 
 export function populate(docs = {}, { only = null, reuse = true } = {}) {
   const bd = readDiagram(docs.diagram);

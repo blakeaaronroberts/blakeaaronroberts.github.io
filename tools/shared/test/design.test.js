@@ -141,3 +141,13 @@ Deno.test("diagram: a block tagged outside reads as outside, like the legacy ext
   assertEquals(readDiagram(tagged("outside")).blocks.map((b) => b.id), readDiagram(raw).blocks.map((b) => b.id));
   assertEquals(readDiagram(tagged("Outside")).arrows[0].from, "outside");
 });
+
+Deno.test("diagram: an open arrow at an outside block runs between outside and the system; an arrow between two outside blocks is no interface", () => {
+  const block = (id, tag) => ({ id, name: id, tag }), free = { at: [90, 0], name: "USB" }, on = { block: "b1", port: "@e1" };
+  const read = (e, tag = "outside") => readDiagram({ format: "block-diagram/0.7", blocks: [block("b1", tag), block("b2", "outside")], edges: [{ id: "e1", arrows: "end", ...e }] }).arrows;
+  assertEquals(read({ from: on, to: free }).map((a) => [a.from, a.fromLabel, a.to, a.toLabel, a.label]), [["outside", "b1", "system", undefined, "USB"]]);
+  assertEquals(read({ from: free, to: on }).map((a) => [a.from, a.fromLabel, a.to, a.toLabel]), [["system", undefined, "outside", "b1"]]);
+  assertEquals(read({ from: on, to: free, arrows: "start" }).map((a) => [a.from, a.to]), [["system", "outside"]]);
+  assertEquals(read({ from: on, to: free }, "").map((a) => [a.from, a.to, a.toLabel]), [["b1", "outside", "USB"]]);
+  assertEquals(read({ from: on, to: { block: "b2", port: "@w1" } }), []);
+});

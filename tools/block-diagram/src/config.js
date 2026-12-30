@@ -10,11 +10,11 @@ import { geometryOf, outlinePath } from "../../shared/src/editor/symbols/block.j
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
-import { MAX_WIDTH, newInterfaceSet, OUTSIDE } from "../../shared/src/design/schema.js";
+import { MAX_WIDTH, newInterfaceSet, OUTSIDE, SYSTEM } from "../../shared/src/design/schema.js";
 import { addSignal, removeSignal, setInterface, setSignal } from "../../shared/src/design/interface.js";
 import { rebaseSet } from "../../shared/src/design/merge.js";
 import { openTool } from "../../shared/src/design/nav.js";
-import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";
+import { arrowLinkFlags, followNames, stubInterfaces } from "../../shared/src/design/link.js";
 import { starter } from "./starter.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
@@ -207,7 +207,8 @@ function pane(doc, selection, set, saved = true) {
     };
   }
   if (e) {
-    const side = D.freeSide(e), open = side ? field(STRINGS.freeName, "freeName") : "";
+    const side = D.freeSide(e), arrow = side && readDiagram(doc).arrows.find((a) => a.id === e.id), inward = !!arrow && [arrow.from, arrow.to].includes(SYSTEM);   // at an outside block the free end is the system
+    const open = side ? field(inward ? STRINGS.freeNameIn : STRINGS.freeName, "freeName") : "";
     const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set), own = interfaceFields(e, doc, set);
     const flag = arrowLinkFlags(doc, saved ? set : null).find((f) => f.arrowId === e.id), warn = flag ? `<p class="bd-warn fe-hint" role="status">${esc(flag.code === "unlinked-arrow" ? STRINGS.interfaceUnlinked : fill(STRINGS.interfaceMissing, { id: e.interfaceId }))}</p>` : "";
     return {
@@ -249,6 +250,13 @@ function setEdits(store) {
 }
 const refused = (doc, selection, message) => ({ doc, selection, message, error: true });
 
+/** A rename in the diagram (`doc` to `next`), with the linked interfaces that took the old name: one Undo step for both. */
+function renamed(doc, next, selection, edits) {
+  const set = edits?.saved(), now = set && followNames(doc, next, set);
+  if (!set || now === set) return next;
+  return edits.write(doc, next, set, now) ?? refused(doc, selection, STRINGS.ifNotKept);
+}
+
 /** An interface for one arrow, written to the set, with the arrow linked: { doc, id, made }, { failed } when it was not kept, or null with no set. */
 function stubFor(doc, e, edits, { reuse = true } = {}) {
   const set = edits?.read();
@@ -283,16 +291,20 @@ function onField(doc, name, value, selection, edits) {
     return r.error ? refused(doc, selection, r.message) : r.doc;
   }
   const one = only(selection);
-  if (one.block) return D.BLOCK_FIELDS.includes(name) ? D.setBlockField(doc, one.block, name, value) : doc;
+  if (one.block) {
+    if (!D.BLOCK_FIELDS.includes(name)) return doc;
+    const next = D.setBlockField(doc, one.block, name, value);
+    return name === "name" ? renamed(doc, next, selection, edits) : next;
+  }
   const e = one.edge && D.edge(doc, one.edge);
   if (!e) return doc;
-  if (name === "freeName") return D.freeSide(e) ? D.setFreeEnd(doc, e.id, { name: value }) : doc;
+  if (name === "freeName") return D.freeSide(e) ? renamed(doc, D.setFreeEnd(doc, e.id, { name: value }), selection, edits) : doc;
   if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
   if (name === "interfaceId") return D.setEdgeInterface(doc, e.id, value);
   if (name === "interfaceLink") {
     if (value !== "__new") return D.setEdgeInterface(doc, e.id, value);
     const r = stubFor(doc, e, edits, { reuse: false });
-    return r?.failed ? refused(doc, selection, STRINGS.ifNotKept) : r?.doc ?? doc;
+    return r?.doc ?? refused(doc, selection, r?.failed ? STRINGS.ifNotKept : STRINGS.interfaceBothOutside);
   }
   if (name === "label") return D.setEdgeLabel(doc, e.id, { text: value });
   if (!e.label) return doc;   // the mode and the position belong to a label that is there
@@ -425,7 +437,7 @@ const build = (pack, edits, workbench) => ({
     if (e.interfaceId && set.interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId, { workbench }) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
     const r = stubFor(d, e, edits);
     if (r?.failed) return { message: STRINGS.ifNotKept, error: true };
-    return r ? { doc: r.doc, message: fill(r.made ? STRINGS.interfaceCreated : STRINGS.interfaceLinkedOnly, { id: r.id }) } : null;
+    return r ? { doc: r.doc, message: fill(r.made ? STRINGS.interfaceCreated : STRINGS.interfaceLinkedOnly, { id: r.id }) } : { message: STRINGS.interfaceBothOutside, error: true };
   },
   title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
   fileStem: (d) => projectSlug(d.title),
