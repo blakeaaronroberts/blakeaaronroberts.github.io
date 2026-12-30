@@ -297,6 +297,7 @@ export const createConfig = (pack = plainPack, host = {}) => { const run = creat
   pane,
   railMenus,
   onField(d, name, value, selection) {
+    if (name === "reset" || name === "encoding") return D.setMachine(d, name, value);   // top-bar menus: the machine's own, whatever is selected
     if (name !== "kind") return onField(d, name, value, selection);
     const r = setKind(d, value);   // the Type menu
     if (r.message) host.say?.(r.message);
