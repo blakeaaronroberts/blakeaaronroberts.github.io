@@ -180,7 +180,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | REVFIX-L | REVIEW-0730 items 3-4. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
 | REVFIX-E | REVIEW-0730 items 1-2. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
 | SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f. | S2a merged, live 2026-12-30; S2b next. New strings unapproved. [Detail](batches/SLIDES2.md) | 2026-12-30 |
-| BDARROW | Block Diagram open-arrow bugs left from the merge 2 review; builder-editor. | In progress. | 2026-12-30 |
+| BDARROW | Block Diagram open-arrow bugs left from the merge 2 review; builder-editor. | Review stop: bdarrow ac97123b. System view name crossing fixed (check 61). Finding 10 open (shared/design/read.js, out of scope). No new strings. | 2026-12-30 |
 | CHECKRUN | Full browser run on main after UXFB1a and S2a; local-runner, edits nothing. | In progress. | 2026-12-30 |
 | UXFB1a | Shell: slim icon strip, content-fit panes, slimmer top bar. | Merged, pushed, live 2026-12-30; Blake verifies live. [Detail](batches/UXFB1.md) | 2026-12-30 |
 | CW1 | Conway: a panable, wrapping world with floating navigation and no native scrollbars. | CW1.4 merged; deployment requested. Strings unapproved: see batch file. [Detail](batches/CW1.md) | 2026-12-03 |
@@ -449,3 +449,6 @@ Resume: 2026-12-23 00:50, brainswarm paused by Blake. Pushed main 8afe1c2f plus 
 - 2026-12-30 Steward | Blake: dispatch UXFB1a. Conway: cap on stored runs noted for later; no toy work now. 'X or Z' note and adder intro: show Blake the exact text first.
 - 2026-12-30 builder-logic | REVFIX-L done, revfix-l a33bd122. Math frame rejects and retries; `now`/`last-modified` print \today with warning. Deno suites pass (shared 602, md-to-latex 58, figure-editor 188, function-lab 13, strings). Render and browser (42, extended 51) NOT run: preview running. Item 5 skipped. Blake: keep \today plus warning, or leave date blank?
 - 2026-12-30 builder-editor | UXFB1a ready, uxfb1a f0178039: 28 px icon strip left, content-fit pane right, icon-only Workbench tabs under 1600 px. Suites pass; checks 3, 24, 42, 82 pass (42 failed once, slow maths; check now waits). Blake: look at the panes; merge?
+- 2026-12-30 builder-editor | BDARROW done: system view arrow no longer runs through open-arrow names.
+  bdarrow ac97123b. Block 147, docgen 264, iface 70, shared 602; checks 24, 30-36, 38, 61 pass.
+  Left: BDARROWS 10 (unlabelled open arrow takes free name as type; read.js). Blake: keep that? (recommend keep)
