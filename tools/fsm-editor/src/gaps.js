@@ -30,7 +30,7 @@ export function changeKind(doc, kind) {
   if (kind === doc.machine.kind || !["moore", "mealy"].includes(kind)) return { doc, disagree: [] };
   if (kind === "mealy") {
     let d = doc;
-    if (d.machine.unlisted === "stay") { d = D.setMachine(d, "unlisted", "error"); for (const s of doc.states) d = fixGaps(d, s.id, "stay"); }   // Mealy has no "stay": the arcs say it
+    if (d.machine.unlisted === "stay") { d = D.setMachine({ ...d, states: d.states.map(({ dontCares: _d, ...s }) => s) }, "unlisted", "error"); for (const s of doc.states) d = fixGaps(d, s.id, "stay"); }   // Mealy has no "stay": the arcs say it, also where a mark lay hidden under it
     const arcs = d.arcs.map(({ dontCares: _d, ...a }) => {
       const outputs = { ...D.state(d, a.from).outputs }, dc = names.filter((n) => outputs[n] === "-");
       return { ...a, outputs, ...(dc.length ? { dontCares: dc } : {}) };

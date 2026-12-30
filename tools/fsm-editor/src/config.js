@@ -186,6 +186,7 @@ const wired = (pane, icon, host) => ({
   ...pane, icon,
   ...(pane.onField ? { onField(doc, name, value, data) { const r = pane.onField(doc, name, value, data); if (!r?.refused) return r; host.refuse?.(r.refused, name); return null; } } : {}),
   onAction(doc, action, data, ctx) {
+    host.settle?.();
     if (action !== "flag") return pane.onAction?.(doc, action, data, ctx) ?? null;
     const arcs = data.arcs ? data.arcs.split(" ") : [];
     host.select?.({ state: arcs.length ? [] : [data.state], arc: arcs });
@@ -253,7 +254,7 @@ function fit(d) {
 }
 
 /** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the states), or none for the built-in line weight.
- *  `host`: what one mounted editor gives its panes ({ refresh(action), select(selection), refuse(sentence, field) }, all optional; `say` is put there for them); the run session is this configuration's own. */
+ *  `host`: what one mounted editor gives its panes ({ refresh(action), select(selection), refuse(sentence, field), settle() }, all optional; `say` is put there for them); the run session is this configuration's own. */
 export const createConfig = (pack = plainPack, host = {}) => { const run = createRun(host); return ({
   // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
   format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },

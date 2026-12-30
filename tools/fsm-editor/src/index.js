@@ -43,6 +43,11 @@ export async function mount(element, options = {}) {
     element.ownerDocument.addEventListener("pointerup", () => setTimeout(() => redraw(null), 0), { once: true, capture: true });
   };
   host.select = (selection) => raw.select(selection);
+  // A pane button that its own click takes away drops the focus to the page, where no key is heard: the canvas takes it, so Ctrl+Z works at once.
+  host.settle = () => setTimeout(() => {
+    const page = element.ownerDocument, at = page?.activeElement;
+    if (at === null || at === page?.body) element.querySelector("svg.fe-canvas")?.focus?.({ preventScroll: true });
+  }, 0);
   host.refuse = (sentence, field) => {
     host.say?.(sentence, true);
     for (const el of element.querySelectorAll("[data-info] [data-field]")) if (el.dataset?.field === field && el.defaultValue !== undefined) el.value = el.defaultValue;

@@ -199,6 +199,10 @@ export function setMachine(doc, name, value) {
     case "inputs": {
       const l = nameList(value, VAR_RE, 8);
       if (!l) return doc;
+      if (l.length === m.inputs.length && l.every((n) => m.inputs.includes(n))) {   // the same inputs in another order: each pattern follows its names
+        const at = l.map((n) => m.inputs.indexOf(n)), turn = (p) => at.map((i) => p[i]).join("");
+        return { ...doc, machine: { ...m, inputs: l }, states: doc.states.map((s) => (s.dontCares ? { ...s, dontCares: s.dontCares.map(turn) } : s)), arcs: doc.arcs.map((a) => (Array.isArray(a.when) ? { ...a, when: a.when.map(turn) } : a)) };
+      }
       const states = doc.states.map((s) => { const { dontCares: _d, ...rest } = s; const k = cleanPatterns(s.dontCares, l.length); return k.length ? { ...rest, dontCares: k } : rest; });
       return { ...doc, machine: { ...m, inputs: l }, states };
     }

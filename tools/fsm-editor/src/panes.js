@@ -21,6 +21,7 @@ export const PANE_STRINGS = {
   fixes: { dontcare: "Don't care", stay: "Stay in state", reset: "Go to reset" }, fixOf: "Inputs left out of ",
   fixed: { dontcare: "The inputs left out of # are now don't cares.", stay: "# now stays for the inputs left out.", reset: "# now goes to the reset state for the inputs left out." }, newArc: " The new arc's outputs are 0.",
   disagree: "The arcs disagree on the outputs of these states, so set them: ", bits: "State bits",
+  stayOn: "Unspecified inputs are set to Stay in state, so none can be a don't care.", marksGone: "The don't cares are now transitions.",
   srBoth: "S and R of # would both be 1", notChanged: "; the equation was not changed.",
   tablesWait: "Tables need a readable machine: ", equationsWait: "Equations need a complete machine: ",
 };
@@ -130,6 +131,7 @@ export const tablesPane = {
       let m;
       if ((m = /^t:(\d+):next$/.exec(name))) {
         const mark = isMark(doc, v);
+        if (mark && doc.machine.unlisted === "stay") return { refused: S.stayOn };
         if (v !== "-" && !mark && !doc.states.some((s) => s.id === v)) return null;
         Object.assign(rows[Number(m[1])], { next: mark ? "-" : v, status: mark ? "dontcare" : v === "-" ? "unspecified" : "ok" });
       } else if ((m = /^t:(\d+):out:(.+)$/.exec(name))) rows[Number(m[1])].outputs[m[2]] = v;
@@ -152,6 +154,13 @@ function newConflict(eq, report, made) {
     if (s && !before.has(key(c))) return { bit: c.bit, where: ` in ${s.id}${k ? ` for ${eq.inputs.map((n, i) => `${n}=${c.row[w + i]}`).join(" ")}` : ""}` };
   }
   return null;
+}
+
+/** `next`, made from equations (which fill every row), with the don't-care rows of `doc` open again. */
+function keepMarks(doc, next, open) {
+  const was = new Set(open.map((r) => `${r.state} ${r.inputs}`)), marked = { ...next, states: next.states.map((s) => { const dc = doc.states.find((x) => x.id === s.id)?.dontCares; return dc ? { ...s, dontCares: dc } : s; }) };
+  const rows = transitionTable(next).rows.map((r) => (was.has(`${r.state} ${r.inputs}`) ? { ...r, next: "-", status: "dontcare" } : r)), made = tableToDoc(marked, rows);
+  return { ...made, source: next.source };
 }
 
 export const equationsPane = {
@@ -183,7 +192,8 @@ export const equationsPane = {
         machine: { ...made.machine, id: doc.machine.id, title: doc.machine.title, options: doc.machine.options, ...(doc.machine.flipflop ? { flipflop: doc.machine.flipflop } : {}) },
         states: made.states.map((s) => (at.has(s.id) ? { ...s, x: at.get(s.id).x, y: at.get(s.id).y, ...(at.get(s.id).title ? { title: at.get(s.id).title } : {}) } : s)),
       };
-      return { doc: next, message: [S.equationSource, ...report.unreachableText].join(" ") };
+      const open = transitionTable(doc).rows.filter((r) => r.status === "dontcare"), output = eq.output_functions.includes(old);
+      return { doc: output && open.length ? keepMarks(doc, next, open) : next, message: [S.equationSource, ...(!output && open.length ? [S.marksGone] : []), ...report.unreachableText].join(" ") };
     } catch { return null; }
   },
 };

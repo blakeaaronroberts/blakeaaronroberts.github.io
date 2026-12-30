@@ -117,7 +117,7 @@ export function fromSv(text) {
   if (!order.includes(reset)) fail("the reset state is not a state");
   if (k === 0 && kind === "moore" && !outputs.length) kind = "moore";
   // zero inputs and outputs in a single row per state (Moore) are read from the flat lines; a Mealy machine with no inputs reads as Moore
-  const fsm = { schema: "fsm/0.1", id: mod, kind, inputs, outputs, reset, states: order.map((id) => ({ id, ...(kind === "moore" ? { outputs: Object.fromEntries(outputs.map((n) => [n, states[id]?.[n] ?? "0"])) } : {}) })), transitions: [], encoding: { type: "user", codes } };
+  const fsm = { schema: "fsm/0.1", id: mod, kind, inputs, outputs, reset, ...(["rst", "rst_n"].includes(rst) ? {} : { reset_input: rst }), states: order.map((id) => ({ id, ...(kind === "moore" ? { outputs: Object.fromEntries(outputs.map((n) => [n, states[id]?.[n] ?? "0"])) } : {}) })), transitions: [], encoding: { type: "user", codes } };
   let doc = fromFsm(fsm);
   doc = { ...doc, machine: { ...doc.machine, options } };
   const nextRows = rows.filter((r) => !r.outputsOnly).map((r) => ({ ...r, outputs: r.outputs ?? {} }));

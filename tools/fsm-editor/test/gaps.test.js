@@ -9,7 +9,7 @@ import { circuitOf } from "../src/circuit.js";
 import { exportItems, extraFiles, timingWave } from "../src/files.js";
 import { tablesOf } from "../src/tables.js";
 import { toEquations } from "../src/equations.js";
-import { toSv } from "../src/sv.js";
+import { fromSv, toSv } from "../src/sv.js";
 import { transitionTable } from "../src/tabled.js";
 import { parseSequence, runSequence } from "../src/timing.js";
 import { behaviour } from "../../shared/src/logic/model/fsm/fsm.mjs";
@@ -140,4 +140,30 @@ Deno.test("Equations pane: an SR equation that sets and resets at once is refuse
   const { p, ed, status } = await open(D.setMachine(d, "flipflop", "sr")), before = D.serialize(ed.doc), names = toEquations(ed.doc).next.map((f) => f.output);
   type(p, "equations", `eq:${names[1]}`, "1"); eq(D.serialize(ed.doc), before); assert(/S and R/.test(status()), status());
   ed.commit(D.setMachine(ed.doc, "flipflop", "d")); type(p, "equations", `eq:${toEquations(ed.doc).output_functions[0].output}`, "S0"); eq(D.state(ed.doc, "S1").title, "Busy");
+});
+
+Deno.test("SystemVerilog read back keeps the reset input's own name; the default port stays no input", () => {
+  const d = fixGaps(fixGaps(gapped(), "S0", "stay"), "S1", "stay"), named = { ...d, machine: { ...d.machine, reset_input: "r" } };
+  for (const level of ["high", "low"]) { const x = D.setOption(named, "resetLevel", level), back = fromSv(toSv(x)).doc; eq(back.machine.reset_input, "r", level); eq(toSv(back), toSv(x)); }
+  eq(fromSv(toSv(d)).doc.machine.reset_input, undefined);
+});
+
+Deno.test("Equations pane: an output edit keeps the don't-care inputs; a next-state edit takes them all and says so", async () => {
+  for (const kind of ["moore", "mealy"]) {
+    const d = fixGaps(fixGaps(gapped(kind), "S0", "stay"), "S1", "dontcare"), { p, ed, status } = await open(d), rows = () => transitionTable(ed.doc).rows.map((r) => `${r.state} ${r.inputs} ${r.next} ${r.status}`), before = rows();
+    const eqs = toEquations(ed.doc);
+    type(p, "equations", `eq:${eqs.output_functions[0].output}`, eqs.bits[0]); eq(rows(), before, kind); eq(ed.doc.states[1].dontCares, d.states[1].dontCares, kind); eq(ed.doc.source.kind, "equations", "source");
+    type(p, "equations", `eq:${eqs.next[0].output}`, "A"); assert(transitionTable(ed.doc).rows.every((r) => r.status === "ok")); assert(/don't cares are now transitions/.test(status()), status());
+  }
+});
+
+Deno.test("inputs put in another order: patterns follow their names, on states and arcs", () => {
+  let d = D.setMachine(gapped(), "inputs", "A, B"); d = D.addStateDontCare(D.mapArcWhen(d, "a1", ["01"]), "S0", "1-"); d = D.setMachine(d, "inputs", "B, A");
+  eq(d.arcs[0].when, ["10"]); eq(d.states[0].dontCares, ["-1"]);
+});
+
+Deno.test("with Stay in state, X in the table is refused with a sentence; a mark made before does not open the row in a Mealy machine", async () => {
+  const { p, ed, status } = await open(D.setMachine(gapped(), "unlisted", "stay")), before = D.serialize(ed.doc);
+  type(p, "tables", "t:0:next", "X"); eq(D.serialize(ed.doc), before); assert(/Stay in state/.test(status()), status());
+  ed.commit(D.addStateDontCare(ed.doc, "S0", "0")); type(p, "machine", "kind", "mealy"); eq(transitionTable(ed.doc).rows.map((r) => r.next), ["S0", "S1", "S1", "S1"]);
 });

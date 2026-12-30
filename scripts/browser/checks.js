@@ -485,7 +485,7 @@ export const checks = {
       transitions: [{ from: "A", to: "B", when: "x" }, { from: "A", to: "A", when: "x'" }, { from: "B", to: "A", when: "x" }] };
     const loaded = await page.evaluate((text) => window.fsmEditor.load("fsm", text).shown, JSON.stringify(machine)); await wait(page, 800);
     const mark = () => page.evaluate(() => [...document.querySelectorAll("svg.fe-canvas [data-current]")].map((e) => e.dataset.current).join(","));
-    const show = async (key) => { if (!(await page.locator(fly(key)).isVisible())) await page.click(rail(key)); await wait(page); };
+    const show = async (key) => { if (!(await page.locator(`[data-info="${key}"]`).isVisible())) await page.click(rail(key)); await wait(page); };
     const press = (action) => page.locator(`[data-info="run"] [data-action="${action}"]`);
     await show("run"); const before = await mark(); await page.fill('[data-info="run"] [data-field="sequence"]', "11");
     await press("run-start").click(); await wait(page); const first = await mark();   // one click, straight from the field
