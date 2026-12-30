@@ -4,6 +4,7 @@
 // A tool whose import fails breaks only its own tab, which shows the error (loadTab).
 
 import { toolbarShows } from "./tabs.js";
+import { W } from "./strings.js";
 
 const SOLVER = () => import("../../logic/solver/src/index.js");
 const NUMBERS = () => import("../../logic/number-systems/src/index.js");
@@ -92,7 +93,7 @@ export function lendToolbar(element, key) {
     place(g); before ? before.before(g) : bar.append(g); bar.watchGroup?.(g);
   }
   const files = element.ownerDocument.createElement("div");
-  files.className = "fe-group"; files.setAttribute("role", "group"); files.setAttribute("aria-label", "Diagram file");
+  files.className = "fe-group"; files.setAttribute("role", "group"); files.setAttribute("aria-label", W.diagramFile);
   for (const id of ["open", "saveProject", "saveJson"]) { const b = own.querySelector(`[data-cmd="${id}"]`); if (b) files.append(b); }
   if (files.children.length) {
     for (const id of ["open", "new", "save"]) {

@@ -55,3 +55,6 @@ Could not open Number systems: {message}
 
 ### `W.tableSource`
 Table source
+
+### `W.diagramFile`
+Diagram file
