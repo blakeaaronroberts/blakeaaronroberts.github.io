@@ -178,3 +178,25 @@ Deno.test("hostile free ends are read by the shared reader without a throw", () 
   for (const to of [undefined, null, {}, { at: "x" }, { at: [], name: 4 }, { block: "nope", at: [1, 2] }]) readDiagram({ ...doc, edges: [{ ...doc.edges[0], to }] });
   eq(D.parse(JSON.stringify({ ...JSON.parse(D.serialize(doc)), edges: [{ id: "e3", from: { at: [1.4, 2], name: 5 }, to: { block: "b1", port: "@s3" } }] })).edges[0].from, { at: [1, 2], name: "5" });
 });
+
+Deno.test("system view: the names of open arrows on one side do not overprint, and no arrow runs through a name or another arrow", () => {
+  const cross = ([p, q], [r, s]) => Math.max(Math.min(p[0], q[0]), Math.min(r[0], s[0])) <= Math.min(Math.max(p[0], q[0]), Math.max(r[0], s[0])) && Math.max(Math.min(p[1], q[1]), Math.min(r[1], s[1])) <= Math.min(Math.max(p[1], q[1]), Math.max(r[1], s[1]));
+  const sides = { n: (i) => [["@n1", "@n2", "@n3", "@n4"][i], [20 + 20 * i, -100 - 20 * i]], s: (i) => [`@s${i + 1}`, [20 + 20 * i, 300]], w: (i) => [`@w${i + 1}`, [-200, 20 + 20 * i]], e: (i) => [`@e${i + 1}`, [400, 20 + 20 * i]] };
+  for (const [side, at] of Object.entries(sides)) for (const names of [["Clock", "Reset", "Enable"], ["Clock", "Reset"], ["", "A", "Chip select", "RESET"]]) for (const outer of [false, true]) {
+    let { doc, id } = D.addBlock(D.newDoc("CPU"), "square", [0, 0], [5, 5]);
+    names.forEach((name, i) => { const [port, free] = at(i); doc = D.addEdge(doc, { block: id, port }, { at: free, name }).doc; });
+    if (outer) { const o = D.addBlock(doc, "square", { n: [20, -300], s: [20, 400], w: [-400, 20], e: [500, 20] }[side], [3, 3]); doc = D.setBlockField(o.doc, o.id, "tag", "outside"); doc = D.addEdge(doc, { block: o.id, port: { n: "@s1", s: "@n1", w: "@e1", e: "@w1" }[side] }, { block: id, port: `@${side}2` }).doc; }
+    const v = project(doc, { view: "system" }), what = `${side} ${names} ${outer}`;
+    const got = v.edges.map((e) => { const path = D.edgePath(v, e); return { free: D.freeSide(e), box: endName(path, e), legs: path.slice(1).map((q, i) => [path[i], q]) }; });
+    eq(got.length, names.length + (outer ? 1 : 0), what);
+    got.forEach((a, i) => {
+      if (a.free) assert(a.legs.every(([p, q]) => p[0] === q[0] || p[1] === q[1]), `${what}: straight legs`);
+      got.forEach((b, j) => {
+        if (i === j) return;
+        if (a.box && b.box) assert(a.box.max[0] <= b.box.min[0] || b.box.max[0] <= a.box.min[0] || a.box.max[1] <= b.box.min[1] || b.box.max[1] <= a.box.min[1], `${what}: names ${a.box.text} and ${b.box.text} overlap`);
+        if (a.box && b.free) assert(!b.legs.some((l) => cross(l, [a.box.min, a.box.max])), `${what}: an arrow runs through ${a.box.text}`);
+        if (a.free && b.free) assert(!a.legs.some((l) => b.legs.some((m) => cross(l, m))), `${what}: arrows meet`);
+      });
+    });
+  }
+});

@@ -6,6 +6,7 @@
 //   architecture  every block and every interface
 //   block         one block, the blocks it joins to, and the edges between them
 import { block, freeSide, isFree, migrateBlock, portPoint, setEdgeLabel } from "./doc.js";
+import { LABEL_PX } from "./draw.js";
 
 export const EXTERNAL = "outside";   // a block whose tag is this lies outside the system ("external" is still read)
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
@@ -51,6 +52,29 @@ function blockView(doc, id) {
 }
 
 const FREE_OUT = 80;   // how far a free end is from the system block, at least (px)
+const LANE = 20;       // between two corners of neighbouring open arrows (px)
+
+/** The room an open arrow's name takes along a side: its width (capitals included) on the top and bottom, two grid steps on the left and right. */
+const roomFor = (name, side) => (side === "n" || side === "s" ? Math.max(LANE, 0.7 * LABEL_PX * name.trim().length + 20) : 2 * LANE);
+
+/**
+ * Where the open arrows of one side end, along that side: { [edge id]: { at, lane } }. Pins are a module apart, names are wider, so the arrows
+ * fan out: each turns once in its own lane, the outermost nearest the block, and none meet. `list` is [{ id, pin, room, open }] in pin order.
+ * Arrows to outside blocks keep the middle.
+ */
+function fan(list) {
+  const out = {}, first = list.findIndex((q) => !q.open), pack = (group, from) => { let at = from; for (const q of group) { out[q.id] = { at: Math.round(at + q.room / 2), lane: 0 }; at += q.room; } };
+  const total = (group) => group.reduce((s, q) => s + q.room, 0);
+  if (first < 0) pack(list, list.length ? (list[0].pin + list[list.length - 1].pin - total(list)) / 2 : 0);
+  else {
+    const last = list.findLastIndex((q) => !q.open), left = list.slice(0, first);
+    pack(left, list[first].pin - LANE / 2 - total(left)); pack(list.slice(last + 1), list[last].pin + LANE / 2);
+  }
+  const turned = list.filter((q) => q.open && out[q.id].at !== q.pin);
+  turned.filter((q) => out[q.id].at < q.pin).forEach((q, i) => { out[q.id].lane = i + 1; });
+  turned.filter((q) => out[q.id].at > q.pin).reverse().forEach((q, i) => { out[q.id].lane = i + 1; });
+  return out;
+}
 
 function systemView(doc) {
   const inner = doc.blocks.filter((b) => !external(b)), outer = doc.blocks.filter(external);
@@ -65,23 +89,29 @@ function systemView(doc) {
     const dx = o.x + o.w / 2 - cx, dy = o.y + o.h / 2 - cy;
     const horizontal = Math.abs(dx) / w > Math.abs(dy) / h;
     const side = horizontal ? (dx > 0 ? "e" : "w") : dy > 0 ? "s" : "n";
-    want.push({ id: `q${e.id}`, edge: e.id, side, t: Math.min(0.9, Math.max(0.1, horizontal ? (o.y + o.h / 2 - y) / h : (o.x + o.w / 2 - x) / w)) });
+    want.push({ id: `q${e.id}`, edge: e.id, side, open: isFree(out), name: out.name ?? "", t: Math.min(0.9, Math.max(0.1, horizontal ? (o.y + o.h / 2 - y) / h : (o.x + o.w / 2 - x) / w)) });
   }
   const ports = [];   // on each side, in the order they want, evenly spaced so none sit on another
   for (const side of ["n", "e", "s", "w"]) {
     const on = want.filter((q) => q.side === side).sort((a, b) => a.t - b.t || a.id.localeCompare(b.id));
-    on.forEach((q, i) => ports.push({ id: q.id, side, t: Math.round(((i + 1) / (on.length + 1)) * 100) / 100, edge: q.edge }));
+    const shut = on.filter((q) => !q.open), half = (q) => on.slice(0, on.indexOf(q)).filter((o) => !o.open).length * 2 < shut.length;
+    if (shut.length) on.splice(0, on.length, ...on.filter((q) => q.open && half(q)), ...shut, ...on.filter((q) => q.open && !half(q)));   // open arrows go around the others
+    on.forEach((q, i) => ports.push({ id: q.id, side, t: Math.round(((i + 1) / (on.length + 1)) * 100) / 100, edge: q.edge, open: q.open, name: q.name }));
   }
   // The system block is the same symbol as every block (SHELL1.9): whole modules, on the grid, its pins on the sides the edges leave by.
   const sys = migrateBlock({ id: SYSTEM_ID, shape: "box", x, y, w, h, name: doc.title, tag: "", desc: "", link: "", ports: ports.map(({ id, side, t }) => ({ id, side, t })) });
+  const pin = (q) => portPoint({ blocks: [sys] }, SYSTEM_ID, q.id), ends = Object.assign({}, ...["n", "e", "s", "w"].map((side) =>
+    fan(ports.filter((q) => q.side === side).map((q) => ({ id: q.edge, pin: pin(q).at[side === "n" || side === "s" ? 0 : 1], room: roomFor(q.name, side), open: q.open })))));
   const edges = crossing.map((e) => {
     const q = ports.find((p) => p.edge === e.id), end = { block: SYSTEM_ID, port: q.id };
     const r = { ...e, from: inside.has(e.from.block) ? end : e.from, to: inside.has(e.to.block) ? end : e.to }, side = freeSide(r);
     if (!side) return r;
-    // An open arrow runs straight out of its pin, its free end clear of the system block wherever it was among the blocks inside.
-    const { via: _, ...open } = r, { at, dir } = portPoint({ blocks: [sys] }, SYSTEM_ID, q.id), far = r[side].at;
-    const out = Math.max(FREE_OUT, (far[0] - at[0]) * dir[0] + (far[1] - at[1]) * dir[1]);
-    return { ...open, [side]: { ...r[side], at: [at[0] + dir[0] * out, at[1] + dir[1] * out] } };
+    // An open arrow runs out of its pin, with one turn where its name needs room, its free end clear of the system block wherever it was among the blocks inside.
+    const { via: _, ...open } = r, { at, dir } = pin(q), far = r[side].at, spread = ends[e.id];
+    const out = Math.max(FREE_OUT, (spread.lane + 2) * LANE, (far[0] - at[0]) * dir[0] + (far[1] - at[1]) * dir[1]);
+    const spot = (d, along) => (dir[0] ? [at[0] + dir[0] * d, along] : [along, at[1] + dir[1] * d]);
+    const turn = [spot(spread.lane * LANE, at[dir[0] ? 1 : 0]), spot(spread.lane * LANE, spread.at)];
+    return { ...open, ...(spread.lane && { via: side === "to" ? turn : turn.reverse() }), [side]: { ...r[side], at: spot(out, spread.at) } };
   });
   return { ...doc, blocks: [sys, ...outer], edges };
 }
