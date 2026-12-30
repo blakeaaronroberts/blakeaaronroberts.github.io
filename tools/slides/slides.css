@@ -1,8 +1,6 @@
 /* The Slides page: the Markdown box beside the preview, which is a slide fitted to its pane. Roles only. */
 /* SHELL2.12: the shell's chrome. Child selectors only, so the Workbench in the drawer keeps its own. */
-.fe:has(> .fe-stack .slides-work) > .fe-toolbar { flex-wrap: wrap; height: auto; overflow: visible; }
-.fe:has(> .fe-stack .slides-work) > .fe-toolbar .fe-btn { width: auto; padding: 0 .6rem; cursor: pointer; }
-.fe:has(> .fe-stack .slides-work) > .fe-toolbar .fe-btn:disabled { opacity: .5; cursor: default; }
+@media (max-width: 767.98px) { .fe:has(> .fe-stack .slides-work) > .fe-toolbar { flex-wrap: wrap; height: auto; overflow: visible; } }   /* SLIDESFIX: one row, as in every tool; a phone wraps */
 .fe:has(> .fe-stack .slides-work) > .fe-stack > .fe-sec { grid-template-rows: minmax(0, 1fr); overflow: auto; }
 .slides-work { position: relative; display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); grid-template-rows: auto minmax(24rem, calc(100vh - 11rem)); align-content: start; gap: .75rem; padding: .75rem 16px; }
 .slides-count { font-size: .85rem; min-width: 3.5rem; text-align: center; }
@@ -56,7 +54,7 @@
 .slides-format .fe-btn:disabled { opacity: .5; cursor: default; }
 .slides-format .ui-select { min-height: 2rem; font-size: .8rem; }
 .slides-modes { display: inline-flex; }
-.slides-modes .fe-btn[aria-pressed="true"] { font-weight: 600; }
+.fe .fe-toolbar :is(.slides-modes .fe-btn, [data-view])[aria-pressed="true"] { background: var(--role-accent-soft); }
 /* One view: the box is hidden; the preview is moved out of sight, not removed, so the slides are still measured. */
 .slides-work[data-mode="slides"] > .slides-source-wrap { display: none; }
 .slides-work[data-mode="slides"] > .slides-preview { grid-column: 1 / -1; }

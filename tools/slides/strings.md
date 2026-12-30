@@ -180,8 +180,38 @@ File
 ### `S.groupView`
 View
 
-### `S.groupExport`
-Export
+### `S.slideView`
+Slide view
+
+### `S.prevSlide`
+Previous slide
+
+### `S.nextSlide`
+Next slide
+
+### `S.present`
+Present
+
+### `S.print`
+Print / PDF
+
+### `S.openMd`
+Open .md
+
+### `S.openDeck`
+Open deck
+
+### `S.openFolder`
+Open deck folder
+
+### `S.saveMd`
+Save .md
+
+### `S.saveDeck`
+Save deck
+
+### `S.saveFolder`
+Save deck folder
 
 ### `S.groupHelp`
 Help
