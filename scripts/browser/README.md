@@ -2,6 +2,8 @@
 
 Playwright tests: checks 1 to 29 are in `docs/batches/STAB1-checks.md`; 30 to 35 place, connect, rename, delete, undo and open in the Block Diagram, on its own page and in the Workbench tab; 36 covers its starter example, double-click rename, alignment guides and Ctrl+D. Check 3 follows BDHOT1: Selection and the tool pane share a side and replace each other. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
 
+Checks 40 to 50 cover merged work that was never tried in a browser: 40 and 41 the Workbench shell and split view, 42 Function Lab, 43 Workbench parity and Number Systems, 44 navbar, old addresses and analog import, 45 blocks, wires and states, 46 Slides, 47 the State Machine and Timing Diagram bars, 48 Timing Diagram cycles, 49 Doc Generator, 50 saved work and embeds. A check asserts what the batch asked for, so a failure can be a known fault.
+
 ## Run
 
 ```
@@ -30,6 +32,7 @@ Prints PASS, FAIL or SKIP per page, then the failing check numbers. Exits non-ze
 |---|---|
 | `run.js` | The command: picks checks, prints results. |
 | `checks.js` | The checks, by number. |
+| `checks-merged.js` | Checks 40 to 50; `checks.js` adds them to its list. |
 | `lib.js` | The page list, static server, Chrome launch, opening a page. |
 
 Development packages, not part of the site: playwright-core 1.66.1 (Apache-2.0), @axe-core/playwright 4.14.1 and axe-core (MPL-2.0).

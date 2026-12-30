@@ -1,8 +1,9 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). 40 to 50: checks-merged.js. Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
+import { mergedChecks } from "./checks-merged.js";
 import { PAGES, open, ready, tab } from "./lib.js";
 
 const ADDER = "?open=examples/full-adder-levels.json";
@@ -480,3 +481,4 @@ export const checks = {
     t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
   })],
 };
+Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));
