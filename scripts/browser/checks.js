@@ -612,6 +612,33 @@ export const checks = {
     const dated = await page.locator(".mdl-warnings li").allTextContents();
     t.ok(dated.some((n) => n.includes('"last-modified"')), `${id}: a computed date is warned: ${list(dated)}`);
   })],
+  // S2a. Caption numbers are CSS generated text, so they are read from Chrome's layout snapshot.
+  72: ["Slides: the lecture template opens with every slide, numbered captions, its class layouts, and nothing blocked", (t) => one(t, "slides", async (page, id) => {
+    const away = []; page.on("request", (r) => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.url())) away.push(r.url().slice(0, 80)); });
+    await page.setInputFiles("input[data-md]", new URL("../../decks/marp_template/osu-lecture-template.md", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+    await wait(page, 8000);
+    await page.click('[data-mode="slides"]'); await wait(page, 800);   // the Markdown box says "Fig. 1." too
+    const slides = await page.locator(".slides-list [data-index]").count();
+    const cdp = await page.context().newCDPSession(page), shot = await cdp.send("DOMSnapshot.captureSnapshot", { computedStyles: [] });
+    const words = shot.documents.flatMap((d) => d.layout.text.map((i) => (i < 0 ? "" : shot.strings[i]))).join("");
+    const nums = (re) => [...words.matchAll(re)].map((m) => m[1]).join(",");
+    const fig = nums(/Fig\. (\d+)\./g), tab = nums(/TABLE ([IVX]+)/g), lst = nums(/Listing (\d+)\./g);
+    t.ok(slides === 17, `${id}: the template has ${slides} slides (want 17)`);
+    t.ok(fig === "1,2,2,3,4" && tab === "I,II" && lst === "1,2", `${id}: Fig. ${fig}; TABLE ${tab}; Listing ${lst}`);
+    const inner = await (await page.$("iframe.slides-preview")).contentFrame();
+    const seen = await inner.evaluate(() => ({ classes: document.querySelectorAll("section.split, section.title, section.truth").length, bad: [...document.querySelectorAll(".slide-error")].map((e) => e.textContent), empty: [...document.images].filter((i) => !i.getAttribute("src")?.startsWith("data:")).length }));
+    const said = await page.locator("body").textContent();
+    t.ok(seen.classes >= 5 && !seen.bad.length && !seen.empty, `${id}: ${seen.classes} class slides, errors ${list(seen.bad)}, ${seen.empty} pictures without data`);
+    t.ok(!away.length && !/were not loaded/.test(said), `${id}: ${away.length} outside requests${/were not loaded/.test(said) ? ", a blocked-picture note" : ""}`);
+    t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join(" ")}`);
+    await page.click('[data-mode="both"]'); await page.fill("textarea.slides-source", "---\ntheme: lecture\n---\n\n# A\n\n##### One.\n\n---\n\n# B\n\n##### Two.\n"); await wait(page, 1500);
+    await page.$eval("button[data-layout]", (b) => b.click()); await wait(page);   // it sits in the Insert pane
+    for (const c of ["split", "out2"]) { await page.click(`button[data-class="${c}"]`); await wait(page, 500); }
+    await page.click("[data-layout-dialog] [data-cancel]"); await page.click('[data-mode="slides"]'); await wait(page, 1500);
+    const md = await page.locator("textarea.slides-source").inputValue(), after = await cdp.send("DOMSnapshot.captureSnapshot", { computedStyles: [] });
+    const mine = after.documents.flatMap((d) => d.layout.text.map((i) => (i < 0 ? "" : after.strings[i]))).join(""), own = [...mine.matchAll(/Fig\. (\d+)\./g)].map((m) => m[1]).join(",");
+    t.ok(/_class: split truth out2 -->/.test(md) && own === "1,2", `${id}: the Layout window writes ${/_class:[^>]*/.exec(md)?.[0] ?? "no class"}; the lecture theme numbers Fig. ${own}`);
+  })],
   80: ["A new wire does not take a deleted wire's net name (SCHFIX)", (t) => each(t, async (page, id) => {
     const app = (fn) => page.evaluate(fn), names = () => app(() => window.figureEditor.doc.groups?.wire_labels ?? {}), wires = () => app(() => window.figureEditor.doc.wires.map((w) => w.id));
     await app(() => { const d = JSON.parse(window.figureEditor.save()); for (const k of ["elements", "ports", "nets", "junctions", "labels"]) d[k] = []; d.wires = [0, 6, 12].map((y, i) => ({ id: `w${i + 1}`, from: [0, y], to: [16, y] })); d.annotations = { "schematic-editor": { wire_labels: { w1: "N", w3: "N" } } }; window.figureEditor.load(JSON.stringify(d)); });

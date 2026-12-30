@@ -19,15 +19,35 @@ export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks
  * an empty one, in the markup and the CSS. Returns { text, blocked } (blocked: how many were replaced). The page's policy
  * (`img-src data:`) is the second layer, for anything this does not see.
  */
-export function blockRemote(text) {
+export function blockRemote(text, { css = false } = {}) {
   let blocked = 0;
   const hit = (to) => () => { blocked++; return to; };
-  const out = String(text)
+  const out = importsOut(String(text), css, () => blocked++)
     .replace(/\bsrcset\s*=\s*("[^"]*"|'[^']*')/gi, hit('srcset=""'))
     .replace(/\bsrc\s*=\s*(["'])\s*(?:https?:|ftp:|file:|\/\/)[^"']*\1/gi, (_m, q) => { blocked++; return `src=${q}${q}`; })
-    .replace(/url\(\s*(?:&quot;|["'])?\s*(?:https?:|ftp:|file:|\/\/)[^)]*\)/gi, hit("url()"))
-    .replace(/@import\b[^;]*;?/gi, hit(""));
+    .replace(/url\(\s*(?:&quot;|["'])?\s*(?:https?:|ftp:|file:|\/\/)[^)]*\)/gi, hit("url()"));
   return { text: out, blocked };
+}
+
+const AT_IMPORT = /@import\b(?:"[^"]*"|'[^']*'|[^;"'])*;?/gi;
+const DATA_CSS = /^@import\s*(?:url\(\s*)?(["'])data:text\/css(?:;charset=[\w-]+)?(;base64)?,([\s\S]*?)\1/i;
+
+/**
+ * `@import` is removed, since it would load a file. In CSS (`css`), an import of a `data:text/css` address is the deck's
+ * own text, so its rules take its place (a theme resets the caption counters this way); what it imports is treated the same.
+ */
+function importsOut(text, css, count, depth = 0) {
+  return text.replace(AT_IMPORT, (at) => {
+    const m = css && depth < 3 ? DATA_CSS.exec(at) : null;
+    if (m) {
+      try {
+        const body = m[2] ? atob(m[3]) : decodeURIComponent(m[3].replace(/%(?![0-9a-f]{2})/gi, "%25"));
+        return importsOut(body, css, count, depth + 1);
+      } catch { /* not decodable: removed like any other */ }
+    }
+    count();
+    return "";
+  });
 }
 
 const DENIED_TAGS = "script|iframe|frame|frameset|object|embed|applet|form|input|button|textarea|select|option|link|meta|base|noscript|template|portal";
@@ -125,11 +145,12 @@ function blockMath(state, start, end, silent) {
  * A renderer: render(markdown, drawn) gives { html, css, needs }. `drawn` maps a key to { html } or { error }; a key is
  * mathKey(tex, display) or "C:<name>". `theme` is the Marp theme CSS (`@theme suite`), the only one offered.
  */
-export function createDeck(Marp, theme) {
+export function createDeck(Marp, theme, builtins = []) {
   const marp = new Marp({ html: true, math: false, script: false, emoji: { shortcode: false, unicode: false } });
   // Marp's own themes (default, gaia, uncover) stay, chosen by the `theme:` directive; ours is the default.
   const ours = marp.themeSet.add(theme);
   marp.themeSet.default = ours;
+  for (const css of builtins) marp.themeSet.add(css);
 
   // Attached pictures: a name used as an image source becomes its data URL, before Marp reads backgrounds and sizes.
   marp.markdown.core.ruler.after("inline", "slide_images", (state) => {
@@ -266,7 +287,7 @@ export function createDeck(Marp, theme) {
     render(markdown, drawn = new Map(), images = new Map(), { marks = false } = {}) {
       const needs = new Set(), figures = [], layouts = [], shown = new Set();
       const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown, marks } });
-      const h = blockRemote(sanitizeHtml(html)), c = blockRemote(css);
+      const h = blockRemote(sanitizeHtml(html)), c = blockRemote(css, { css: true });
       return { html: h.text, css: c.text, needs: [...needs], shown: [...shown], figures, layouts, blocked: h.blocked + c.blocked };
     },
   };
@@ -291,10 +312,9 @@ export const VIEW_CSS = `@media screen {
   body:not(.single) div.marpit > svg { display: block; width: 100%; height: auto; margin: 0 0 8px; }
   html:has(body.single) { height: 100%; }
   body.single { height: 100%; overflow: hidden; }
-  body.single div.marpit { height: 100%; }
-  body.single div.marpit > svg { display: none; width: 100%; height: 100%; }
-  body.single div.marpit > svg.current { display: block; }
-  body.measuring div.marpit > svg { display: block; }
+  body.single div.marpit { height: 100%; position: relative; }
+  body.single div.marpit > svg { visibility: hidden; position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
+  body.single div.marpit > svg.current { visibility: visible; }
 }`;
 
 /**

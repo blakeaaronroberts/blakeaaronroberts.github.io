@@ -39,6 +39,8 @@
 .slides-layout { display: flex; flex-direction: column; gap: .3rem; align-items: stretch; padding: .4rem; text-align: left; font-size: .75rem; color: var(--role-ink); border: 0; background: var(--role-raised); border-radius: var(--ui-r-md); cursor: pointer; }
 .slides-layout[aria-pressed="true"] { background: var(--role-accent-soft); font-weight: 600; }
 .slides-layout svg { width: 100%; height: auto; }
+.slides-group { margin: 0; font-size: .85rem; }
+.slides-classes { display: flex; flex-wrap: wrap; gap: .4rem; }
 /* M2.6: the Edit figure drawer takes the Markdown box's place beside the preview. Roles only. */
 .slides-drawer { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--role-surface); color: var(--role-ink); }
 .slides-drawer[hidden] { display: none; }

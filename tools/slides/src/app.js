@@ -22,7 +22,7 @@ import { themeEdit } from "./themes.js";
 import { addBox } from "./boxes.js";
 import { buildTheme, BUILDER_FIELDS, COLOURS, DEFAULTS, FONTS, previewCss, readSpec } from "./themebuilder.js";
 import { TOKENS, EMOJI, directiveAt, setBackground, setColor, notesAt, setNotes, insertAt, toggleFit } from "./essentials.js";
-import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
+import { applyEdit, linesOf, insertFigure, layoutAt, classAt, setClass, slideAt, toggleClass, CLASS_LAYOUTS, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
 import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
@@ -101,7 +101,11 @@ const SPEC = {
         <h2 id="slides-layout-title">Layout</h2>
         <p class="slides-note" role="status"></p>
         <label class="ui-label ui-float"><span class="ui-float-text">Filter</span><input class="ui-input" type="search" name="filter" autocomplete="off"></label>
-        <div class="slides-layouts" role="group" aria-label="Layouts"></div>
+        <h3 class="slides-group">${S.gridLayouts}</h3>
+        <div class="slides-layouts" role="group" aria-label="${S.gridLayouts}" data-grid></div>
+        <h3 class="slides-group">${S.classLayouts}</h3>
+        <p class="slides-note">${S.classNote}</p>
+        <div class="slides-classes" role="group" aria-label="${S.classLayouts}"></div>
         <div class="slides-actions"><button type="button" class="btn fe-btn" data-remove>No layout</button><button type="button" class="btn fe-btn" data-cancel>Close</button></div>
       </form>
     </dialog>
@@ -163,8 +167,8 @@ export async function mount(element, options = {}) {
   nameBox.append(titleEl);
   shell.toolbar.prepend(nameBox);
   const stem = () => projectSlug(projectName);
-  const [{ Marp }, theme] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url))]);
-  const deck = createDeck(Marp, theme);
+  const [{ Marp }, theme, lecture] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url)), text(new URL("lecture-theme.css", import.meta.url))]);
+  const deck = createDeck(Marp, theme, [lecture]);
 
   // The iframe: the theme roles, then the deck's CSS.
   const inner = frame.contentDocument;
@@ -569,12 +573,19 @@ export async function mount(element, options = {}) {
   });
 
   // Layout: a button for each of the shared layouts, drawn by layoutThumb from the figure roles.
-  const layDialog = q("[data-layout-dialog]"), layForm = layDialog.querySelector("form"), layList = layDialog.querySelector(".slides-layouts"), layNote = layDialog.querySelector(".slides-note");
+  const layDialog = q("[data-layout-dialog]"), layForm = layDialog.querySelector("form"), layList = layDialog.querySelector(".slides-layouts"), layNote = layDialog.querySelector(".slides-note"), layClasses = layDialog.querySelector(".slides-classes");
   const sizeOf = (md) => formatOf(/^size:\s*(\S+)\s*$/m.exec(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "")?.[1]);
   function listLayouts() {
     const root = getComputedStyle(document.documentElement), roles = figureRolesOf((n) => root.getPropertyValue(n));
     const slide = { ...defaultSlide(), format: sizeOf(source.value) }, current = layoutAt(source.value, caretAt), want = layForm.elements.filter.value.trim().toLowerCase();
-    layNote.textContent = current ? `Current: ${LAYOUTS[current]?.name ?? current}` : "No layout is set for this slide.";
+    const classes = classAt(source.value, caretAt), on = classes.split(/\s+/);
+    layNote.textContent = current ? `Current: ${LAYOUTS[current]?.name ?? current}` : classes ? `Current: ${classes}` : "No layout is set for this slide.";
+    layClasses.replaceChildren(...CLASS_LAYOUTS.filter((id) => !want || id.includes(want)).map((id) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "slides-layout", textContent: id });
+      b.dataset.class = id;
+      b.setAttribute("aria-pressed", String(on.includes(id)));
+      return b;
+    }));
     layList.replaceChildren(...Object.entries(LAYOUTS).filter(([id, l]) => !want || `${id} ${l.name}`.toLowerCase().includes(want)).map(([id, l]) => {
       const b = Object.assign(document.createElement("button"), { type: "button", className: "slides-layout" });
       b.dataset.id = id;
@@ -598,6 +609,16 @@ export async function mount(element, options = {}) {
     if (!b) return;
     applyToBox(setLayout(source.value, caretAt, b.dataset.id));
     layDialog.close();
+  });
+  // Class layouts combine (split truth out2), so the window stays open and shows what is on.
+  layClasses.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-class]");
+    if (!b) return;
+    const s = slideAt(source.value, caretAt), start = s.lines[s.first]?.at ?? source.value.length;
+    applyToBox(setClass(source.value, caretAt, toggleClass(classAt(source.value, caretAt), b.dataset.class)));
+    caretAt = start;
+    listLayouts();
+    layClasses.querySelector(`[data-class="${b.dataset.class}"]`)?.focus();
   });
   layDialog.querySelector("[data-remove]").addEventListener("click", () => { applyToBox(setLayout(source.value, caretAt, null)); layDialog.close(); });
   for (const d of [insDialog, layDialog]) {

@@ -109,7 +109,8 @@ flowchart LR
 | `src/deck.js` | No DOM except `installNav`: Marp set-up, `$` maths, `circuit` block, pictures, `sanitizeHtml`, `PREVIEW_CSP`, HTML export |
 | `src/blocks.js` | No DOM: a block's source lines to editable text and back; block and slide operations on the Markdown (`slidesOf`, `moveSlide`, `newSlide`, `deleteBlock`, `changeStyle`) |
 | `src/canvas.js` | Browser only: editing on the slide, driven from the page (no script runs in the preview). `installCanvas(...)` |
-| `src/insert.js` | No DOM: `insertFigure`, `setLayout`, `layoutAt`, `slideAt`, `SAMPLE_DECK`, `applyEdit`; each edit is `{ from, to, insert }` |
+| `src/insert.js` | No DOM: `insertFigure`, `setLayout`, `setClass`, `classAt`, `toggleClass`, `layoutAt`, `slideAt`, `SAMPLE_DECK`, `applyEdit`; each edit is `{ from, to, insert }` |
+| `src/lecture-theme.css` | The `lecture` theme: title band, IEEE captions from `####`, `#####`, `######`, class layouts set by `<!-- _class: ... -->`. Figure roles only |
 | `src/essentials.js` | No DOM: per-slide background and colour (suite tokens `var(--fig-...)` only), speaker notes, fit, emoji list, written as Marp local directives and comments |
 | `src/layout.js` | No DOM: region boxes in px from the shared layouts, which block goes to which region, overflow report |
 | `src/figures.js` | No DOM: draws a `figure` reference with the Figure Editor's `parts.figures`, says why when it cannot |

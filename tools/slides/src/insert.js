@@ -76,6 +76,76 @@ export const layoutAt = (text, offset) => layoutComment(text, offset).id || null
  * otherwise `<!-- _layout: id -->` goes at the top of the slide, which applies to that slide alone.
  */
 export function setLayout(text, offset, id) {
+  const cleared = setClass(text, offset, classAt(text, offset).split(/\s+/).filter((t) => t && !isClassLayout(t)).join(" "), { keepLayout: true });
+  const had = classAt(text, offset).split(/\s+/).some(isClassLayout);
+  if (!had) return layoutEdit(text, offset, id);
+  const next = applyEdit(text, cleared);
+  return { from: 0, to: text.length, insert: applyEdit(next, layoutEdit(next, offset, id)) };
+}
+
+/** The class layouts of the lecture theme: the ones that stand alone, the two that combine, and the modifiers. */
+export const CLASS_SINGLE = ["title", "divider", "equation", "diagram", "example", "question", "summary", "references"];
+export const CLASS_LAYOUTS = ["title", "divider", "split", "wide-left", "wide-right", "truth", "out1", "out2", "out3", "out4", "equation", "diagram", "example", "question", "summary", "references", "same"];
+const isClassLayout = (t) => CLASS_LAYOUTS.includes(t);
+
+/** The class list after a button is pressed: the token is turned on or off, and what cannot go with it is dropped. */
+export function toggleClass(value, token) {
+  const have = new Set(String(value).split(/\s+/).filter(Boolean));
+  const drop = (...list) => list.forEach((t) => have.delete(t));
+  const WIDE = ["wide-left", "wide-right"], OUT = ["out1", "out2", "out3", "out4"];
+  if (have.has(token)) {
+    have.delete(token);
+    if (token === "split") drop(...WIDE);
+    if (token === "truth") drop(...OUT);
+  } else {
+    if (CLASS_SINGLE.includes(token)) drop(...CLASS_SINGLE, "split", "truth", ...WIDE, ...OUT);
+    else if (token !== "same") drop(...CLASS_SINGLE);
+    if (WIDE.includes(token)) { drop(...WIDE); have.add("split"); }
+    if (OUT.includes(token)) { drop(...OUT); have.add("truth"); }
+    have.add(token);
+  }
+  const rank = (t) => { const n = ["split", ...WIDE, "truth", ...OUT].indexOf(t); return CLASS_SINGLE.includes(t) ? -1 : n >= 0 ? n : t === "same" ? 20 : 30; };
+  return [...have].sort((a, b) => rank(a) - rank(b)).join(" ");
+}
+
+const CLASS_COMMENT = /<!--\s*(_?class)\s*:\s*([^>]*?)\s*-->/g;
+
+/** The `class` or `_class` comment of the caret's slide, on one line or several: { key, value, from, to } or null. */
+function classComment(text, offset) {
+  const s = slideAt(text, offset);
+  if (s.first >= s.lines.length) return null;
+  const from = s.lines[s.first].at, lastLine = s.lines[Math.min(s.last, s.lines.length - 1)];
+  const part = text.slice(from, lastLine.at + lastLine.len);
+  for (const m of part.matchAll(CLASS_COMMENT)) {
+    const at = from + m.index;
+    if (s.kind[lineAt(s.lines, at)] === "") return { key: m[1], value: m[2], from: at, to: at + m[0].length };
+  }
+  return null;
+}
+
+/** The classes set on the caret's slide by a comment, else "". */
+export const classAt = (text, offset) => classComment(text, offset)?.value ?? "";
+
+/** Set the caret slide's class list, or remove the comment (""). A grid `layout` comment is removed with it. */
+export function setClass(text, offset, value, { keepLayout = false } = {}) {
+  if (value && !keepLayout && layoutComment(text, offset).key) {
+    const next = applyEdit(text, layoutEdit(text, offset, null));
+    return { from: 0, to: text.length, insert: applyEdit(next, setClass(next, offset, value, { keepLayout: true })) };
+  }
+  const c = classComment(text, offset), eol = text.includes("\r\n") ? "\r\n" : "\n";
+  if (c) {
+    if (value) return { from: c.from, to: c.to, insert: `<!-- ${c.key}: ${value} -->` };
+    const brk = /^\r?\n/.exec(text.slice(c.to))?.[0].length ?? 0;
+    return { from: c.from, to: c.to + brk, insert: "" };
+  }
+  if (!value) return { from: 0, to: 0, insert: "" };
+  const s = slideAt(text, offset);
+  const at = s.first < s.lines.length ? s.lines[s.first].at : text.length;
+  const next = s.first < s.lines.length ? s.lines[s.first].text.trim() : "";
+  return { from: at, to: at, insert: `<!-- _class: ${value} -->${eol}${next ? eol : ""}` };
+}
+
+function layoutEdit(text, offset, id) {
   const c = layoutComment(text, offset), eol = text.includes("\r\n") ? "\r\n" : "\n";
   if (c.key) {
     if (id) return { from: c.line.at, to: c.line.at + c.line.text.length, insert: `<!-- ${c.key}: ${id} -->` };

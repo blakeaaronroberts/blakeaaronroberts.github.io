@@ -1,0 +1,84 @@
+/* @theme lecture */
+/* A neutral lecture theme: a title band, IEEE captions (#### table, ##### figure, ###### code) and class layouts
+   (<!-- _class: ... -->). Figure roles only; no logo. It adds to `suite`, so grid layouts still work. */
+@import 'suite';
+/* Counters run across the whole deck, so they are reset outside the slides; the page inlines this import. */
+@import url("data:text/css,html{counter-reset:fig tab lst ex}");
+
+section {
+  container-type: normal;
+  padding: 116px 80px 72px; justify-content: flex-start;
+  font-size: 34px; line-height: 1.3;
+  background: linear-gradient(var(--fig-accent), var(--fig-accent)) 0 0 / 100% 84px no-repeat, var(--fig-background);
+}
+h1 {
+  position: absolute; left: 80px; right: 80px; top: 0; height: 84px; margin: 0; display: flex; align-items: center;
+  color: var(--fig-background); font-size: 44px; line-height: 1;
+}
+h2 { margin: 0 0 16px; color: var(--fig-ink); font-size: 40px; line-height: 1.2; }
+h3 { margin: 0 0 8px; font-size: 32px; }
+p { margin: 0 0 16px; }
+ul, ol { margin: 0 0 16px; padding-left: 34px; }
+li { margin: 0 0 12px; }
+pre { margin: 0 0 16px; padding: 24px 28px; background: var(--fig-ink); color: var(--fig-background); font-size: 24px; line-height: 1.42; }
+pre code { font-size: 1em; }
+pre code [class*="hljs-"] { color: inherit; font-style: normal; font-weight: 400; }
+pre code .hljs-keyword, pre code .hljs-type, pre code .hljs-built_in { font-weight: 700; }
+pre code .hljs-comment { font-style: italic; }
+img { max-height: 480px; object-fit: contain; vertical-align: top; }
+p:has(> img) { margin: 0; text-align: center; font-size: 24px; }
+
+h4, h5, h6 { color: var(--fig-ink); font-size: 24px; font-weight: 400; line-height: 1.35; }
+h4 { margin: 0 0 8px; text-align: center; font-variant-caps: small-caps; font-size: 26px; }
+h4::before { counter-increment: tab; content: "TABLE " counter(tab, upper-roman); display: block; }
+h5 { margin: 14px 0 0; text-align: center; }
+h5::before { counter-increment: fig; content: "Fig. " counter(fig) ".\2003"; }
+h6 { margin: 0 0 10px; }
+h6::before { counter-increment: lst; content: "Listing " counter(lst) ".\2003"; }
+
+table { width: auto; margin: 0 auto 16px; font-size: 28px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+section table th, section table td { border: 0; padding: 9px 26px; }
+section table thead tr { border-bottom: 2.5px solid var(--fig-ink); }
+section table tbody tr:nth-child(even) { background: var(--fig-shade); }
+
+section.split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-content: start; }
+section.split.wide-right { grid-template-columns: 2fr 3fr; }
+section.split.wide-left { grid-template-columns: 3fr 2fr; }
+section.split > :not(div, h1, footer) { grid-column: 1 / -1; }
+section.split > div { min-width: 0; }
+
+section.truth td { font-family: var(--fig-font-mono); }
+section.truth table th, section.truth table td { padding: 3px 24px; text-align: center; }
+section.out1 table tr > :nth-last-child(1), section.out2 table tr > :nth-last-child(2),
+section.out3 table tr > :nth-last-child(3), section.out4 table tr > :nth-last-child(4) { padding-left: 60px; }
+
+section.diagram { align-items: center; }
+section.diagram > h2, section.diagram > h3 { align-self: stretch; }
+section.equation .slide-math { font-size: 1.1em; }
+
+section.title, section.divider { justify-content: center; }
+section.title h1, section.title h3, section.divider h1, section.divider h3 { position: static; display: block; height: auto; color: var(--fig-ink); }
+section.title h1 { margin: 0 0 20px; font-size: 80px; }
+section.title h2 { margin: 0 0 22px; font-weight: 400; font-size: 36px; }
+section.title p { margin: 0; font-size: 28px; }
+section.title:has(p > img) { padding-right: 640px; }
+section.title p:has(> img) { position: absolute; left: 672px; top: 244px; right: 40px; }
+section.divider h3 { margin: 0 0 8px; font-weight: 400; font-size: 40px; }
+section.divider h1 { margin: 0 0 20px; font-size: 76px; line-height: 1.05; }
+section.title footer, section.divider footer { display: none; }
+section.title::after, section.divider::after { display: none; }
+
+section.example h3 { margin-top: 12px; }
+section.example h2::before { counter-increment: ex; content: "Example " counter(ex) ": "; }
+
+section.question { justify-content: center; background: linear-gradient(var(--fig-accent), var(--fig-accent)) 0 0 / 100% 84px no-repeat, var(--fig-shade); }
+section.question h2 { max-width: 1000px; margin-bottom: 24px; font-size: 52px; line-height: 1.25; }
+
+section.summary ol > li { margin-bottom: 22px; padding-left: 8px; }
+
+section.references ol { padding-left: 62px; font-size: 26px; line-height: 1.35; overflow-wrap: anywhere; }
+section.references li { margin-bottom: 14px; }
+section.references li::marker { content: "[" counter(list-item) "]\2002"; }
+
+/* "same" keeps the previous number. Keep this rule last. */
+section.same h2::before, section.same h4::before, section.same h5::before, section.same h6::before { counter-increment: none; }
