@@ -643,5 +643,16 @@ export const checks = {
     await page.click("[data-signal-menu]"); await page.click(".td-signal-menu [data-add-all]"); await wait(page); await calculate();
     const a = await levels(); t.ok(a.S?.length > 0 && !wrong(a).length, `${id}: A ${a.A} B ${a.B} Cin ${a.Cin} gives S ${a.S} Cout ${a.Cout}; wrong at steps ${wrong(a)}`);
   })],
+  81: ["K-map and Truth Table: retyping the input names with a pause keeps the entered cells (LOGFIX2)", async (t) => {
+    await one(t, "kmap", async (page, id) => {
+      const table = () => page.evaluate(() => [...document.querySelectorAll(".km-cell")].map((c) => c.textContent).join("|"));
+      const names = page.locator(".km-field").first(), type = async (v) => { await names.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); }, v); await wait(page, 600); };
+      await page.locator(".km-cell").nth(1).click(); await page.locator(".km-cell").nth(2).click(); await wait(page);
+      const before = await table();
+      await type("W"); const part = await table(); t.ok(part !== before, `${id}: a half-typed list redraws the map`); await type("W X Y");
+      const after = await table();
+      t.ok(before === after && !page.errors.length, `${id}: cells ${before} before retyping, ${after} after`);
+    });
+  }],
 };
 Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));
