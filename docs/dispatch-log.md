@@ -1649,3 +1649,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ad08b28ea36a1a2af)
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ad08b28ea36a1a2af)
 | 2026-12-30 | builder-editor | UXFB1a follow-up: icon strip, content-fit panes, clipping | UXFB1a | sonnet/low |
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent a53cfaf03cdd220ef)
