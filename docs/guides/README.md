@@ -1,6 +1,8 @@
 # User guides
 
-Status: draft (DOC2, 2026-12-18). Not published. Public pages stay drafts until Blake approves.
+Status: superseded (2026-12-29). The live guides are the pages in [`guides/`](../../guides/README.md), which the tools open in the guide
+panel. Edit those. These are the drafts they came from, kept until Blake says to delete them. The wiring list below is done, except that
+the Simulator is still not in the Tools menu.
 
 ## Contents
 

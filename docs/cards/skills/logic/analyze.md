@@ -12,7 +12,7 @@ covers:
   - tools/logic/analyze/src/app.js
   - tools/logic/analyze/test/run.js
 needs: [skills/logic/library, skills/shared/sv-input, skills/shared/tool-interface, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Circuit analyzer
@@ -24,6 +24,6 @@ verified: 2420a0e
 **Rules and gotchas.**
 - It computes no logic of its own. An undecided case (`not_simulated`, a `block`) says so rather than guessing.
 - X and Z outputs show as `-` with a flag and a count.
-- `PLAN.md` is the approved L5.1 plan.
+- `PLAN.md` is the old L5.1 plan; the code does more. Read the README.
 
 **Tests.** `quarto run tools/logic/analyze/test/run.js`

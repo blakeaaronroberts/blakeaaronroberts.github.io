@@ -2,7 +2,7 @@
 title: "Scribe handoff: site"
 module: site
 doc-type: handoff
-updated: 2026-11-25
+updated: 2026-12-29
 ---
 
 # Scribe handoff: site
@@ -71,19 +71,19 @@ Each is one line, below the table.
 |----|------|------|------|------|------|------|
 | H-S020 | 2026-11-25 | Builder | Top-level pages' `noindex` include is not tested | SCR-043 | none yet | Open |
 | H-S019 | 2026-11-25 | Steward | `docs/SUITE_ARCHITECTURE.md` does not exist in any repository | SCR-043 | none yet | Answered 2026-11-28: the Scribe wrote it (draft, SCR-049) |
-| H-S018 | 2026-11-25 | Builder | `tool.js` lists formats no tool loads; logic tools skip the mount interface | SCR-043 | none yet | Open |
+| H-S018 | 2026-11-25 | Builder | `tool.js` lists formats no tool loads; logic tools skip the mount interface | SCR-043 | none yet | Closed 2026-12-29 (Scribe check): the logic tools have `meta` and `mount`, and the formats are read |
 | H-S017 | 2026-11-25 | Builder (CI) | Docs-only pushes run the full test and deploy | SCR-043 | none yet | Open |
 | H-S016 | 2026-11-25 | Steward | Current state block of `STEWARD_HANDOFF.md` is behind `main` | SCR-043 | none yet | Closed: refreshed by the Steward at 23:35 |
-| H-S015 | 2026-11-25 | Builder | `scripts/third-party.json` names a missing `THIRD_PARTY.md` | SCR-043 | none yet | Open |
+| H-S015 | 2026-11-25 | Builder | `scripts/third-party.json` names a missing `THIRD_PARTY.md` | SCR-043 | none yet | Closed 2026-12-29 (Scribe check): the file exists |
 | H-S014 | 2026-11-25 | Builder | Browser checks are outside CI | SCR-043 | none yet | Open |
 | H-S013 | 2026-11-25 | Builder | Three simulator copies at two tags | SCR-043 | none yet | Open |
 | H-S012 | 2026-11-25 | Builder | `app.js` keeps host parts in module-level variables | SCR-043 | none yet | Open |
-| H-S011 | 2026-11-25 | Builder | MathJax URL and hash written in five places | SCR-043 | none yet | Open |
+| H-S011 | 2026-11-25 | Builder | MathJax URL and hash written in five places | SCR-043 | none yet | Closed 2026-12-29 (Scribe check): tools read `tools/shared/src/mathjax.js`, and a test compares it with the site's own copies |
 | H-S010 | 2026-11-25 | Builder | Pinned `sim/README.md` lists a file the copy lacks | SCR-043 | none yet | Open |
-| H-S009 | 2026-11-25 | Builder | Stale "circuit/0.2" comment in `schematic-editor/src/index.js` | SCR-043 | none yet | Open |
-| H-S008 | 2026-11-25 | Builder | `nav.js` and `editor.css` sit in the wrong module | SCR-043 | none yet | Open |
-| H-S007 | 2026-11-25 | Builder | Boundary test skips `shared/` and the logic tools | SCR-043 | none yet | Open |
-| H-S006 | 2026-11-25 | Builder (CI) | CI skips the logic tools' five suites | SCR-043 | none yet | Open |
+| H-S009 | 2026-11-25 | Builder | Stale "circuit/0.2" comment in `schematic-editor/src/index.js` | SCR-043 | none yet | Done 2026-12-29 by the Scribe (comment only) |
+| H-S008 | 2026-11-25 | Builder | `nav.js` and `editor.css` sit in the wrong module | SCR-043 | none yet | Half done: the tool list is `tools/shared/src/tools.js`; `editor.css` is still in `tools/schematic-editor/` and loaded by the other tools |
+| H-S007 | 2026-11-25 | Builder | Boundary test skips `shared/` and the logic tools | SCR-043 | none yet | Closed 2026-12-29 (Scribe check): `tools/shared/test/boundary.test.js` finds every module |
+| H-S006 | 2026-11-25 | Builder (CI) | CI skips the logic tools' five suites | SCR-043 | none yet | Closed 2026-12-29 (Scribe check): `publish.yml` runs them |
 | H-S005 | 2026-11-25 | Builder | Is `latexTable` meant to exist three times? | SCR-043 | none yet | Open |
 | H-S004 | 2026-11-12 | Builder (CLAUDE.md, DECISIONS.md) | Point builders to the handoff queue; record Blake's documentation process | SCR-018 | S1, step 1 (amended) | Done (`a67b467`) |
 | H-S003 | 2026-11-12 | Builder | Check whether the `gh-pages` branch is stale; delete it if so | SCR-014 | S1, step 2 | Done (deleted; restore SHA in the S1 note) |
@@ -212,6 +212,13 @@ it still writes an empty HTML file at a draft's address (DECISIONS.md,
   remove the test page; the privacy scan before push.
 - **Review stop:** show Blake the diff and the render check before
   committing.
+
+## Full documentation pass (2026-12-29)
+
+Findings and suggestions for builders are in [SITE_REVIEW_2026-12-29.md](SITE_REVIEW_2026-12-29.md). Of the older notes below, these no
+longer hold: `PILOT_NOTES.md` in `cards-check.js`; the stale sections of `ARCHITECTURE.md`; the block diagram test title that said 0.3;
+`interface-definition/src/views.js` (deleted); the CI gaps for `doc-generator`, `function-lab` and `logic/requirements`; the comments in
+`tools/requirements/src/{core,index}.js`; the missing README of `tools/shared/src/logic/`.
 
 ## CARDS7 close-out (2026-12-10)
 - Deleted `docs/cards/PILOT_NOTES.md`; all pilot items resolved in DESIGN.md and CARDS6a/6b/7.

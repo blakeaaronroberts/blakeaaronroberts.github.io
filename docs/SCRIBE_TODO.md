@@ -2,7 +2,7 @@
 title: "Scribe TODO: site"
 module: site
 doc-type: handoff
-updated: 2026-11-25
+updated: 2026-12-29
 ---
 
 # Scribe TODO: site
@@ -16,9 +16,14 @@ where builders record Status.
 
 | ID | Date | Repo | Item | Needs | Status |
 |----|------|------|------|-------|--------|
+| SCR-054 | 2026-12-29 | site | Role cards (`docs/cards/roles/`) are flagged by `cards-check.js` (files changed since `verified`; `roles/steward.md` is over the word cap). They are the Steward's | Steward | Open |
+| SCR-053 | 2026-12-29 | site | Retire `docs/guides/` (drafts of the live `guides/` pages) and `FOR_BLAKE.md` (stale since 2026-12-10)? | Blake | Open |
+| SCR-052 | 2026-12-29 | site | Review the draft guide `docs/_drafts/guides/md-to-latex.qmd` | Blake | Open |
+| SCR-051 | 2026-12-29 | site | Suggestions from the full pass: `docs/SITE_REVIEW_2026-12-29.md`, for the Steward to fold into batches | Steward | Open |
+| SCR-050 | 2026-12-29 | site | Full documentation pass: READMEs, architecture, comments and docstrings, skill cards, project format, changelog | Scribe | Done |
 | SCR-049 | 2026-11-28 | site | Wrote `docs/SUITE_ARCHITECTURE.md`, the suite-wide page (repositories, formats, pins, tools, seams); marked `draft: true`. Mermaid diagrams checked with Mermaid 11.4.1. Answers H-S019 and `circuit-model` H-C011. Needs Blake's review | Blake | Open |
 | SCR-048 | 2026-11-25 | site | Add `docs/ARCHITECTURE.md` and the three HOW_TO guides to the review queue if Blake wants them reviewed (they are plain Markdown in `docs/`, not rendered into the site, so the draft rule does not apply unless he says so) | Blake | Open |
-| SCR-047 | 2026-11-25 | site | Still undocumented in the tool READMEs: the features listed in "Notes for the Scribe" (`STEWARD_HANDOFF.md`, 2026-11-13 to 11-16): block presets and their pin names, wire arrows and bus marks, element levels, level-tag options, ZIP contents and project JSON, latch and flip-flop calculation and its limits, timing LaTeX labels, spacer lanes, data-signal colours, key list (`KEYS` in `src/app.js`) and the private-theme file format. The READMEs now name the modules; per-feature reference pages are left | Scribe | Open |
+| SCR-047 | 2026-11-25 | site | Still undocumented in the tool READMEs: the features listed in "Notes for the Scribe" (`STEWARD_HANDOFF.md`, 2026-11-13 to 11-16): block presets and their pin names, wire arrows and bus marks, element levels, level-tag options, ZIP contents and project JSON, latch and flip-flop calculation and its limits, timing LaTeX labels, spacer lanes, data-signal colours, key list (`KEYS` in `src/app.js`) and the private-theme file format. The READMEs now name the modules; per-feature reference pages are left | Scribe | Done 2026-12-29 (in the tool READMEs) |
 | SCR-046 | 2026-11-25 | site | Rebuild the all-docs viewer artifact ("Rising Edge: all project docs") from the repositories after each docs session. Build script and notes: `docs/viewer/README.md` | Scribe | Done 2026-11-25 (see the report); rerun each session |
 | SCR-045 | 2026-11-25 | site | `docs/SYNCED.md`: templates re-checked against `manimations` (content identical; last commit `698c2f0`). `docs/STYLE.md` unchanged (`f4f3abe`) | Scribe | Done |
 | SCR-044 | 2026-11-25 | site | Brought up to date: `README.md` (tools, tests, three-job workflow, guides), `tools/schematic-editor/README.md`, `tools/timing/README.md`, `tools/figure-editor/README.md` (stubs replaced; stale commands and API fixed), `docs/REVIEW_L1.md` and `docs/REVIEW_L2.md` (pages are on `main`), `docs/SCRIBE_AUDIT.md` (marked historical), `CHANGELOG.md` | Scribe | Done |

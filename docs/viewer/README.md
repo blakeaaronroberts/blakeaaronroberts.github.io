@@ -2,7 +2,7 @@
 title: "All-docs viewer: how to rebuild it"
 module: site
 doc-type: how-to
-updated: 2026-11-25
+updated: 2026-12-29
 ---
 
 # All-docs viewer

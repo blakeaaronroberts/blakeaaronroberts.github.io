@@ -12,7 +12,8 @@ versioned yet; suite modules documented here will carry their own versions.
 - `docs/ARCHITECTURE.md`, `docs/SUITE_ARCHITECTURE.md`, the three HOW_TO guides, the root, CI, scripts, themes and
   module READMEs checked against the code at `ac9e2324` and corrected; the module diagram redrawn.
 - `THIRD_PARTY.md`: licences filled in, vendored libraries and development packages added.
-- Header comments added to source files that had none. Card facts and `verified` marks refreshed.
+- Header comments and docstrings added to tool, toy and test files that had none (comments only, no behaviour change).
+- Skill cards checked and shortened; new cards for Markdown to LaTeX and the adder and setup/hold pages.
 
 ### Added (2026-12-18 to 2026-12-29)
 - **Block Diagram** (BDHOT1): format `block-diagram/0.7` with open arrows (an arrow with one free end); edit the linked
@@ -24,8 +25,8 @@ versioned yet; suite modules documented here will carry their own versions.
   page, footnotes, figure groups and alignment, page-break control, and source line numbers on warnings.
 - **Guides** (DOC2, GUIDE1): `guides/`, one short page per tool, and a book button on the tool rail that shows the guide
   in a pop-up.
-- **Editor shell** (SHELL4, SHELL5): pane controls in the rail; a properties pane docked on the right, and as a bottom
-  sheet on a phone.
+- **Editor shell** (SHELL4, SHELL5): pane controls in the rail; a properties pane docked beside the canvas, and as a
+  bottom sheet on a phone.
 - **Palette picker** (UX1g): Blueprint, Okabe-Ito and Graphite, light and dark, in the navbar. **Bug reporter** (BETA1):
   bug icon and debug mode. **Site version** (NAVVER): commit and date in the navbar.
 - **Symbol pack** `symbols-v0.6.1` (SYM1): lamp symbols, inductor cores, a dashed mechanical link between switches.

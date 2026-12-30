@@ -10,7 +10,7 @@ covers:
   - assets/css/loom-info.css
   - toys/test/toy-protocol.test.js
 needs: [skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Toys: shared rules and the toybench protocol

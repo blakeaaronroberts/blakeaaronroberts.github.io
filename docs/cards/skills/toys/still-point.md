@@ -8,7 +8,7 @@ covers:
   - assets/js/still-point-field.js
   - assets/css/still-point.css
 needs: [skills/toys/protocol, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Still Point

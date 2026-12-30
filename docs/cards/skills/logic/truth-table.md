@@ -9,7 +9,7 @@ covers:
   - tools/logic/truth-table/src/table.css
   - tools/logic/truth-table/test/run.js
 needs: [skills/logic/library, skills/shared/tool-interface, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Truth table

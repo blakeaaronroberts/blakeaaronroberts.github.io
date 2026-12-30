@@ -12,7 +12,7 @@ covers:
   - tools/shared/src/manifest.js
   - assets/js/figtools.js
 needs: [skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Shared figure support

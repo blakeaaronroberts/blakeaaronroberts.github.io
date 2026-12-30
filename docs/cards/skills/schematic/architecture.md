@@ -10,13 +10,12 @@ covers:
   - tools/schematic-editor/src/index.js
   - docs/ARCHITECTURE.md
 needs: [skills/editor-core, skills/checks]
-verified: e93f6b0
+verified: 229276cf
 ---
 
 # Schematic Editor architecture
 
-**What it is.** The drawing pane. It edits a `circuit` document (reads `circuit/0.2` to `0.4`, writes `0.3` or `0.4` with
-`modules`); its own data sits in `annotations["schematic-editor"]`.
+**What it is.** The drawing pane. It edits a `circuit` document (reads and writes `circuit/0.2` to `0.4`; `serialize` picks the lowest version that holds the figure); its own data sits in `annotations["schematic-editor"]`.
 
 **Architecture.** All in `tools/schematic-editor/src/`; only `app.js` and `*ui.js` touch the DOM. Undo, gestures, selection, camera, pane, store, keys, typeset and router are the shared core (`skills/editor-core`).
 - `doc.js` document and every edit (pure); `annotations.js` editor data.
@@ -28,7 +27,6 @@ verified: e93f6b0
 - `rail.js` icon rail, flyout and `fitFor` (pure; WB2.3, WB2.4); `filenames.js` `exportName` (`<id>_<kind>[_<part>].<ext>`, NB1); `edit.js` pop-up editing of ports, tags and block labels.
 - `index.js` tool interface 1 (`mount`, `load`, `save`); `app.js` the page.
 - Export: `skills/workbench/export-window`.
-- Drags, status, export: shared.
 
 **Rules and gotchas.**
 - Layout keys on `data-fit` from the editor's own width, not window media queries (see `skills/workbench/layout`).

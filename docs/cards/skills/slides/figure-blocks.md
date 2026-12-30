@@ -10,7 +10,7 @@ covers:
   - tools/shared/src/figure-ref.js
   - tools/shared/src/slide-layout.js
 needs: [skills/slides/marp, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Slide figure blocks and layouts
