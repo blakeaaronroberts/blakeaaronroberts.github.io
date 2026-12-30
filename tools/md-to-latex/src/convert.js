@@ -67,7 +67,10 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
   if (!m.title) warnings.push({ code: "no-title", message: S.warn.noTitle });
   const title = m.title ? inline(m.title, ctx) : "";
   const authors = (m.author ?? []).map((a) => inline(a, ctx));
-  const date = !m.date ? "" : /^\$?\s*(\\today|today|now|last-modified)\s*\$?$/.test(m.date.trim()) ? "\\today" : inline(m.date, ctx);
+  // Quarto's computed dates keep their intent as \today (the file's own modification date is not known here), and say so.
+  const computed = /^\$?\s*(\\today|today|now|last-modified)\s*\$?$/.exec(m.date?.trim() ?? "")?.[1];
+  if (computed === "now" || computed === "last-modified") warnings.push({ code: "computed-date", message: fill(S.warn.computedDate, { value: computed }) });
+  const date = !m.date ? "" : computed ? "\\today" : inline(m.date, ctx);
 
   const pre = [
     PREAMBLE[CLASSES.includes(cls) ? cls : "IEEEtran"],

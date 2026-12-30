@@ -44,3 +44,28 @@ Deno.test("labels are typeset in one hidden frame, and the page's MathJax is lef
   assert(frames[0].config?.svg?.fontCache === "none", "the settings are made inside the frame");
   assert(win.MathJax === own && !own.tex2svg, "the page's MathJax changed");
 });
+
+const rejects = async (p, re) => { try { await p; } catch (e) { assert(re.test(e.message), e.message); return; } throw new Error("did not reject"); };
+
+/** A page whose first frame never loads (or errors); later frames load. */
+function flakyPage(how) {
+  const page = fakePage(), append = page.doc.body.append, removed = [];
+  let n = 0;
+  page.doc.body.append = (f) => {
+    f.remove = () => removed.push(f);
+    if (n++) return append(f);
+    if (how === "error") queueMicrotask(() => f.onerror(new Error("blocked")));
+  };
+  return { ...page, removed };
+}
+
+for (const [how, re] of [["silent", /timed out/], ["error", /did not load/]]) {
+  Deno.test(`a label frame that fails (${how}) rejects, is removed, and the next call tries again`, async () => {
+    const { doc, removed } = flakyPage(how), cache = new Map();
+    const math = createSvgMath({ doc, serializer, timeoutMs: 20 });
+    await rejects(math.typesetAll(["A"], cache), re);
+    assert(removed.length === 1, "the dead frame stays on the page");
+    await math.typesetAll(["A"], cache);
+    assert(cache.get("A")?.ok, JSON.stringify([...cache]));
+  });
+}
