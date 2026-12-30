@@ -1,5 +1,5 @@
 // The Workbench's Function section: the Truth Table, K-map and Boolean Solver (Algebra) modules (through their index.js,
-// tool interface 1), kept on one function. The function either follows the circuit (the Circuit Analyzer computes it) or was written by hand, and
+// tool interface 1) and Function Lab's Circuit view, kept on one function. The function either follows the circuit (the Circuit Analyzer computes it) or was written by hand, and
 // then it is saved with the figure; the host (the Schematic Editor) holds both, so Undo covers either.
 //
 //   const section = await mount(element, { circuit, written, write, build, status }); section.refresh()
@@ -11,6 +11,7 @@ import * as analyzer from "../../logic/analyze/src/index.js";
 import * as truthTable from "../../logic/truth-table/src/index.js";
 import * as kmap from "../../logic/kmap/src/index.js";
 import * as solver from "../../logic/solver/src/index.js";
+import { mountView } from "../../logic/function-lab/src/views.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
 import { equationsOf } from "../../shared/src/logic/machine.js";
 import { compareFunctions, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
@@ -128,7 +129,7 @@ import { createUiSelect, hydrateSelects } from "../../shared/src/editor/ui-selec
 import { floatField } from "../../shared/src/editor/float-field.js";
 import { W } from "./strings.js";
 
-const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
+const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["circuit", "Circuit", null], ["solver", "Algebra", solver]];
 
 export async function mount(element, host) {
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -177,6 +178,16 @@ export async function mount(element, host) {
     return true;
   }
 
+  /** Function Lab's Circuit view in the shape of a module; its gate style is the bar's. */
+  async function drawn(el, slot) {
+    const controls = make("div");
+    const view = await mountView("circuit", el, { schemaUrl, exportSlot: slot, controlSlot: controls });
+    return {
+      load(_format, text) { slot?.replaceChildren(); const own = controls.querySelector("select"); if (own) own.value = style.value; return view.load(text); },
+      on() {}, destroy: () => view.destroy(),
+    };
+  }
+
   const views = [];
   // The Cases controls (the truth table that fills the Timing Diagram); the host wires them (casesPane)
   const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
@@ -189,7 +200,7 @@ export async function mount(element, host) {
   }
   const shownViews = [];
   // FL2: the retired "cases" view id opens the truth table
-  const select = (raw) => { const id = raw === "cases" ? "truth-table" : raw; for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
+  const select = (raw) => { const id = raw === "cases" ? "truth-table" : raw; for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); if (v.slot) v.slot.hidden = v.id !== id; } };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -198,7 +209,14 @@ export async function mount(element, host) {
     const tab = button(label, () => select(id));
     tab.setAttribute("role", "tab");
     tabs.append(tab);
-    const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) };
+    // The view's copy and export controls go to the host's Results pane, shown with the view.
+    const slot = host.exportSlot ? host.exportSlot.appendChild(make("div", { hidden: true })) : null;
+    const view = { id, element: el, tab, slot, key: null, tool: module ? await module.mount(el, { schemaUrl, exportSlot: slot, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) : await drawn(el, slot) };
+    // The solver and the analyzer take no export slot: their button bars are moved there as they are drawn.
+    if (slot && (id === "solver" || id === "circuit")) {
+      view.observer = new MutationObserver(() => { const bars = el.querySelectorAll(".an-bar"); if (bars.length) slot.replaceChildren(...bars); });
+      view.observer.observe(el, { childList: true, subtree: true });
+    }
     views.push(view);
     shownViews.push(view);
     view.tool.on("change", (change) => {
@@ -211,7 +229,14 @@ export async function mount(element, host) {
   }
   // FL2: the Cases controls share the Truth table tab (below the table)
   views.find((v) => v.id === "truth-table").element.append(cases);
+  // The table's save and export buttons show in the Results pane too; each presses its own, which the host has wired.
+  const truthSlot = views.find((v) => v.id === "truth-table").slot;
+  if (truthSlot) for (const own of cases.querySelectorAll('[data-truth-action="save-copy"], [data-truth-action="export-copy"]')) {
+    own.hidden = true;
+    truthSlot.parentElement.append(button(own.textContent, () => own.click()));
+  }
   select("truth-table");
+  style.addEventListener("change", () => { const v = views.find((x) => x.id === "circuit"); v.key = null; refresh(); });
 
   // The solver works on one expression: with several outputs, this picks which.
   const algebra = views.find((v) => v.id === "solver");
@@ -271,5 +296,5 @@ export async function mount(element, host) {
   }
   /** INT3: a function written from outside (the timing pane's truth grid), as the views write one: the circuit builds itself if it follows. */
   const write = (list) => { if (!autoBuild(list)) host.write(list); };
-  return { refresh, write, casesPane: cases, destroy() { for (const v of views) v.tool.destroy(); element.replaceChildren(); } };
+  return { refresh, write, casesPane: cases, destroy() { for (const v of views) { v.observer?.disconnect(); v.tool.destroy(); v.slot?.remove(); } element.replaceChildren(); } };
 }

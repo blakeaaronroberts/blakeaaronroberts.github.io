@@ -187,6 +187,7 @@ export async function mount(root, options = {}) {
     { title: "Elements", cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
     { title: "Calculate", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
         <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>` },
+    { title: "Results", cls: "fe-pane fe-fn-results", views: ["function"], html: `<div class="fe-fn-export"></div>` },
     { title: "Export", cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
         <label class="form-label">Label size (pt) <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">Level tags (0, 1, X, Z)</span></label>
@@ -2779,7 +2780,7 @@ export async function mount(root, options = {}) {
       await typesetAll(["x"], typeset);   // the editor's MathJax loads first; the logic modules then use it
       funcSection = await parts.func.mount($(".fe-function"), {
         circuit: () => D.serialize(designDoc(), pack), written: writtenFunction, names: portNames,
-        write: setWrittenFunction, build: buildFromFunction, status,
+        write: setWrittenFunction, build: buildFromFunction, status, exportSlot: $(".fe-fn-export"),
       });
     })();
     try { await funcMounting; funcSection.refresh(); if (PARTS.timing) { await mountTiming(); setupTruthTable(); } }

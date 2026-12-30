@@ -394,6 +394,9 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-fn-body { min-height: 0; overflow: auto; }
 .fe-fn-view .ts-sr, .fe-fn-view .ts-toolbar .fe-name, .fe-fn-view [data-leaves], .fe-fn-view a.an-link { display: none; }
 .fe-fn-view .ts-main { padding: .75rem; }
+.fe-fn-view .fl-style { display: none; }   /* the bar's gate style sets the Circuit view */
+.fe-fn-view .fl-drawing { overflow: auto; margin-bottom: .75rem; }
+.fe-fn-view .fl-drawing img { max-width: 100%; height: auto; color-scheme: light; background: Canvas; }
 .fe-sb-match[hidden] { display: none; }
 .fe-svsec .fe-fn-view { padding: .75rem; }
 .fe-svsec .fe-fn-view[hidden] { display: none; }
