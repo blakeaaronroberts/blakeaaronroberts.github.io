@@ -177,10 +177,12 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | P1 | Remove Blake's photo from every page for now (title card and any other place) | Done. Merged; photo and both image files removed from site and proposals (Blake, 2026-12-02) | 2026-12-02 |
 | E1 | Element menu: draw elements from the symbol pack at pane size, not square tiles. | Done: on main as c269a72 (verified 2026-12-13). [Detail](batches/E1.md) | 2026-12-02 |
 | E3 | Timing Diagram as a WYSIWYG diagram maker; plan merged, built in steps E3.1 to E3.6. | E3.1 merged (661bc23, no UI change). E3.2 merged (beta: Blake tries it). E3.3 merged. E3.4 merged. E3.5 merged 2026-12-04. Strings unapproved: see batch file. [Detail](batches/E3.md) | 2026-12-03 |
-| REVFIX-L | REVIEW-0730 items 3-4 (date swap, hidden math frame hang); builder-logic. | Review: revfix-l a33bd122; render/browser not run (preview running). [Detail](batches/REVFIX.md) | 2026-12-30 |
-| REVFIX-E | REVIEW-0730 items 1-2 (citation LaTeX error, unsafe math words); builder-editor. | In progress. [Detail](batches/REVFIX.md) | 2026-12-30 |
-| SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f, plan approved by Blake 2026-12-30. | S2a ready for review (s2a, 86061899). Unapproved strings: Grid layouts, Class layouts, "Choices combine. The lecture theme styles them.", class names shown as typed. [Detail](batches/SLIDES2.md) | 2026-12-30 |
-| UXFB1a | Shell: side panes just wider than icons, tools left by default, slimmer top bar, one margin, no clipping (Blake approved 2026-12-30). | Review stop: uxfb1a f0178039, not merged. [Detail](batches/UXFB1.md) | 2026-12-30 |
+| REVFIX-L | REVIEW-0730 items 3-4. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
+| REVFIX-E | REVIEW-0730 items 1-2. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
+| SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f. | S2a merged, live 2026-12-30; S2b next. New strings unapproved. [Detail](batches/SLIDES2.md) | 2026-12-30 |
+| BDARROW | Block Diagram open-arrow bugs left from the merge 2 review; builder-editor. | In progress. | 2026-12-30 |
+| CHECKRUN | Full browser run on main after UXFB1a and S2a; local-runner, edits nothing. | In progress. | 2026-12-30 |
+| UXFB1a | Shell: slim icon strip, content-fit panes, slimmer top bar. | Merged, pushed, live 2026-12-30; Blake verifies live. [Detail](batches/UXFB1.md) | 2026-12-30 |
 | CW1 | Conway: a panable, wrapping world with floating navigation and no native scrollbars. | CW1.4 merged; deployment requested. Strings unapproved: see batch file. [Detail](batches/CW1.md) | 2026-12-03 |
 | E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | Plan approved 2026-12-03 (D1-D5 as recommended); E2.1 tokens merged; E2.2 merged, look approved; E2.3 (frame.js, --ui-top, compact toy navbar) merged; E2.3b redone, merged and pushed (61d37f6; look unchecked). [Detail](batches/E2.md) | 2026-12-02 |
 | F4 | Figure editor options before launch: grid, whole-figure line weight (thin, regular, bold) and a dark theme, saved with the figure | Open | 2026-11-13 |
