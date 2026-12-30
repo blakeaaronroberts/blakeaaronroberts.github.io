@@ -1556,3 +1556,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
 2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a42edf71e09a0f930)
 2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a452b58ff990d4d5c)
+2026-12-30 | builder-editor + critic | AUDIT-editors Timing findings | TIMFIX | opus/high (brainswarm to 00:55) | dispatched
+2026-12-30 | builder-editor + critic | AUDIT-editors Schematic findings | SCHFIX | opus/high (brainswarm to 00:55) | dispatched
+2026-12-30 | resumed | CHECKS1, F26m, MDTEX2, DOC-FULL after spend limit | - | opus/high | resumed
