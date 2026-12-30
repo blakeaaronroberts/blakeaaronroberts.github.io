@@ -7,7 +7,7 @@ import { LATEX_KINDS, kmapLatex } from "./latex.js";
 import { shownName, latexExpr } from "../../../shared/src/logic/forms.js";
 import { pieces } from "../../../shared/src/logic/wrap.js";
 import { parse } from "../../../shared/src/logic/model/logic/index.mjs";
-import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
+import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, retyping, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, floatLabel, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { outputFileName } from "../../../shared/src/output-actions.js";
@@ -194,6 +194,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
 
   // ---- events ----
   let timer = 0;
+  const retype = retyping();
   const fromExpr = () => {
     const v = inputs.value.trim() ? parseVariableList(inputs.value) : {};
     if (v.error) { say(v.error, true); return; }
@@ -210,7 +211,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       const v = parseVariableList(inputs.value);
       if (v.error) { say(v.error, true); return; }
       if (editor.value.trim() && !fromHand) { fromExpr(); return; }
-      state = setVariables(state, v.variables); cover = 0; say(v.variables.length > MAX_VARS ? "" : ""); draw();
+      state = retype(state, (base) => setVariables(base, v.variables)); cover = 0; say(v.variables.length > MAX_VARS ? "" : ""); draw();
     }, 250);
   });
   outSel.addEventListener("change", () => { out = +outSel.value; cover = 0; draw(); });

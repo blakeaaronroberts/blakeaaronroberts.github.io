@@ -1,6 +1,6 @@
 // L1.2: K-map core. Run: quarto run tools/logic/kmap/test/run.js
 import { MAX_VARS, mapOf, verifyCover, coverCount } from "../src/kmap.js";
-import { fromExpressions, blank, setCell } from "../../../shared/src/logic/table.js";
+import { fromExpressions, blank, setCell, setVariables, retyping } from "../../../shared/src/logic/table.js";
 import { parse, truthTable, cubeMinterms } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -108,4 +108,18 @@ Deno.test("verifyCover catches a form that disagrees with the table and ignores 
   assertEquals(verifyCover(["A", "B"], "0110", "A + B", "sop").rows, [3]);
   assert(verifyCover(["A", "B"], "01-0", "A'B", "sop").ok);
   assert(verifyCover(["A", "B"], "0110", "AB' + A'B", "sop").ok);
+});
+
+// LOGFIX2 (audit finding 4)
+Deno.test("retyping the input names, with pauses part way, keeps the hand-entered cells", () => {
+  const retype = retyping(), type = (state, names) => retype(state, (base) => setVariables(base, names));
+  const start = { variables: ["A", "B", "C"], outputs: [{ name: "F", table: "0110100-" }] };
+  let s = type(start, ["W"]);
+  assertEquals(s.outputs[0].table, "00");
+  s = type(s, ["W", "X"]);
+  s = type(s, ["W", "X", "Y"]);
+  assertEquals(s, { variables: ["W", "X", "Y"], outputs: [{ name: "F", table: "0110100-" }] });
+  // A cell changed after a count change is the new starting point.
+  s = setCell(type(s, ["W"]), 0, 1, "1");
+  assertEquals(type(s, ["W", "X"]).outputs[0].table, "0000");
 });

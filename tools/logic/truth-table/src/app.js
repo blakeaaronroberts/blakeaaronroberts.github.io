@@ -2,7 +2,7 @@
 // minterms, maxterms and forms (from ../../../shared/src/logic/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, retyping, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS, termsMarkdown, termsLatex } from "../../../shared/src/logic/termforms.js";
 import { el, button, floatLabel, fileName, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -225,6 +225,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
 
   // --- events ---
   let timer = 0;
+  const retype = retyping();
   const runExpr = () => {
     let variables;
     if (inputsField.value.trim()) {
@@ -246,21 +247,21 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const v = parseVariableList(idsIn(rowsInputs.value));
     if (v.error) { say(v.error, true); return; }
     // A new count adds or drops inputs at the end, keeping the rows (addInput, removeInput); then the names are set.
-    let grown = now();
-    while (grown.variables.length < v.variables.length) grown = addInput(grown, v.variables[grown.variables.length]);
-    while (grown.variables.length > v.variables.length) grown = removeInput(grown);
-    state = setVariables(grown, v.variables);
-    const names = idsIn(outputsField.value).split(" ").filter(Boolean);
-    if (names.length !== state.outputs.length) {
+    let problem;
+    state = retype(now(), (base) => {
+      let grown = base;
+      while (grown.variables.length < v.variables.length) grown = addInput(grown, v.variables[grown.variables.length]);
+      while (grown.variables.length > v.variables.length) grown = removeInput(grown);
+      let s = setVariables(grown, v.variables);
+      const names = idsIn(outputsField.value).split(" ").filter(Boolean);
       // More or fewer names than columns: add or drop columns to match.
-      let s = state;
       while (s.outputs.length < names.length) s = addOutput(s, names[s.outputs.length]);
       while (s.outputs.length > names.length && names.length) s = removeOutput(s, s.outputs.length - 1);
-      state = s;
-    }
-    const r = setOutputNames(state, names.length ? names : state.outputs.map((o) => o.name));
-    if (r.error) { say(r.error, true); return; }
-    state = r.state;
+      const r = setOutputNames(s, names.length ? names : s.outputs.map((o) => o.name));
+      problem = r.error;
+      return r.error ? s : r.state;
+    });
+    if (problem) { say(problem, true); return; }
     say("");
     draw();
   };

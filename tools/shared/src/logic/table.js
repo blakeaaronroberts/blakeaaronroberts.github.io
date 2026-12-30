@@ -96,6 +96,18 @@ export function setVariables(state, variables) {
   return blank(variables, state.outputs.map((o) => o.name));
 }
 
+/**
+ * For a names field that acts while it is being typed. Returns (state, change) => change(base): base is the table as it
+ * was before the typing started, so a half-typed list loses no cells. Any other edit makes a new state, which becomes the base.
+ */
+export function retyping() {
+  let base, last;
+  return (state, change) => {
+    if (state !== last) base = state;
+    return (last = change(base));
+  };
+}
+
 /** Rename the outputs (a list of names, one per column; blank names get F, F1 ...). Returns { state } or { error }. */
 export function setOutputNames(state, names) {
   if (names.length !== state.outputs.length) return { error: "Internal: wrong number of names." };
