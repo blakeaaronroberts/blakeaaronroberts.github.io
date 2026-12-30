@@ -287,11 +287,35 @@ Empty diagram
 ### `STRINGS.emptyHint`
 Choose a symbol in the Symbols pane, then click the canvas.
 
+### `STRINGS.starter`
+Start from an example
+
+### `STRINGS.starterAdded`
+Example added. Undo takes it back.
+
 ### `STRINGS.keysDo`
 Click a block or an edge
 
 ### `STRINGS.keysResult`
 Select it; the Selection pane edits its name, tag and labels
+
+### `STRINGS.keysRenameDo`
+Double-click a block or an edge
+
+### `STRINGS.keysRename`
+Edit its name or label
+
+### `STRINGS.keysDuplicateDo`
+Ctrl+D
+
+### `STRINGS.keysDuplicate`
+Duplicate the selected blocks
+
+### `STRINGS.duplicated`
+Duplicated.
+
+### `STRINGS.duplicateNone`
+Select a block to duplicate.
 
 ## PLACE_NAMES
 
@@ -340,3 +364,23 @@ Diamond
 
 ### `SHAPE_NAMES.chevron`
 Chevron
+
+## STARTER
+
+### `STARTER.first`
+Sensor
+
+### `STARTER.second`
+Amplifier
+
+### `STARTER.third`
+ADC
+
+### `STARTER.fourth`
+Processor
+
+### `STARTER.label`
+Samples
+
+### `STARTER.out`
+Data

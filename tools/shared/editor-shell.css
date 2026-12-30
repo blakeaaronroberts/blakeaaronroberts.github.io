@@ -56,7 +56,7 @@
 .fe-canvas[data-mode="state"], .fe-canvas[data-mode="arc"] { cursor: crosshair; }
 .fe-canvas .fe-handle { cursor: nwse-resize; color: var(--role-ink); }
 .fe-canvas .fe-rubber { color: var(--role-ink); }
-.fe-canvas .fe-rubber.fe-wire, .fe-canvas .fe-snap { color: var(--role-accent); pointer-events: none; }
+.fe-canvas .fe-rubber.fe-wire, .fe-canvas .fe-snap, .fe-canvas .fe-guide { color: var(--role-accent); pointer-events: none; }
 .fe-status[data-error]::before { content: "\26A0\00a0"; }
 .fe-sb-zoom { cursor: pointer; }
 .fe-props-tools { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: .4rem; }
@@ -102,6 +102,9 @@
 .fe-stage > .fe-empty[hidden] { display: none; }
 .fe-stage > .fe-empty h2 { margin: 0; font-size: .9rem; font-weight: 600; color: var(--role-muted); }
 .fe-stage > .fe-empty p { margin: 0; max-width: 20rem; font-size: .75rem; color: var(--role-muted); }
+
+.fe-stage > .fe-empty .fe-btn { pointer-events: auto; }
+.fe-stage > .fe-empty .fe-btn[hidden] { display: none; }
 
 /* narrow (data-fit from the editor's own box): bigger fields, 44 px targets, larger handles */
 .fe[data-fit="narrow"] .fe-sym-search, .fe[data-fit="narrow"] .fe-info-body, .fe[data-fit="narrow"] .fe-sym-popover { font-size: .85rem; }

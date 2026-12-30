@@ -15,6 +15,7 @@ import { addSignal, removeSignal, setInterface, setSignal } from "../../shared/s
 import { rebaseSet } from "../../shared/src/design/merge.js";
 import { openTool } from "../../shared/src/design/nav.js";
 import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";
+import { starter } from "./starter.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
 export { STRINGS, PLACE_NAMES, SIZE_NAMES, SHAPE_NAMES };
@@ -391,8 +392,8 @@ const build = (pack, edits, workbench) => ({
   defaultMode: "select",
   shell: {
     label: STRINGS.editorLabel, openable: true, view: "blocks", symbols: STRINGS.symbols, catalog: CATALOG, search: STRINGS.search, count: (d) => fill(STRINGS.count, { n: d.blocks.length }),
-    empty: { title: STRINGS.emptyTitle, hint: STRINGS.emptyHint, is: (d) => !d.blocks.length },
-    keys: [[STRINGS.keysDo, STRINGS.keysResult]],
+    empty: { title: STRINGS.emptyTitle, hint: STRINGS.emptyHint, is: (d) => !d.blocks.length, starter: { label: STRINGS.starter, build: starter, message: STRINGS.starterAdded } },
+    keys: [[STRINGS.keysDo, STRINGS.keysResult], [STRINGS.keysRenameDo, STRINGS.keysRename], [STRINGS.keysDuplicateDo, STRINGS.keysDuplicate]],
   },
   modes,
   buttons,
@@ -405,6 +406,9 @@ const build = (pack, edits, workbench) => ({
     const doc = r.edges.reduce((acc, id) => (taken.has(D.edge(acc, id).interfaceId) ? D.setEdgeInterface(acc, id, null) : acc), r.doc);
     return { doc, selection: { block: r.blocks, edge: r.edges } };
   },
+  duplicate: true,
+  rename: (d, hit) => (hit.kind === "block" ? "name" : hit.part === "name" ? "freeName" : "label"),
+  align: { kind: "block", box: (d, id) => { const b = D.asSymbol(D.block(d, id)); return { min: [b.x, b.y], max: [b.x + b.w, b.y + b.h] }; } },
   onMode(mode, say) { say(mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? fill(STRINGS.place, { name: PLACE_NAMES[mode.slice(6)] }) : STRINGS.hintSelect); },
   click() {},   // a click adds nothing: every grid mark is a port already
   draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "connect", typeset: cache, handles: false }),
@@ -440,6 +444,7 @@ const build = (pack, edits, workbench) => ({
     removed: { block: STRINGS.blockRemoved, edge: STRINGS.edgeRemoved },
     connectMiss: STRINGS.connectMiss,
     storageFailed: STRINGS.storageFailed,
+    duplicated: STRINGS.duplicated, duplicateNone: STRINGS.duplicateNone,
   },
 });
 

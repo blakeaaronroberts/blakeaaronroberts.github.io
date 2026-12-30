@@ -41,6 +41,7 @@ flowchart TD
 | `camera.js` | `createCamera`, `MIN_SCALE` 0.004, `MAX_SCALE` 1, `WHEEL_FACTOR` 1.15 | `createCamera(svg, { onApply, scale, margin })` gives `cam`, `applyCamera`, `toWorld(evt)`, `zoomAt(factor, evt)`, `panBy`, `fit(box, { cover })`, `isFitted`, `refit` |
 | `selection.js` | `defineSelection(kinds)` | Pure `none`, `total`, `has`, `only`, `toggle` (Shift), `union`, `prune(sel, live)`, `equal` over `{ kind: [ids] }` |
 | `gesture.js` | `createGesture`, `panDelta`, `boxRect`, `moveDelta`, `resizeDeltas`, `exceeds` | `begin(kind, base, ctx)`, `preview(next)`, `end()` (ONE `history.push(base)` only if the document changed), `cancel()` (restores base). Base `null` is a drag that never writes the document (pan, box) |
+| `align.js` | `around`, `alignDelta`, `alignLines` | Pure: the pull onto a neighbour's edge or centre during a move, and the guide lines to draw |
 | `drags.js` | `createDrags`, `panDrag`, `boxDrag` | Drag handlers on the gesture contract |
 | `hit.js` | `hitAt`, `inBoxOf`, `within`, `dist` | Providers `{ hits(doc, p, ctx), inBox(doc, box, ctx) }`; order is provider rank, then distance, stable on ties |
 | `pane.js` | `field`, `choice`, `group`, `pair`, `esc`, `renderPane`, `onFieldChange` | Markup builders; `renderPane(root, model, state, { onRebuild })` rebuilds only when `model.key` changes and always refreshes `[data-text]` and unfocused `[data-field]` values |
@@ -75,6 +76,10 @@ What the tool supplies:
 | `draw` | `draw(doc, { selection, cache, scale, mode }) -> SVG markup` |
 | `texNeeded` | `texNeeded(doc) -> [tex]` |
 | `pane` | `pane(doc, selection) -> { key, html, values, text }`; `onField(doc, name, value, selection) -> doc \| { doc, selection, message, error }` (the second form sets the selection after the edit, so a rename keeps it; with `error` the message is said and the field goes back) |
+| `duplicate?` | `true`: Ctrl+D copies and pastes the selection through `copy` and `paste`, one Undo step, clipboard untouched; `strings.duplicated`, `strings.duplicateNone` |
+| `rename?` | `rename(doc, hit) -> pane field name or null`: a double-click in the first mode selects the hit, opens the Selection pane and puts the cursor in that field |
+| `align?` | `{ kind, box(doc, id) -> { min, max } }`: guides and a small pull while things of that kind are dragged |
+| `shell.empty.starter?` | `{ label, build(doc) -> doc, message? }`: a button in the empty state; one Undo step |
 | `onStep` | Optional `onStep(from, to)` on Undo and Redo, for an edit that also changed data outside the document |
 | `exports` | `{ svg, png?, latex?, markdown?, projectFiles? }`; `copy?(doc, selection)`, `paste?(doc, clip) -> { doc, selection }`; `key?(e, ctx)` for letter keys; `strings` (every on-screen word is the tool's) |
 | `shell?` | `{ label, view, symbols, count(doc), keys }`: toolbar groups from `buttons` and `modes` `group`, a rail and flyout, a status bar with count, grid and zoom cells, a Keys panel on `?`. `label` names the toolbar; `view` picks the rail's view (`blocks`, `machine`); `symbols` titles the pane holding modes with `pane: true`; `keys` are the tool's rows of the Keys panel. A mode or button with `pane: true` sits in the Symbols or Selection pane; a mode `key` is its single-key shortcut. Load `tools/shared/editor-shell.css` after `schematic-editor/editor.css` |
