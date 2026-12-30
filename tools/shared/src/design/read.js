@@ -59,6 +59,9 @@ export function readInterfaces(value) {
       to: i.to ?? null,
       fromLabel: str(i.fromLabel),
       toLabel: str(i.toLabel),
+      name: str(i.name),
+      description: str(i.description),
+      signals: list(i.signals).map((s) => ({ id: s.id, name: str(s.name), direction: s.direction, width: s.width })),
       erIds: [...list(i.erIds)],
       properties: i.properties.map((p) => ({
         id: p.id,

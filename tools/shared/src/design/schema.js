@@ -6,6 +6,10 @@ export const SYSTEM = "system";     // an end on the system, not yet given to a 
 export const MIN_PROPERTIES = 3;
 export const WHY_KINDS = Object.freeze(["er", "block", "components"]);
 export const HOW_KINDS = Object.freeze(["calculation", "simulation", "datasheet"]);
+/** A signal's direction, relative to the interface's own ends: from -> to, to -> from, or both. */
+export const SIGNAL_DIRECTIONS = Object.freeze(["forward", "reverse", "both"]);
+export const MAX_WIDTH = 4096;   // bits of one signal
+export const isWidth = (v) => Number.isInteger(v) && v >= 1 && v <= MAX_WIDTH;
 export const RESULTS = Object.freeze(["", "pass", "fail"]);
 
 const str = (v) => (typeof v === "string" ? v : "");
@@ -50,6 +54,17 @@ export function problems(set) {
     ids.add(i.id);
     if (!isEnd(i.from ?? null) || !isEnd(i.to ?? null)) out.push(`${i.id}: bad end`);
     if (i.erIds != null && !Array.isArray(i.erIds)) out.push(`${i.id}: erIds is not a list`);
+    if (i.signals != null) {   // optional, with name and description (BDHOT1 step 4)
+      const sids = new Set();
+      if (!Array.isArray(i.signals)) out.push(`${i.id}: signals is not a list`);
+      else for (const s of i.signals) {
+        if (!s || !/^S\d+$/.test(s.id ?? "")) { out.push(`${i.id}: a signal has no id`); continue; }
+        if (sids.has(s.id)) out.push(`${i.id}.${s.id}: duplicate id`);
+        sids.add(s.id);
+        if (!SIGNAL_DIRECTIONS.includes(s.direction)) out.push(`${i.id}.${s.id}: unknown direction`);
+        if (!isWidth(s.width)) out.push(`${i.id}.${s.id}: bad width`);
+      }
+    }
     if (!Array.isArray(i.properties)) { out.push(`${i.id}: properties is not a list`); continue; }
     const pids = new Set();
     for (const p of i.properties) {

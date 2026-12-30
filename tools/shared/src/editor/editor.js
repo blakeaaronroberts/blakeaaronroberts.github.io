@@ -27,7 +27,7 @@ import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1;
-/** onField may return the next document, or {doc, selection} (the selection to hold after the edit, as a rename needs). */
+/** onField may return the next document, or {doc, selection, message?, error?} (the selection to hold after the edit, as a rename needs; what to say). */
 const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -295,7 +295,14 @@ export function createEditor(root, config, options = {}) {
     return true;
   }
   const select = (next) => { selection = next; bus.emit("selection", { selection }); if (sel.total(next)) panes?.openSelectionPane(); panes?.selectionChanged(sel.total(next)); render(); };
-  function step(from) { if (from === null) return false; doc = from; changed(); return true; }
+  function step(to) {
+    if (to === null) return false;
+    const from = doc; doc = to;
+    const r = config.onStep?.(from, to);   // BDHOT1: an edit that also changed data outside the document takes that back too
+    if (r?.message) say(r.message, r.error);
+    changed();
+    return true;
+  }
   const undo = () => step(history.undo(doc)), redo = () => step(history.redo(doc));
   const moveSelected = (base, delta, info) => names.reduce((dc, k) => (selection[k].length ? kinds[k].move(dc, selection[k], delta, info) : dc), base);
   const removeSelected = () => names.reduce((dc, k) => (selection[k].length && kinds[k].remove ? kinds[k].remove(dc, selection[k]) : dc), doc);
@@ -453,9 +460,15 @@ export function createEditor(root, config, options = {}) {
     if (!next) return;
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);
   }));
-  if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
+  if (config.pane) stops.push(onFieldChange(paneEl, (name, value, target) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
+    if (next.error && isFieldResult(next)) {   // refused: say why and put the field back
+      say(next.message, true);
+      const values = config.pane(doc, selection).values ?? {};
+      if (name in values) target.value = values[name];
+      return;
+    }
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);   // {doc, selection}: a rename keeps its selection
   }));
   // FSM2.9: an info pane may take edits (a field changed, a button pressed); `bypass: true` skips the tool's guard (the pane that holds the source).
@@ -471,7 +484,7 @@ export function createEditor(root, config, options = {}) {
       const el = e.target?.closest?.("[data-action]");
       if (!el) return;
       const r = config.onAction(doc, el.dataset.action, { ...el.dataset }, selection);
-      if (r?.doc) commit(r.doc, r.message);
+      if (r?.doc) commit(r.doc, r.message); else if (r?.message) say(r.message, r.error);
     };
     on(paneEl, "click", click);
   }
@@ -569,6 +582,8 @@ export function createEditor(root, config, options = {}) {
     get doc() { return doc; },
     get selection() { return selection; },
     ready, exports: exp, say, select, commit,
+    /** Draw again: something the pane shows changed outside the document. */
+    refresh() { if (!destroyed) render(); },
   };
   if (options.initial) api.load(options.initial.format, options.initial.text);
   return api;
