@@ -1,4 +1,5 @@
 // Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// 80: Schematic Editor records kept by id (SCHFIX).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -517,4 +518,19 @@ export const checks = {
       await p.context().close();
     }
   }],
+  80: ["A new wire does not take a deleted wire's net name (SCHFIX)", (t) => each(t, async (page, id) => {
+    const app = (fn) => page.evaluate(fn), names = () => app(() => window.figureEditor.doc.groups?.wire_labels ?? {}), wires = () => app(() => window.figureEditor.doc.wires.map((w) => w.id));
+    await app(() => { const d = JSON.parse(window.figureEditor.save()); for (const k of ["elements", "ports", "nets", "junctions", "labels"]) d[k] = []; d.wires = [0, 6, 12].map((y, i) => ({ id: `w${i + 1}`, from: [0, y], to: [16, y] })); d.annotations = { "schematic-editor": { wire_labels: { w1: "N", w3: "N" } } }; window.figureEditor.load(JSON.stringify(d)); });
+    await wait(page, 1000);
+    t.ok(JSON.stringify(await names()) === '{"w1":"N","w3":"N"}', `${id}: opened with ${JSON.stringify(await names())}`);
+    const at = await app(() => { const r = document.querySelector('.fe-canvas [data-wire="w3"]').getBoundingClientRect(); return [r.left + r.width * 0.3, r.top + r.height / 2, r.width]; });
+    await page.mouse.click(at[0], at[1]); await wait(page); await page.keyboard.press("Delete"); await wait(page);
+    t.ok((await wires()).join() === "w1,w2", `${id}: after Delete the wires are ${await wires()}`);
+    await page.keyboard.press("w"); await wait(page);
+    for (const x of [0, 0.4, 0.4]) { await page.mouse.click(at[0] + at[2] * x, at[1]); await wait(page, 700); }   // the second click on one point ends the wire
+    await page.keyboard.press("Escape"); await wait(page);
+    t.ok((await wires()).join() === "w1,w2,w3", `${id}: after drawing the wires are ${await wires()}`);
+    t.ok(JSON.stringify(await names()) === '{"w1":"N"}', `${id}: the net names are ${JSON.stringify(await names())}`);
+    t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join("; ")}`);
+  }, { pages: EDITORS })],
 };
