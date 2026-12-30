@@ -1481,3 +1481,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent ad6e17178b6e5141d)
 2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent af5b23378afb1822c)
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a3545c23bbf9f7cdd)
