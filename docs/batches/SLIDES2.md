@@ -1,0 +1,48 @@
+# Plan: Slides tool matches `decks/marp_template` through the UI (SLIDES2)
+
+## Context
+Blake's goal: everything in `decks/marp_template/osu-lecture-template.md` can be done in the Slides tool without typing syntax, and one large deck can reuse circuits, diagrams and tables made in the other tools.
+
+Today: Marp renders the Markdown, inline `<style>`, `_class` and `<div>` columns. The UI has its own 73 `layout:` ids, no class picker, no front-matter controls, no citations, and the draft keeps only the Markdown (attached sources live in memory).
+
+Decisions (Blake, 2026-12-30): remove the Google Fonts line; built-in theme is a neutral copy (no OSU logo or colours; Blake loads the OSU theme in his own deck); offer both layout systems; figures update on request.
+
+## Step 0: clear what is open (first)
+1. Remove the `fonts.googleapis.com` `@import` from the template `.html` and `.md` (it fails `scripts/test/no-google-fonts.test.js`, so every deploy fails). Run CI steps, push.
+2. Finish UXFB1a: worktree `-uxfb1a` holds uncommitted edits. New builder-editor: check 42 (Function Lab "no maths drawn"), commit, Status. Then ask Blake about saved layouts keeping the strip on the right.
+3. Confirm the deploy reached the live site.
+
+## Batches (in order, sonnet/low, each with browser checks and a merge ask)
+
+**S2a, theme and layouts (builder-slides)**
+- Neutral "lecture" theme in `tools/slides/src` (site tokens, registered like `themes.js` built-ins): band, IEEE captions, truth, split, example, summary, references.
+- Fix `blockRemote` in `deck.js`: it strips every `@import`, including the template's `data:` import that resets the figure/table/listing counters. Strip remote ones only (keep `validateTheme` rules).
+- Layout picker gets a second group for classes: title, divider, split (wide-left/right), truth (out1-4), equation, diagram, example, question, summary, references, same. Writes `<!-- _class: -->` (extend `setLayout` in `insert.js`).
+
+**S2b, editing UI (builder-slides)**
+- Deck settings: theme, paginate, footer, maths.
+- Block styles: table title (`####`), figure caption (`#####`), code title (`######`). Figure insert uses the caption heading in class-layout decks.
+- Insert: two columns, (a)/(b) pair, table editor, code with language, boxed answer, one-at-a-time bullets (check HTML export reveals them), slide comment.
+- Picture width control (`imagebox.js`).
+
+**S2c, citations (builder-slides)**
+- Import `.bib`, insert citation, number in order, build reference slides. Check the doc-generator / md-to-latex citation code for reuse first. `refs.bib` travels in the deck ZIP (`bundle.js`).
+
+**S2d, figure library (shared code; builder-slides)**
+- New `tools/shared/src/library.js` (IndexedDB): `{name, kind, source, svg, hash, updated}`. Embed mode uses its own store (`embed.js`).
+- Slides Figures pane lists it; inserting copies the source into the deck; "newer version" badge with Update.
+- Keep attached sources and pictures across reloads (same store).
+
+**S2e, save to library (builder-editor, then builder-logic)**
+- "Save to slides" in Export (`output-actions.js`, `editor/exports.js`): schematic and timing first, then FSM, block diagram, truth table and K-map. Kinds Slides cannot redraw are stored as SVG.
+
+**S2f, parity proof**
+- Browser check: load the template deck; assert slide count, caption numbers, layouts, no blocked content.
+- Rebuild a few template slides using only UI controls.
+- Blake compares by eye (no screenshots without his approval).
+
+## Verification
+Per batch: `quarto run tools/slides/test/run.js` and `tools/shared/test/run.js`, `quarto render` (no preview running), Playwright checks, then all `publish.yml` steps before any push.
+
+## Out of scope
+PowerPoint export; publishing Blake's OSU theme or logo in the tool.
