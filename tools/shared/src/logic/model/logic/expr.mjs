@@ -132,6 +132,8 @@ export function compareNames(a, b) {
 // ------------------------------------------------------------- printing --
 
 const isAtom = (e) => e.t === "var" || e.t === "const";
+// 0, 1, 1', 0'': anything that prints as a digit first.
+const isConstant = (e) => (e.t === "not" ? isConstant(e.a) : e.t === "const");
 
 /** Print with ' for NOT, juxtaposition for AND, ⊕ for XOR and + for OR. */
 export function toString(e) {
@@ -144,7 +146,7 @@ export function toString(e) {
       e.args.forEach((a, i) => {
         const s = a.t === "and" || a.t === "or" || a.t === "xor" ? `(${toString(a)})` : toString(a);
         // A constant next to anything needs a visible AND, or "A1" would read as a variable.
-        const dot = i > 0 && (a.t === "const" || e.args[i - 1].t === "const");
+        const dot = i > 0 && (isConstant(a) || isConstant(e.args[i - 1]));
         out += (dot ? "·" : "") + s;
       });
       return out;
@@ -168,7 +170,7 @@ export function toLatex(e) {
     case "var": return latexName(e.name);
     case "const": return String(e.v);
     case "not": return `\\overline{${toLatex(e.a)}}`;
-    case "and": return e.args.map((a) => (a.t === "and" || a.t === "or" || a.t === "xor" ? `\\left(${toLatex(a)}\\right)` : toLatex(a))).join(e.args.some((a) => a.t === "const") ? " \\cdot " : "\\,");
+    case "and": return e.args.map((a) => (a.t === "and" || a.t === "or" || a.t === "xor" ? `\\left(${toLatex(a)}\\right)` : toLatex(a))).join(e.args.some(isConstant) ? " \\cdot " : "\\,");
     case "or": return e.args.map((a) => (a.t === "or" || a.t === "xor" ? `\\left(${toLatex(a)}\\right)` : toLatex(a))).join(" + ");
     case "xor": {
       const [a, b] = e.args;

@@ -22,7 +22,7 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
   const VIEWS = ["Truth table", "Karnaugh map", "Circuit", "Algebra steps"];
   const PARAM = { "Truth table": "truth-table", "Karnaugh map": "kmap", Circuit: "circuit", "Algebra steps": "steps" };
   const MID = "F = A'B'C'D + A'B'CD' + A'BC'D' + A'BCD + AB'C'D' + AB'CD + ABC'D + ABCD'";
-  const LONG = "F = A'B'C'D'E'F' + A'B'CD'EF + A'BC'DE'F + A'BCDEF' + AB'C'D'EF + AB'CDE'F' + ABC'D'E'F + ABCDEF + A'B'C'DEF' + AB'C'DE'F + ABCD'E'F'";
+  const LONG = "Y = A'B'C'D'E'F' + A'B'CD'EF + A'BC'DE'F + A'BCDEF' + AB'C'D'EF + AB'CDE'F' + ABC'D'E'F + ABCDEF + A'B'C'DEF' + AB'C'DE'F + ABCD'E'F'";
 
   /** The FSM editor on its own page and in its Workbench tab. */
   const machines = (t, fn) => each(t, async (page, id) => {
@@ -133,7 +133,13 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
         t.ok(answers, `${id}: 11 terms of 6 variables: ${answers ? `steps after ${Math.round((Date.now() - from) / 1000)} s` : "the page does not answer for 20 s"}`);
       }, { pages: [["function-lab", "tools/logic/function-lab/"]] });
       if (!answers) t.skip("function-lab: wrapping of 11 terms of 6 variables: not reached, the page does not answer");
-      else for (const v of VIEWS) await one(t, "function-lab", async (page, id) => { await wait(page, 2000); await wraps(page, id, "11 terms of 6 variables", v, 1280); }, { query: eq(LONG) + "&view=" + PARAM[v] });
+      else for (const v of VIEWS) await one(t, "function-lab", async (page, id) => {
+        await wait(page, 2000);
+        if (v !== "Karnaugh map") return wraps(page, id, "11 terms of 6 variables", v, 1280);
+        // A K-map takes at most 4 inputs, so this view shows a message and no maths.
+        const said = await read(page, () => /takes up to 4 inputs/.test(document.querySelector(".fl-view:not([hidden])")?.textContent ?? ""));
+        t.ok(said, `${id}: ${v}, 11 terms of 6 variables: ${said ? "says why there is no map" : "no message about the 4-input limit"}`);
+      }, { query: eq(LONG) + "&view=" + PARAM[v] });
     }],
 
     43: ["Function Lab matches in the Workbench, has no Timing controls, keeps copy and export in the shell; Number Systems inputs are named (BUG6, BUG10)", async (t) => {

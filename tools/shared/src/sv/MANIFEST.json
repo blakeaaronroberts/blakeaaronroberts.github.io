@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.21.1",
-  "commit": "4491d0e6086115e76690c86a6201d8e81a484b99",
+  "ref": "model-v0.21.2",
+  "commit": "f0cdf7390106674131389b60012b142b2838570d",
   "files": [
     {
       "name": "import/sv/index.mjs",
@@ -61,8 +61,8 @@
     {
       "name": "logic/expr.mjs",
       "from": "logic/expr.mjs",
-      "bytes": 8528,
-      "sha256": "aea28468589b19d32187bea100fd00c2b2d15aab9f6dc9fd349ad142704f500b"
+      "bytes": 8648,
+      "sha256": "c5d3e583a317040d44e481a49e1b1f387a9db2fcf1e8d3fe992941316d54029c"
     },
     {
       "name": "logic/function.mjs",
