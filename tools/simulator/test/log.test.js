@@ -1,3 +1,4 @@
+// The run log's wording, coverage summary and bug report.
 import { bugReport, coverageText, logLines, logText, noModelNote, shownAt } from "../src/log.js";
 import { createPlayback } from "../src/playback.js";
 import { run } from "../src/scenario.js";

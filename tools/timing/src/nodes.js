@@ -1,3 +1,4 @@
+// Signal names a timing diagram can take from an open circuit, and the check that drawn names exist in it. No DOM.
 import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { namingLabel } from "../../shared/src/svlabels.js";
 // DOM-free: the labelled nodes of a circuit file (ports and net names), starter WaveDrom lines, unknown-name check.

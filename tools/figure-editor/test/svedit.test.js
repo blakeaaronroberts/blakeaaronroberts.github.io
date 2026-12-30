@@ -1,3 +1,4 @@
+// Bracket and quote pairing while typing in the SystemVerilog source editor.
 import { backspaced, typed } from "../src/svedit.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

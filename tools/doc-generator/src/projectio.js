@@ -5,7 +5,9 @@ import { projectSlug } from "../../shared/src/projectname.js";
 import { outlineOf, serializeDoc } from "./model.js";
 import { serializeOutline } from "./outline-io.js";
 
+/** The document's file name inside a project ZIP. */
 export const DOC_FILE = "doc-generator.json";
+/** The base name of exported files, from the title. */
 export const stem = (doc) => projectSlug(doc.front.title || doc.outlineId) || "document";
 
 /**

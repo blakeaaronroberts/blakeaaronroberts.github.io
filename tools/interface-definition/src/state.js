@@ -24,6 +24,10 @@ export const STORAGE_NAME = "interfaces";
 
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 
+/**
+ * A document with Undo, autosave and listeners. `key` null keeps nothing; `onFail` is called when storage refuses a write;
+ * `legacy` returns older autosave texts to move over once.
+ */
 export function createSession({ storage, key, onFail, legacy } = {}) {
   const store = createStore({ key, storage, onFail, onWrite: (ok) => { if (ok) { base = writing; seen = JSON.stringify(base); setChanged(key, self); } } });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });

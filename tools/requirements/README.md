@@ -34,7 +34,7 @@ flowchart TD
   ST & VW --> SH["shared: history.js, editor/store.js, editor/shell/*, design/nav.js, embed.js, output-actions.js"]
 ```
 
-`src/core.js` is one re-export, `export * from "../../logic/requirements/src/index.js"`. Its comment still says the core has no `src/index.js` (stale; it has one).
+`src/core.js` is one re-export, `export * from "../../logic/requirements/src/index.js"`.
 
 ## Public interface
 
@@ -132,6 +132,7 @@ sequenceDiagram
 | `src/index.js` | `meta`, `mount` |
 | `src/state.js`, `src/view.js` | Session (Undo, autosave) and DOM form on the shared shell (`formSpec`): Inputs pane, work area (builder, checker, list), Results pane |
 | `src/model.js`, `src/model-openers.js`, `src/parts.js` | Document shape, validation, grouping; openers split out to avoid an import loop |
+| `src/parts-editor.js`, `src/units.js` | The sentence editor (see "Parts editor") and the unit and lead-word lists its menus offer |
 | `src/check.js`, `src/rules.js` | Live checker |
 | `src/migrate.js`, `src/core.js` | v1 to v2 and the one import of the v1 core |
 | `src/exports.js`, `src/exports-loader.js`, `src/export-provider.js` | Export formats and Export window target |
@@ -140,7 +141,7 @@ sequenceDiagram
 
 ## Tests
 
-`quarto run tools/requirements/test/run.js` (62 tests in 7 files plus the `dom.js` helper: `check`, `export-provider`, `exports`, `migrate`, `parts`, `state`, `view`). In CI.
+`quarto run tools/requirements/test/run.js` (8 files plus the `dom.js` helper: `check`, `export-provider`, `exports`, `migrate`, `parts`, `parts-editor`, `state`, `view`). In CI.
 
 ## Extend
 

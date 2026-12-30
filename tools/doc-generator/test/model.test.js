@@ -1,3 +1,4 @@
+// The document model: autofill and typed text, repeats, orphans, unfilled sections, and the compiled LaTeX. No DOM.
 import * as D from "../../block-diagram/src/doc.js";
 import { autofill, diagramBlocks } from "../src/autofill.js";
 import * as M from "../src/model.js";

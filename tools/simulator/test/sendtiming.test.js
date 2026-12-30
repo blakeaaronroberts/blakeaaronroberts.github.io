@@ -1,3 +1,4 @@
+// Each good run goes to the host by itself; there is no Send button.
 import { assert } from "./fixtures.js";
 
 // The pane is DOM-only, so the handoff contract is checked on its source.

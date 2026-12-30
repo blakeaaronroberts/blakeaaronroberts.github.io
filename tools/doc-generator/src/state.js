@@ -24,6 +24,7 @@ import { embedConfig, styleOf } from "./styles.js";
 export const STORAGE_NAME = "document";
 export const STORE_VERSION = 1;   // the autosave envelope: { version, doc, sources }
 
+/** The document session: document, sources, attached files, Undo, autosave and "My outlines". `live` reads the other tools' sources; `config` is embedConfig(). */
 export function createSession({ storage, key, onFail, live = () => emptySources(), config = embedConfig() } = {}) {
   const store = createStore({ key, storage, onFail });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });

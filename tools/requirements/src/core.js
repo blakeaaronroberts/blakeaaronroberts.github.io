@@ -1,4 +1,3 @@
-// The one place this tool reaches into the requirements core (tools/logic/requirements, ER2). The core has no src/index.js yet,
-// so the boundary rule (import another module only through its src/index.js) is not met here: Steward to add that index.js,
-// then this file shrinks to a single `export * from "../../logic/requirements/src/index.js"`.
+// The one place this tool reaches into the requirements core (tools/logic/requirements, ER2), through the core's src/index.js as the
+// boundary rule asks. Used to read version 1 documents and to migrate them (migrate.js).
 export * from "../../logic/requirements/src/index.js";

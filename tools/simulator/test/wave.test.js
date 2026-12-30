@@ -1,3 +1,4 @@
+// The waveform view: lanes, buses, selection, and theme tokens for colour.
 import { FIG_TOKENS, createSelection, createView, defaultSignals, instantOfStep, lanesOf, paintFrom, waveSvg } from "../src/wave.js";
 import { waveFormats } from "../src/output.js";
 import { createPlayback } from "../src/playback.js";

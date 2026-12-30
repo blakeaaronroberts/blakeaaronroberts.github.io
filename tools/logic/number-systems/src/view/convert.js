@@ -24,6 +24,7 @@ export function sourceText(text, from) {
   return withBase(`${p.neg ? "-" : ""}${p.int}${p.frac ? "." + p.frac : ""}`, from);
 }
 
+/** Build the task: { groups (toolbar), pane, draw, ... } for app.js. */
 export function convertView(shell, init) {
   const number = el("input", { type: "text", className: "tt-field ns-text", ariaLabel: UI.number, spellcheck: false, placeholder: "2D.4", value: init.n });
   number.setAttribute("autocomplete", "off");

@@ -1,3 +1,4 @@
+// The same controls appear in every layout: page, embedded page and Workbench dock.
 import { dockSettings, dockShell, mountPage, pageShell, viewTabs } from "../src/shell.js";
 import { element, fakeEnv } from "../../shared/test/shell-dom.js";
 

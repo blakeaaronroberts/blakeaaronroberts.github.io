@@ -1,3 +1,4 @@
+// The figure editor's ZIP writer.
 import { zipStore } from "../src/zip.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

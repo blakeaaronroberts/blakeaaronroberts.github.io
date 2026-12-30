@@ -1,3 +1,4 @@
+// Every outline edit returns a new, checked outline or a plain reason, and never changes its input.
 import { addSection, moveSection, nextId, removeSection, renameSection, reset, setAutofill, setHint, setKind, setRepeat, setBody, setFrontFields, locate } from "../src/outline-edit.js";
 import { expand, outlineProblems, parseOutline, PRESETS } from "../src/outline.js";
 

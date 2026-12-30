@@ -1,3 +1,4 @@
+// The live checker: each rule against its weak and strong examples.
 import { check } from "../src/check.js";
 import { EXAMPLES } from "../src/rules.js";
 import { PROPERTIES } from "../src/model.js";

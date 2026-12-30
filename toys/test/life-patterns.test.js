@@ -1,3 +1,4 @@
+// Finding named patterns on a grid, in every phase and orientation.
 import { findAutomata, findPatterns, nextPhase, patterns, removeAgedAutomata } from "../../assets/js/life-patterns.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

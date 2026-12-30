@@ -9,7 +9,9 @@
 import { inline, mdToLatex, parseFrontMatter } from "../../doc-generator/src/index.js";
 import { S, fill } from "./strings.js";
 
+/** The document classes offered; the first is the default. */
 export const CLASSES = ["IEEEtran", "article", "corporate"];
+/** The largest file the page opens. */
 export const MAX_BYTES = 1_000_000;
 
 const PREAMBLE = {

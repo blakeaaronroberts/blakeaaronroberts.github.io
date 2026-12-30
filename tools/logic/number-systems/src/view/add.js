@@ -12,11 +12,13 @@ import { toDom } from "./vnode.js";
 import { MAX_WIDTH } from "../numbers.js";
 import { UI, FRAME, ADD_SAMPLES, fill } from "../strings.js";
 
+/** The task's starting entries: `init` with anything not allowed replaced by a default. */
 export function addInit(init = {}) {
   const w = /^\d{1,2}$/.test(init.w ?? "") && Number(init.w) >= 1 && Number(init.w) <= MAX_WIDTH ? String(init.w) : "8";
   return { a: init.a ?? "", b: init.b ?? "", base: String(init.base ?? 2), w, op: init.op === "sub" ? "sub" : "add" };
 }
 
+/** Build the task: { groups (toolbar), pane, draw, ... } for app.js. */
 export function addView(shell, initial = {}) {
   const init = addInit(initial);
   const field = (label, value, placeholder) => {

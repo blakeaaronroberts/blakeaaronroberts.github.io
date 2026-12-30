@@ -1,3 +1,4 @@
+// The checker's rows: which property is marked for which flag.
 import { interfaceRows, ROW_IDS } from "../src/checks.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };

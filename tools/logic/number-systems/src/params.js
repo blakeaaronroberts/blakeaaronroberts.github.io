@@ -6,6 +6,7 @@
 // Old addresses still work: mode=fixed and mode=ieee open Fixed point and Floating point; n, base, w or sys with no task
 // open Signed, which is the old Integers view (it reads n, base, w, sys as before). No address opens Convert.
 
+/** The task tabs, in order. The first is the default. */
 export const TASKS = ["convert", "signed", "add", "bcd", "fixed", "float", "codes"];
 const MODES = { fixed: "fixed", ieee: "float", float: "float" };
 

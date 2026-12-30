@@ -1,3 +1,4 @@
+// Conway's rules with oscillation and aging.
 import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from "../../assets/js/life-rules.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

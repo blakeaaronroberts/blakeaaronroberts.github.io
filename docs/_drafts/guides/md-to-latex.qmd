@@ -1,0 +1,46 @@
+---
+title: "Markdown to LaTeX"
+draft: true
+include-in-header: ../../../_includes/noindex.html
+---
+
+Status: draft, not published. From `tools/md-to-latex/README.md`. To publish, Blake approves the text and the file moves to `guides/`, where the header path becomes `../_includes/noindex.html`.
+
+Turn a finished Markdown or Quarto document into one `.tex` file. Nothing is stored: copy or download the result before you leave the page.
+
+## Steps
+
+1. Paste the text, or open a `.md` or `.qmd` file.
+2. Choose the document class: IEEEtran, article or Corporate report.
+3. Read **To check before you compile**. Each line names a problem and its place in the text.
+4. **Copy LaTeX** or **Download .tex**.
+5. Put the figure files and `references.bib` beside the `.tex` file. The page lists the names it needs; it does not make these files.
+6. Compile with pdflatex.
+
+## Front matter
+
+The title, authors, date and abstract come from the YAML block at the top of the document:
+
+```yaml
+---
+title: My document
+author: Your name
+date: today
+abstract: One paragraph.
+---
+```
+
+Fields you leave out do not appear. The page never fills them in.
+
+## Labels and references
+
+| To write | Markdown |
+|---|---|
+| A figure | `![Caption](file.png){#fig:setup}` |
+| A table caption | `Table: Caption {#tbl:parts}` after the table |
+| A numbered equation | `$$ V = IR $$ {#eq:ohm}` |
+| A reference to one of them | `@fig:setup`, `@tbl:parts`, `@eq:ohm`, `@sec:intro` |
+| A citation | `[@key]` |
+| A footnote | `[^1]` with `[^1]: The note.`, or `^[The note.]` |
+
+Two or three images on lines of their own, with no text between them, become one figure with parts (a), (b) and (c). Start the line after them with `Figure:` to give the group a caption.

@@ -1,3 +1,4 @@
+// The sentence editor, on the DOM stand-in (dom.js).
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b) => assert(JSON.stringify(a) === JSON.stringify(b), `expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 import { installDom } from "./dom.js";

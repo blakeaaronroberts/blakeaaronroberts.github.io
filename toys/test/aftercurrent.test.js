@@ -1,3 +1,4 @@
+// The lattice solver, field statistics and snapshots.
 import {
   derivative,
   make,

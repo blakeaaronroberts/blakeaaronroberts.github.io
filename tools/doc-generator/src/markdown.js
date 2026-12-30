@@ -31,7 +31,9 @@ const GREEK = { "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I"
 for (const [k, v] of Object.entries(GREEK)) UNICODE[k] = M(v);
 /** Characters above ASCII that texEscape has no mapping for (they stay in the output and pdflatex may reject them). */
 export const unmappedChars = (s) => [...new Set([...String(s ?? "")].filter((c) => c.charCodeAt(0) > 127 && !UNICODE[c] && !/[À-ɏ]/.test(c)))];   // Latin letters with accents compile as they are (UTF-8 input is the default)
+/** Text safe inside LaTeX: special characters escaped, known Unicode symbols as commands. */
 export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>| -￿]/g, (c) => SPECIAL[c] ?? UNICODE[c] ?? c);
+/** Text as the part of a \label after its prefix. */
 export const labelId = (s) => String(s ?? "").replace(/[^A-Za-z0-9:_-]+/g, "-").replace(/^-+|-+$/g, "") || "x";
 const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", "subparagraph"];
 // Room a heading needs before it (Needspace, in baselineskip lines) so it is not stranded at a page foot: the heading itself,

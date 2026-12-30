@@ -1,3 +1,4 @@
+// Markdown, LaTeX and JSON exports.
 import { newDocument, newCustomer, newER, UNGROUPED } from "../src/model.js";
 import { toMarkdown, toLatex, toJson, fromJson, texEscape } from "../src/exports.js";
 import * as ex from "../src/exports.js";

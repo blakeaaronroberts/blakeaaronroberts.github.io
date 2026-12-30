@@ -68,7 +68,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/logic/kmap/test/run.js`: `kmap.test.js` (maps, groups, errors over 4 variables), `latex.test.js`, `steps.test.js`, `chrome.test.js`. In CI.
+`quarto run tools/logic/kmap/test/run.js`: `kmap.test.js` (maps, groups, errors over 4 variables), `latex.test.js`, `steps.test.js`, `chrome.test.js`, `css-overflow.test.js` (static check that the layout can shrink to a 375 px phone). In CI.
 
 ## Extend
 

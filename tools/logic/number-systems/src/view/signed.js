@@ -23,6 +23,7 @@ export function signedInit(init = {}) {
   };
 }
 
+/** Build the task: { groups (toolbar), pane, draw, ... } for app.js. */
 export function signedView(shell, initial = {}) {
   const init = signedInit(initial);
   const number = el("input", { type: "text", className: "tt-field ns-text", ariaLabel: UI.number, spellcheck: false, placeholder: "-45", value: init.n });

@@ -13,8 +13,10 @@ import jd1 from "./presets/jd1.js";
 
 export const OUTLINE_FORMAT = "doc-outline/1";
 export const KINDS = Object.freeze(["text", "references", "toc"]);
+/** The outlines that ship with the tool, in picker order. */
 export const PRESETS = Object.freeze([systemDoc, blockDoc, jd1]);
 export const presetById = (id) => PRESETS.find((p) => p.id === id) ?? null;
+/** The deepest section level: LaTeX stops at \subparagraph. */
 export const MAX_DEPTH = 5;
 const ID = /^[A-Za-z0-9_-]+$/;
 const BAD_ID = new Set(["__proto__", "constructor", "prototype"]);

@@ -1,3 +1,4 @@
+// The Function tab's truth-table and Cases controls.
 import { casesHtml } from "../src/function-cases.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m); };

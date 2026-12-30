@@ -3,10 +3,12 @@
 // condition|time {lead, text}. The statement is derived from the parts; old ERs have no parts and read as free text.
 import { OPENERS } from "./model-openers.js";
 
+/** Every kind of sentence part. "text" is free text, and what an older requirement without parts reads as. */
 export const PART_KINDS = ["text", "opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
 const LEADS = { condition: "when", time: "within" };
 const str = (v) => (typeof v === "string" ? v : "");
 
+/** A part of `kind` with its fields filled from `p` or empty. Throws for an unknown kind. */
 export function newPart(kind, p = {}) {
   if (!PART_KINDS.includes(kind)) throw new Error(`unknown part kind ${kind}`);
   if (kind === "opener") return { kind, id: OPENERS.some((o) => o.id === p.id) ? p.id : "shall" };
@@ -15,6 +17,7 @@ export function newPart(kind, p = {}) {
   return { kind, text: str(p.text) };
 }
 
+/** The words a part adds to the sentence; "" when it is empty. */
 export function partText(p) {
   switch (p.kind) {
     case "opener": return OPENERS.find((o) => o.id === p.id)?.text ?? "";
@@ -23,7 +26,9 @@ export function partText(p) {
     default: return str(p.text).trim();
   }
 }
+/** The sentence made by a list of parts. */
 export const statementOf = (parts) => (parts ?? []).map(partText).filter(Boolean).join(" ");
+/** A typed sentence as one free-text part. */
 export const partsFromStatement = (s) => (String(s ?? "").trim() ? [{ kind: "text", text: String(s).trim() }] : []);
 
 // Measures missing a value or a unit: [{ index, missing: ["value"|"unit"] }]. A draft may keep them; approval warns.
@@ -37,8 +42,10 @@ export function measureProblems(parts) {
   return out;
 }
 
+/** Whether a saved part has a known kind (and a known opener). */
 export const partOk = (p) => !!p && PART_KINDS.includes(p.kind) && (p.kind !== "opener" || OPENERS.some((o) => o.id === p.id));
 
+/** A copy of the list with one item moved; the list itself when the move is not possible. */
 export function moveItem(list, from, to) {
   if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
   const out = [...list]; const [x] = out.splice(from, 1); out.splice(to, 0, x); return out;

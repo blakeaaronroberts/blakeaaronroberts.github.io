@@ -20,7 +20,7 @@ flowchart TD
   DG["tools/doc-generator/src/sources.js, autofill.js"] -->|"fromJSON, assembleStatement"| IDX
 ```
 
-`src/index.js` is three lines (`export * from "./model.js"`, `"./traits.js"`, `"./words.js"`). It is the only file other tools may import (boundary test). It is a library: no `meta`, no `mount`.
+`src/index.js` is three re-exports (`export * from "./model.js"`, `"./traits.js"`, `"./words.js"`). It is the only file other tools may import (boundary test). It is a library: no `meta`, no `mount`.
 
 ## Public interface
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/logic/requirements/test/run.js` (`requirements.test.js`, 18 tests: model shapes, statement assembly, migration, traits, word lists). **Not run in CI** (engineer review E1). Run by hand after any change. The `tools/requirements` tests also exercise `migrateToV2` through its `migrate.js`.
+`quarto run tools/logic/requirements/test/run.js` (`requirements.test.js`: model shapes, statement assembly, migration, traits, word lists). In CI. The `tools/requirements` tests also exercise `migrateToV2` through its `migrate.js`.
 
 ## Extend
 

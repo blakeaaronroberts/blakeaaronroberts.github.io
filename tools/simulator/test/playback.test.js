@@ -1,3 +1,4 @@
+// Stepping a finished run forward and back.
 import { createPlayback } from "../src/playback.js";
 import { run } from "../src/scenario.js";
 import { assert, assertEquals, assertThrows, circuit, flipflopScenario, latchScenario } from "./fixtures.js";

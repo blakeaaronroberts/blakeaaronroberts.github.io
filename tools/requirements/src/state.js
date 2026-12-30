@@ -23,6 +23,7 @@ export const STORE_VERSION = VERSION;   // autosave envelope: { version, doc }; 
 const OPENER_IDS = OPENERS.map((o) => o.id);
 const EDITABLE = ["customerId", "customerIds", "statement", "opener", "verification", "type", "parts", "approval"];
 
+/** A document with Undo, autosave and listeners. `key` null keeps nothing; `onFail` is called when storage refuses a write. */
 export function createSession({ storage, key, onFail } = {}) {
   const store = createStore({ key, storage, onFail });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });

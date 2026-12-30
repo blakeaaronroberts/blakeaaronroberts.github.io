@@ -1,3 +1,4 @@
+// The K-map's LaTeX: blank, circled and answer versions.
 import { mapOf } from "../src/kmap.js";
 import { kmapLatex } from "../src/latex.js";
 import { fromExpressions } from "../../../shared/src/logic/table.js";

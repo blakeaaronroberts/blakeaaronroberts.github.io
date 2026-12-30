@@ -13,6 +13,7 @@ const iconBtn = (h, id, props) => { const b = h("button", { class: "ui-btn is-qu
 // Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
 export const INSERTABLE = ["opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
 
+/** Build the editor. `h` makes elements, `get` and `set` read and replace the parts list, `change` is called after an edit. */
 export function createPartsEditor({ h, get, set, change }) {
   let lastFocus = null;
   const box = h("div", { class: "rq-parts", "data-role": "parts" });

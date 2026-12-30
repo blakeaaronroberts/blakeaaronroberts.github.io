@@ -1,3 +1,4 @@
+// The Workbench project ZIP writer. tools/shared/src/zip-write.js has a second writer that the other tools use.
 const MAX_U16 = 0xffff;
 const MAX_U32 = 0xffffffff;
 const UTF8 = new TextEncoder();

@@ -4,6 +4,7 @@ const ends = (i) => `${i.from ?? "?"} to ${i.to ?? "?"}`;
 
 export const toJson = (doc) => JSON.stringify(doc, null, 2);
 
+/** A heading, the ends, the signals and a property table for each interface. */
 export function toMarkdown(doc) {
   const out = ["# Interface Definition", ""];
   for (const i of doc.interfaces) {

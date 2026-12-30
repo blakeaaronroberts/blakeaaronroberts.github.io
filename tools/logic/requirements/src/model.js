@@ -2,6 +2,7 @@
 // Names, fields and examples are quoted from docs/inbox/engineering_requirements.md.
 export const VERSION = 1;
 
+/** Requirement kinds. `categorised` kinds pick from CATEGORIES; the others use KIND_FIELDS. */
 export const KINDS = [
   { id: "customer", label: "Customer/Marketing/Project Partner Requirements", fields: ["stakeholder", "vagueWord", "worldview"] },
   { id: "system", label: "System Requirements", categorised: true },
@@ -14,6 +15,7 @@ const QM = f("qualityMetric", "quality metric");
 const QU = f("qualifier", "qualifier");
 const ACT = f("action", "action");
 
+/** Requirement categories, each with the fields its statement is assembled from. */
 export const CATEGORIES = [
   { id: "performance", label: "Performance", fields: [f("canDo", "what the system can do"), QM],
     example: "The system will measure acceleration in 3 axes from at least -2G to 2G with an accuracy of 5% or .05G, whichever is greater." },
@@ -48,6 +50,7 @@ export const KIND_FIELDS = {
 // Comparative wording "requires a reference to be included in the statement itself".
 export const COMPARISON_FIELD = { type: "comparison", parts: ["relation", "reference", "unit"] };
 
+/** The four traits traits.js checks, in display order. */
 export const TRAITS = ["abstract", "traceable", "unambiguous", "verifiable"];
 export const TRAIT_LABELS = { abstract: "Abstract", traceable: "Traceable", unambiguous: "Unambiguous", verifiable: "Verifiable" };
 // IEEE Std. 1233-1998 hint per trait. Link text is data; urls are null until Blake supplies them (OSU network only).
@@ -68,6 +71,7 @@ export function fieldsFor(req) {
   return out;
 }
 
+/** An empty version 1 requirement. */
 export function newRequirement(id, kind, categories = []) {
   return {
     id, kind, categories: [...categories], fields: {}, statement: "", statementEdited: false,

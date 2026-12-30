@@ -25,6 +25,7 @@ const CORPORATE = [
 ];
 const WIDE = { section: 9, subsection: 8, deeper: 7 };
 
+/** Document styles: the LaTeX class, extra preamble, heading space (Needspace lines) and table style of each. */
 export const STYLES = Object.freeze({
   ieee: { id: "ieee", documentclass: "\\documentclass[journal,onecolumn,11pt]{IEEEtran}", preamble: [], space: { section: 5, subsection: 4, deeper: 3 }, tableStyle: "", xcolor: false },
   article: { id: "article", documentclass: "\\documentclass[11pt]{article}", preamble: ["\\raggedbottom"], space: WIDE, tableStyle: "", xcolor: false },
@@ -47,6 +48,7 @@ function pick(value, known, what, warnings) {
   return out;
 }
 
+/** What an embedder allows, checked: { styles, defaultStyle, exports }. A bad value falls back with a console warning. */
 export function embedConfig(opts = {}) {
   const warnings = [];
   const o = opts && typeof opts === "object" ? opts : {};
@@ -60,6 +62,7 @@ export function embedConfig(opts = {}) {
   return { styles, defaultStyle, exports, warnings };
 }
 
+/** The same options from an address: ?styles=, ?style=, ?exports=. */
 export function configFromQuery(search = "") {
   let p;
   try { p = new URLSearchParams(search); } catch { return {}; }
@@ -70,6 +73,7 @@ export function configFromQuery(search = "") {
   return out;
 }
 
+/** The STYLES entry a document compiles in. */
 export function styleOf(doc, config = embedConfig()) {
   const id = config.styles.includes(doc?.style) ? doc.style : config.defaultStyle;
   return STYLES[id] ?? STYLES.ieee;
