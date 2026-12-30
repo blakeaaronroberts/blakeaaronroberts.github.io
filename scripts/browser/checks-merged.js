@@ -215,7 +215,7 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
       await step(t, `${id}: slide buttons`, async () => {
         await openPane(page, "slides"); const heads = async () => (await page.locator(".slides-list [data-index]").allTextContents()).join(","), n = await slides(), at = await heads(), [a, b, ...rest] = at.split(","), order = (...x) => [...x, ...rest].join(",");
         await page.locator(".slides-list [data-index]").first().click(); await wait(page);
-        const seen = []; for (const op of ["down", "up", "duplicate", "delete", "new", "delete"]) { await page.click(`[data-slide="${op}"]`); await wait(page, 700); seen.push([op, await heads()]); }
+        const seen = []; for (const op of ["down", "up", "duplicate", "delete", "new", "delete"]) { await page.click(`button[data-slide="${op}"]`); await wait(page, 700); seen.push([op, await heads()]); }
         const want = [order(b, a), at, order(a, a, b), at, null, at], bad = seen.filter(([, h], i) => (want[i] === null ? h.split(",").length !== n + 1 : h !== want[i])); t.ok(!bad.length, `${id}: slide buttons from ${at}: ${bad.length ? "wrong after " + bad.map(([op, h]) => `${op} (${h})`).join("; ") : "down, up, duplicate, delete, new, delete all right"}`);
       });
       errors(t, page, id);
