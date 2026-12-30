@@ -1029,9 +1029,9 @@ export async function mount(root, options = {}) {
   }
 
 
-  /** Make `next` the document, recorded as one undo step. */
   /** SCHFIX: added to the message of an edit that pulled soldered wires apart. */
-  function jointsLost(before, after) { return D.lostJoint(before, after) ? " Wires that no longer cross lost their solder dot." : ""; }
+  function jointsLost(before, after) { return !loadingDesign && D.lostJoint(before, after) ? " Wires that no longer cross lost their solder dot." : ""; }
+  /** Make `next` the document, recorded as one undo step. */
   function commit(next, msg, { preserveLevels = false } = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
     if (JSON.stringify(next) === JSON.stringify(doc)) return false;
