@@ -42,7 +42,7 @@
 
 /* ---- toolbar, status bar and loading skeleton (U1.5). Roles only; no colours or fonts of its own. ---- */
 .fe-toolbar { height: var(--ui-h-toolbar); box-sizing: border-box; flex-wrap: nowrap; gap: 0; column-gap: 0; padding: 0 var(--ui-space-4) 0 0; background: var(--role-background); }
-.fe-name { flex: none; box-sizing: border-box; width: var(--fe-left-width, 11rem); align-self: stretch; min-width: 0; padding: 0 var(--ui-space-5); display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.fe-name { flex: none; box-sizing: border-box; max-width: 14rem; align-self: stretch; min-width: 0; padding: 0 var(--ui-space-5); display: flex; flex-direction: column; justify-content: center; gap: 1px; }
 .fe-name-title { font-size: var(--ui-text-body); font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-save { display: flex; align-items: center; gap: 5px; min-width: 0; font-family: var(--bs-font-monospace); font-size: var(--ui-text-micro); line-height: 1.2; color: var(--role-muted); }
 .fe-save-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -66,7 +66,7 @@
 .fe-toolbar { padding-right: 0; }
 .fe-toolbar .fe-group:last-of-type { padding-right: var(--ui-space-4); }
 .fe-toolbar .fe-name { flex-shrink: 1; min-width: 5rem; }   /* STAB2: the title gives way before a command does */
-@media (max-width: 1100px) { .fe-toolbar .fe-group, .fe-toolbar .fe-group:last-of-type { padding-inline: 1px; gap: 0; } :is(.fe, .ts) .fe-toolbar .fe-btn { min-width: 26px; padding-inline: 3px; }
+@media (max-width: 1400px) { .fe-toolbar .fe-group, .fe-toolbar .fe-group:last-of-type { padding-inline: 1px; gap: 0; } :is(.fe, .ts) .fe-toolbar .fe-btn { min-width: 26px; padding-inline: 3px; }
   .fe:not([data-sheet])[data-rail] .fe-toolbar .fe-rail-cmd { width: 26px; min-width: 26px; } .fe .fe-toolbar .fe-export { padding-inline: 8px; } .fe-toolbar .fe-name { min-width: 4rem; padding-inline: var(--ui-space-2); } }
 @media (max-width: 1000px) { .fe-toolbar .fe-group:last-of-type { position: sticky; right: 0; z-index: 1; background: var(--role-background); } }
 

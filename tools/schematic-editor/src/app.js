@@ -333,7 +333,6 @@ export async function mount(root, options = {}) {
   function snapPart(p) { const g = opt.grid; return [g * Math.round(p[0] / g) || 0, g * Math.round(p[1] / g) || 0]; }
   const saveOptions = () => { if (opt.rail) store.set(LAYOUT, layoutText(opt.rail.float)); return store.set(OPTIONS, JSON.stringify({ ...opt, rail: opt.rail ? railForOptions(opt.rail) : opt.rail })); };
   const editor = $(".fe");
-  editor.style.setProperty("--fe-left-width", "160px");   // DOCK1: the docked pane has one fixed width; no resize control
   delete opt.leftPaneWidth;
 
   // ---- WB2.3: the Workbench's icon rail and flyout. The side column (.fe-left) is the flyout: it shows only the panes that are

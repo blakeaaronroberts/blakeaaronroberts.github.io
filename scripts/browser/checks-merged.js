@@ -122,6 +122,7 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
         t.ok(without.length > 0 && full.length > without.length, `${id}: Copy steps gives ${without.length} characters, ${full.length} with "Include substeps"`);
       }, { query: eq(expr) + "&view=steps" });
       const wraps = async (page, id, what, v, width) => {
+        await page.waitForSelector(".fl-view:not([hidden]) mjx-c", { timeout: 15000 }).catch(() => {});   // MathJax is late on a loaded machine
         const s = await read(page, () => { const right = Math.min(innerWidth, ...[...document.querySelectorAll(".fe-stack")].filter(__t.seen).map((e) => __t.box(e).r)), all = [...document.querySelectorAll(".fl-view:not([hidden]) mjx-c")].filter((e) => __t.box(e).w > 0), scrolls = (e) => { for (let n = e.closest("table"); n; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; }, out = all.filter((e) => __t.box(e).r > right + 1 && !scrolls(e)); return { all: all.length, n: out.length, past: Math.round(Math.max(0, ...out.map((e) => __t.box(e).r - right))), page: document.documentElement.scrollWidth - innerWidth }; });
         t.ok(s.all > 0 && !s.n && s.page <= 1, `${id}: ${v} at ${width} px, ${what}: ${!s.all ? "no maths drawn" : s.n ? `${s.n} of ${s.all} signs run ${s.past} px past the edge` : `all ${s.all} signs stay inside`}${s.page > 1 ? `; the page is ${s.page} px too wide` : ""}`);
       };
@@ -323,12 +324,16 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
         errors(t, page, id);
       }, { pages: [WB] });
     }],
-  // UXFB1a (Blake, 2026-12-30): the docked tool pane is only slightly wider than the icons, the top bar is slim, every tool.
-  82: ["Shell: a docked tool pane is at most 200 px wide and the top bar at most 44 px high, on every tool", (t) => each(t, async (page, id) => {
+  // UXFB1a (Blake, 2026-12-30): a slim icon strip on the left, a slim top bar, and a docked pane sized to its tool, on the other side.
+  82: ["Shell: icon strip at most 32 px wide on the left, top bar at most 44 px high, pane 160 to 320 px on the right, no clipped tabs", (t) => each(t, async (page, id) => {
     await step(t, `${id}: open a rail pane`, async () => { const b = page.locator(".fe-rail [data-pane]:visible").first(); if (await b.count()) { await b.click(); await wait(page, 600); } });
-    const l = await read(page, () => { const f = document.querySelector(".fe-left"), bar = document.querySelector(".fe-toolbar"); return { pane: !!f && __t.seen(f), w: f ? f.getBoundingClientRect().width : 0, bar: bar ? bar.getBoundingClientRect().height : 0 }; });
-    if (l.pane) t.ok(l.w <= 200, `${id}: tool pane ${Math.round(l.w)} px wide (limit 200)`);
+    const l = await read(page, () => { const box = (q) => { const e = document.querySelector(q); return e && __t.seen(e) ? e.getBoundingClientRect() : null; };
+      const rail = box(".fe-rail"), pane = box(".fe-left"), bar = box(".fe-toolbar"), tabs = document.querySelector(".fe-tabs");
+      return { rail: rail && [rail.x, rail.width], pane: pane && [pane.x, pane.width], bar: bar && bar.height, tabs: tabs ? tabs.scrollWidth - tabs.clientWidth : 0, mid: innerWidth / 2 }; });
+    if (l.rail) t.ok(l.rail[1] <= 32 && l.rail[0] < l.mid, `${id}: icon strip ${Math.round(l.rail[1])} px at x ${Math.round(l.rail[0])}`);
+    if (l.pane) t.ok(l.pane[1] >= 160 && l.pane[1] <= 320 && l.pane[0] > l.mid, `${id}: pane ${Math.round(l.pane[1])} px at x ${Math.round(l.pane[0])}`);
     if (l.bar) t.ok(l.bar <= 44, `${id}: top bar ${Math.round(l.bar)} px high (limit 44)`);
+    t.ok(l.tabs <= 1, `${id}: tabs overflow by ${l.tabs} px`);
     errors(t, page, id);
   })],
   };

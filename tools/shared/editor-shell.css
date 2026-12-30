@@ -7,12 +7,12 @@
 /* A host with a ⋯ sheet (the Workbench under 600 px) has no rail: data-sheet. The Schematic Editor's own page keeps it at every width. */
 .fe:not([data-sheet])[data-rail] { --fe-rail-w: 0px; --fe-fly: 0px; --fe-grip: 0px; grid-template-columns: var(--fe-rail-w) var(--fe-fly) var(--fe-grip) minmax(0, 1fr); }
 /* BDHOT1: the Selection pane (.fe-right) and the flyout share one pane track on the dock side (R F g S; docked right S g F R); one is open at a time (panes.js). */
-.fe:not([data-sheet])[data-rail][data-props="open"][data-float="docked"] { --fe-fly: min(var(--fe-right-width, 11rem), 70%); --fe-grip: 6px; }
-.fe:not([data-sheet])[data-rail][data-fly="open"][data-float="docked"] { --fe-fly: min(var(--fe-left-width, 11rem), 70%); --fe-grip: 6px; }
+.fe:not([data-sheet])[data-rail][data-props="open"][data-float="docked"] { --fe-fly: var(--fe-right-width, fit-content(18rem)); --fe-grip: 6px; }
+.fe:not([data-sheet])[data-rail][data-fly="open"][data-float="docked"] { --fe-fly: var(--fe-left-width, fit-content(18rem)); --fe-grip: 6px; }
 .fe:not([data-sheet])[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
 .fe-rail-ctl, .fe-rail-panes { display: contents; }
 .fe-toolbar .fe-rail-ctl { display: flex; }   /* RAIL1: in the toolbar it is the right group */   /* SHELL3: the control and the pane buttons stack in the rail as before */
-.fe:not([data-sheet])[data-rail] :is(.fe-rail-btn, .fe-rail-cmd) { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.fe:not([data-sheet])[data-rail] :is(.fe-rail-btn, .fe-rail-cmd) { width: 28px; min-width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .fe:not([data-sheet])[data-rail] .fe-rail-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
 .fe:not([data-sheet])[data-rail] .fe-right[data-open], .fe:not([data-sheet])[data-rail] .fe-left[data-float="docked"] { grid-column: 2; position: relative; z-index: 6; background: var(--role-background); border-right: 0; }   /* the resizer draws the hairline */
 .fe:not([data-sheet])[data-rail] .fe-right[data-open] { grid-row: 2; min-width: 0; min-height: 0; overflow-y: auto; }
@@ -210,7 +210,8 @@
 :is(.fe, .ts):not([data-sheet])[data-rail][data-slide][data-dock] .fe-rail { grid-column: 1 / -1; grid-row: 1 / -1; }
 :is(.fe, .ts)[data-float="sheet"] .fe-rail { left: var(--ui-s2); right: auto; }
 /* DOCK1: the rail floats, so the module gives it room on the side opposite the dock (the rail's own side), in every tool that mounts the shell. */
-:is(.fe, .ts) { --fe-rail-room: calc(var(--ui-h-touch, 44px) + var(--ui-s2) * 2); }
+:is(.fe, .ts) { --fe-rail-room: calc(28px + var(--ui-s2) * 2); }
+:is(.fe, .ts)[data-fit="narrow"] { --fe-rail-room: calc(var(--ui-h-touch, 44px) + var(--ui-s2) * 2); }
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"] > .fe-stack { margin-right: var(--fe-rail-room); }
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="right"] > .fe-stack { margin-left: var(--fe-rail-room); }
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="sheet"] > .fe-stack { margin-left: var(--fe-rail-room); }
@@ -230,6 +231,13 @@
 :is(.fe, .ts) .fe-toolbar { align-items: center; }
 :is(.fe, .ts) .fe-toolbar > * { align-self: center; }
 :is(.fe, .ts) .fe-left { min-width: 0; overflow-x: hidden; }
+/* UXFB1a: one s2 margin on either dock side (the editor's own padding is the outer one). */
+:is(.fe, .ts)[data-float="docked"][data-dock="right"] :is(.fe-left, .fe-right[data-open]) { margin: var(--ui-s2) 0 0 var(--ui-s2); }
+/* UXFB1a: tabs that would hide behind Split and Embed shrink to their icon (the tip names them); the selected one keeps its label. */
+@media (max-width: 1600px) { .fe .fe-tab:not([aria-selected="true"], [data-shown]) { font-size: 0; gap: 0; padding: 0 var(--ui-s3); } }
+/* UXFB1a: the docked pane is as wide as its tool's controls (10rem to 18rem; a dragged width wins); running text wraps and never widens it. */
+:is(.fe, .ts):not([data-sheet])[data-float="docked"] :is(.fe-left, .fe-right[data-open]) { min-width: min(10rem, 100%); }
+:is(.fe, .ts)[data-float="docked"] :is(.fe-left, .fe-right) :is(p, table, pre, textarea) { contain: inline-size; }
 :is(.fe, .ts) .fe-left :is(.ui-select, select, .fe-theme-buttons, .fe-pane label, .fe-pane fieldset) { min-width: 0; max-width: 100%; box-sizing: border-box; }
 :is(.fe, .ts) .fe-left .fe-pane > :not(summary) { padding-inline: var(--ui-s2); }
 :is(.fe, .ts) .fe-left .fe-theme-buttons { gap: var(--ui-s1); }
