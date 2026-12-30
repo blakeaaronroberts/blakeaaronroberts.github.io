@@ -111,6 +111,7 @@ export { config, createConfig, STRINGS } from "./config.js";
 | 0.4 | An edge's optional corners `via: [[x, y], ...]` in px |
 | 0.5 | Grid ports `@<side><k>` (BUG17): every 10 px mark on a box border is a port, corners excluded |
 | 0.6 | An edge's optional `interfaceId`, the link to an interface definition |
+| 0.7 | One end of an edge may be free: `{ at, name }` (open arrow) |
 
 A project ZIP holds the diagram as `diagram.json`. The Workbench carries it in its own project ZIP.
 
