@@ -10,6 +10,11 @@ export function selectRows(sel) {
   return { options: [...sel.options].map((o) => [o.value, o.textContent, !!o.disabled]), value: sel.value };
 }
 
+/** A native select fires "input", then "change"; listeners may use either. */
+export function firePick(sel) {
+  for (const type of ["input", "change"]) sel.dispatchEvent(new Event(type, { bubbles: true }));
+}
+
 export function upgradeSelect(sel, doc = sel.ownerDocument) {
   if (!sel || sel.dataset?.uiSelect === "1" || sel.tagName !== "SELECT") return null;
   sel.dataset.uiSelect = "1";
@@ -21,7 +26,7 @@ export function upgradeSelect(sel, doc = sel.ownerDocument) {
   enhance(root, doc, { options: rows.options, value: rows.value, label });
   sel.hidden = true; sel.style.display = "none"; sel.setAttribute("tabindex", "-1"); sel.setAttribute("aria-hidden", "true");
   const sync = () => { const r = selectRows(sel); root.options = r.options; root.value = r.value; };
-  root.addEventListener("change", (e) => { e.stopPropagation(); sel.value = root.value; sel.dispatchEvent(new Event("change", { bubbles: true })); });
+  root.addEventListener("change", (e) => { e.stopPropagation(); sel.value = root.value; firePick(sel); });
   const proto = Object.getPrototypeOf(sel);
   for (const k of ["value", "selectedIndex"]) {
     const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, k) ?? Object.getOwnPropertyDescriptor(proto, k);

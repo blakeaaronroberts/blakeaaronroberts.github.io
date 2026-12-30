@@ -1,5 +1,5 @@
 // UXFIX-B: toy selects use the shared ui-select; toy tooltips are data-tip, not native title=.
-import { selectRows } from "../../assets/js/toy-select.js";
+import { firePick, selectRows } from "../../assets/js/toy-select.js";
 const here = new URL("../", import.meta.url);
 const text = (n) => Deno.readTextFileSync(new URL(n, here));
 const PAGES = ["aftercurrent", "conway", "harmonic-loom", "orbit-loom", "playbench", "still-point", "history"];
@@ -42,4 +42,11 @@ Deno.test("toy tooltips use the shared tips controller (data-tip placed in the v
 Deno.test("toy select helper hard-codes no colours", () => {
   const t = Deno.readTextFileSync(new URL("../assets/js/toy-select.js", here));
   if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(t)) throw new Error("colour literal");
+});
+
+Deno.test("a pick fires input then change, like a native select", () => {
+  const sel = new EventTarget(), seen = [];
+  for (const t of ["input", "change"]) sel.addEventListener(t, (e) => seen.push(e.type));
+  firePick(sel);
+  if (seen.join() !== "input,change") throw new Error(seen.join());
 });
