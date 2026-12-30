@@ -1493,3 +1493,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-slides | dead Markdown box, Export race (resume WIP) | SLIDESBUG | opus/medium | dispatched
 2026-12-29 | local-runner | full browser run on main | STAB1 | haiku/high | dispatched
 2026-12-29 | builder-editor | step 5 extras | BDHOT1 | opus/medium | dispatched
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent a449b492df51c90b5)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a4a9fd9ebd173c7eb)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a9b03c90d396c8b2a)
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent ae195cb543607013b)
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent ae195cb543607013b)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a91737089ee0d7a6d)
+2026-12-29 | reviewer-code | review Block Diagram merge 0e43b610 | REVIEW-BD2 | sonnet/low | dispatched
+2026-12-29 | builder-site | CI step for protected-rules test | PROT1 | opus/medium | stopped: step already in publish.yml
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent a449b492df51c90b5)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a047be892d7bc66aa)
