@@ -1703,3 +1703,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-editor | strings onboarding | STR1.9-11 | sonnet/low
 2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent a6669831b8d8b0201)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent af376ca6efed834f7)
+2026-12-31 | builder-editor | strings onboarding | STR1.10 | sonnet/low
+2026-12-31 | builder-logic | n/a | n/a | n/a | stopped (agent abd91aff3f14fbc4b)
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent aed66b1b8e8359ef1)
