@@ -14,6 +14,13 @@ const wait = (page, ms = 400) => page.waitForTimeout(ms);
 const rail = (key) => `.fe-rail [data-pane="${key}"]`;
 const fly = (key) => `.fe-left [data-fly="${key}"]`;
 
+/** [name, source + svg] of every figure in this site's slides library. */
+const library = (page) => page.evaluate(() => new Promise((done, fail) => {
+  const req = indexedDB.open("figure-library-v1");
+  req.onerror = () => fail(req.error);
+  req.onsuccess = () => { const all = req.result.transaction("figures").objectStore("figures").getAll(); all.onsuccess = () => { req.result.close(); done(all.result.map((r) => [r.name, `${r.source}\n${r.svg}`])); }; };
+}));
+
 /** Page-side helpers, installed before each reading. */
 const HELPERS = `window.__t = (() => {
   const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -835,12 +842,24 @@ export const checks = {
       const said = await page.locator(".fe-output-actions [role=status]").allTextContents();
       t.ok(said.some((s) => /^Saved .+ to the slides library\./.test(s)), `${what}: ${said.filter(Boolean).join("; ") || "no status"}`);
     };
-    await page.goto(`${t.base}tools/logic/truth-table/?expr=${encodeURIComponent("F = A ^ B")}`); await ready(page); await wait(page, 2000); await save("truth table");
-    await page.goto(`${t.base}tools/logic/kmap/?expr=${encodeURIComponent("F = AB + CD")}`); await ready(page); await wait(page, 2000); await save("K-map");
+    const open = async (tool, expr) => { await page.goto(`${t.base}tools/logic/${tool}/?expr=${encodeURIComponent(expr)}`); await ready(page); await wait(page, 2000); };
+    const look = async (v) => { await page.evaluate((s) => localStorage.setItem("quarto-color-scheme", s), v); };
+    await open("truth-table", "F = A ^ B"); await look("default"); await open("truth-table", "F = A ^ B"); await save("truth table");
+    await open("kmap", "F = AB + CD"); await save("K-map");
+    const light = await library(page);
+    await look("alternate");
+    await open("truth-table", "F = A ^ B"); await save("truth table, dark");
+    await open("kmap", "F = AB + CD"); await save("K-map, dark");
+    const dark = await library(page), still = await page.evaluate(() => document.body.classList.contains("quarto-dark"));
+    t.ok(still && light.length === 2 && JSON.stringify(dark) === JSON.stringify(light), `dark saves: page dark ${still}, ${dark.map((r) => r[0])} ${JSON.stringify(dark) === JSON.stringify(light) ? "same SVG as light" : "differ from light"}`);
+    await open("kmap", "F = A + B"); await save("another K-map");
+    const names = (await library(page)).map((r) => r[0]);
+    t.ok(names.length === 3 && names.some((n) => n.endsWith("_2")), `a second K-map of F keeps the first: ${list(names)}`);
+    await look("default");
     await page.goto(`${t.base}tools/slides/`); await ready(page); await wait(page, 2000);
     const b = page.locator(`${rail("figures")}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); }
     const rows = await page.locator(".slides-library li .slides-figure-name").allTextContents();
-    t.ok(rows.length === 2, `slides: the library lists ${list(rows)}`);
+    t.ok(rows.length === 3, `slides: the library lists ${list(rows)}`);
     await page.fill("textarea.slides-source", "# Saved"); await wait(page, 900);
     const n = await page.locator(".slides-library [data-lib-insert]").count();
     for (let i = 0; i < n; i++) { await page.locator(".slides-library [data-lib-insert]").nth(i).click(); await wait(page, 1500); }
@@ -848,7 +867,7 @@ export const checks = {
     const inner = await (await page.$("iframe.slides-preview")).contentFrame();
     const bad = await inner.locator(".slide-error").allTextContents();
     const sizes = await inner.locator('img[src^="data:image"]').evaluateAll((all) => all.map((i) => [i.naturalWidth, i.naturalHeight]));
-    t.ok(n === 2 && sizes.length === 2 && sizes.every(([w, h]) => w > 20 && h > 20) && !bad.length, `slides: ${n} inserted, drawn at ${JSON.stringify(sizes)}, errors ${list(bad)}`);
+    t.ok(n === 3 && sizes.length === 3 && sizes.every(([w, h]) => w > 20 && h > 20) && !bad.length, `slides: ${n} inserted, drawn at ${JSON.stringify(sizes)}, errors ${list(bad)}`);
   })],
   73: ["Save to slides: a figure saved in each editor is listed in the Slides library and inserts (SLIDES2 S2e)", (t) => one(t, "schematic-editor", async (page, id) => {
     const save = async (what) => {
@@ -871,6 +890,19 @@ export const checks = {
     const md = await page.locator("textarea.slides-source").inputValue(), inner = await (await page.$("iframe.slides-preview")).contentFrame();
     const bad = await inner.locator(".slide-error").allTextContents(), pictures = await inner.locator('img[src^="data:image"]').count();
     t.ok(n === 4 && pictures === 4 && !bad.length, `slides: ${n} inserted, ${pictures} drawn, errors ${list(bad)}; deck ${JSON.stringify(md)}`);
+    await page.goto(`${t.base}tools/schematic-editor/`); await ready(page); await wait(page, 2000);
+    const before = (await library(page)).length;
+    for (const [i, x] of [0, 8, 8].entries()) {
+      await page.evaluate((at) => { const d = JSON.parse(window.figureEditor.save()); d.id = "figure"; for (const k of ["elements", "ports", "junctions", "labels"]) d[k] = []; delete d.nets; delete d.annotations; delete d.groups; d.wires = [{ id: "w1", from: [at, 0], to: [at + 6, 0] }]; window.figureEditor.load(JSON.stringify(d)); }, x);
+      await wait(page, 1000); await save(`unnamed schematic ${i + 1}`);
+    }
+    const names = (await library(page)).map((r) => r[0]);
+    t.ok(names.length === before + 2 && names.includes("figure") && names.includes("figure_2"), `two unnamed schematics both stay: ${list(names)}`);
+    await page.goto(`${t.base}tools/timing-diagram/`); await ready(page);
+    await page.evaluate(() => localStorage.setItem("timing-diagram/source", JSON.stringify({ signal: [{ name: "B", wave: "01.0" }] }))); await page.reload(); await ready(page); await wait(page, 2000);
+    await save("another unnamed timing diagram");
+    const timing = (await library(page)).map((r) => r[0]).filter((n) => /^timing/.test(n));
+    t.ok(timing.length === 2, `two unnamed timing diagrams both stay: ${list(timing)}`);
     t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join("; ")}`);
   }, { query: ADDER })],
   80: ["A new wire does not take a deleted wire's net name (SCHFIX)", (t) => each(t, async (page, id) => {

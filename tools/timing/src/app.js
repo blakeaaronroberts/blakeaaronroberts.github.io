@@ -123,7 +123,7 @@ export function mount(root, {
   };
   // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
   mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats, embed: !siteLinks,
-    slides: () => ({ name: stem(), unnamed: ["timing-diagram", "untitled"].includes(stem()), kind: "wavedrom", source: tidy(toWaveDrom(value)), svg: svgText() }) });
+    slides: () => ({ name: stem(), unnamed: ["timing-diagram", "timing_diagram", "untitled"].includes(stem()), kind: "wavedrom", source: tidy(toWaveDrom(value)), svg: svgText() }) });
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
