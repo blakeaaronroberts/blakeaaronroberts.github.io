@@ -3,6 +3,7 @@
 //   applyProject({ review, take, store, keysFor, now })       stage the chosen parts, write them all or none
 // Reading is shared/src/project.js (ZIP limits, names, hashes). Each part is checked by its own reader; nothing is executed or
 // inserted as HTML, and file names are only ever shown as text. The strings here are unapproved (PX1 plan, section 7).
+import { fill, IMPORT } from "./strings.js";
 import { openProject, STORAGE_KEYS } from "../../shared/src/project.js";
 
 /** The Truth table section refuses a saved copy over this many characters (app.js restoreProjectCopy). */
@@ -32,35 +33,35 @@ export function circuitChecker(D, pack) {
 
 /** What each carried part is: its storage entry (shared STORAGE_KEYS), a name for the list, and its own reader. */
 const READERS = {
-  circuit: { title: "Circuit" },
+  circuit: { title: IMPORT.circuit },
   timing: {
-    title: "Timing diagram",
+    title: IMPORT.timingDiagram,
     read(text) { const v = object(text, "the timing source"); if (!Array.isArray(v.signal)) throw new Error("it names no signals list"); return "WaveDrom source"; },
   },
   truth: {
-    title: "Truth table",
+    title: IMPORT.truthTable,
     read(text) {
       if (text.length > TRUTH_LIMIT) throw new Error("the saved copy is too large");
-      const v = object(text, "the saved copy");
+      const v = object(text, IMPORT.theSavedCopy);
       if (v.schema !== "figure-editor-truth-table/1" || typeof v.inputs !== "string" || typeof v.outputs !== "string" || typeof v.csv !== "string") throw new Error("the saved copy has an unsupported format");
-      return "entered by hand";
+      return IMPORT.enteredByHand;
     },
   },
-  simulator: { title: "Simulator setup", read(text) { object(text, "the scenario"); return "scenario"; } },
-  settings: { title: "Layout and view settings", read(text) { object(text, "the settings"); return "view settings"; } },
-  layout: { title: "Pane layout", read(text) { object(text, "the layout"); return "pane layout"; } },
+  simulator: { title: IMPORT.simulatorSetup, read(text) { object(text, IMPORT.theScenario); return "scenario"; } },
+  settings: { title: IMPORT.layoutAndViewSettings, read(text) { object(text, IMPORT.theSettings); return IMPORT.viewSettings; } },
+  layout: { title: IMPORT.paneLayout2, read(text) { object(text, IMPORT.theLayout); return IMPORT.paneLayout; } },
   diagram: {
-    title: "Block diagram",
+    title: IMPORT.blockDiagram,
     read(text) {
-      const v = object(text, "the diagram");
+      const v = object(text, IMPORT.theDiagram);
       if (typeof v.format !== "string" || !v.format.startsWith("block-diagram/") || !Array.isArray(v.blocks) || !Array.isArray(v.edges)) throw new Error("it is not a block diagram file");
       return `${count(v.blocks.length, "block")}, ${count(v.edges.length, "edge")}`;
     },
   },
   fsm: {   // SHELL1.11
-    title: "State machine",
+    title: IMPORT.stateMachine,
     read(text, codec) {
-      const v = object(text, "the machine");
+      const v = object(text, IMPORT.theMachine);
       if (v.schema !== "fsm/0.1" || !Array.isArray(v.states) || !v.states.length) throw new Error("it is not an fsm/0.1 machine");
       if (!codec) throw new Error("this page cannot open a state machine");
       codec.toStored(text);   // throws the reason when it can not become a drawing
@@ -68,29 +69,29 @@ const READERS = {
     },
   },
   requirements: {   // BUG18d: the tab's autosave envelope { version, doc }
-    title: "Requirements",
+    title: IMPORT.requirements,
     read(text) {
-      const v = object(text, "the requirements file");
+      const v = object(text, IMPORT.theRequirementsFile);
       if (!Number.isInteger(v.version) || !v.doc || typeof v.doc !== "object" || Array.isArray(v.doc)) throw new Error("it is not a requirements autosave");
       return count(Array.isArray(v.doc.requirements) ? v.doc.requirements.length : 0, "requirement");
     },
   },
   docgen: {   // BUG18d: the Doc Generator's autosave envelope { version, doc, sources }
-    title: "Document",
+    title: IMPORT.document,
     read(text) {
-      const v = object(text, "the document file");
+      const v = object(text, IMPORT.theDocumentFile);
       if (!Number.isInteger(v.version) || !v.doc || typeof v.doc !== "object" || Array.isArray(v.doc) || typeof v.doc.format !== "string" || !v.doc.format.startsWith("doc-generator/")) throw new Error("it is not a Doc Generator autosave");
       return "document";
     },
   },
   history: {
-    title: "Earlier saves",
+    title: IMPORT.earlierSaves,
     read(text) {
       if (text.length > SAVES_LIMIT) throw new Error("the list is too large");
       let v;
       try { v = JSON.parse(text); } catch { throw new Error("the list is not readable"); }
       if (!Array.isArray(v) || v.length > 100 || !v.every((s) => s && typeof s.id === "string" && typeof s.saved === "string" && typeof s.text === "string")) throw new Error("the list has an unsupported format");
-      return count(v.length, "earlier save");
+      return count(v.length, IMPORT.earlierSave);
     },
   },
 };
@@ -126,7 +127,7 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits,
   const fail = (...p) => { out.problems.push(fatal(...p)); out.parts = []; return out; };
   out.name = typeof r.manifest.name === "string" ? r.manifest.name : null;
   out.unlisted = r.unlisted;
-  if (r.version.status === "newer-minor") out.note = `Format ${r.manifest.format} is newer than this tool reads; the parts it knows are opened.`;
+  if (r.version.status === "newer-minor") out.note = fill(IMPORT.formatIsNewerThanThis, { format: r.manifest.format });
 
   const known = new Set();
   const textOf = (path) => dec.decode(r.files.get(path));
@@ -140,25 +141,25 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits,
       if (part === "circuit") {
         const c = checkCircuit(text);
         out.circuitId = c.id; item.label = c.label ?? c.id;
-        if (c.migrated) { item.status = "migrated"; item.reason = "opened from an older circuit version"; }
+        if (c.migrated) { item.status = "migrated"; item.reason = IMPORT.openedFromAnOlderCircuit; }
       } else item.label = READERS[part].read(text, fsmCodec);
     } catch (e2) {
-      if (part === "circuit") return fail("circuit-unreadable", `Circuit file not readable (${e2.message}).`, found.path);
+      if (part === "circuit") return fail("circuit-unreadable", fill(IMPORT.circuitFileNotReadable, { message: e2.message }), found.path);
       item.status = "skipped"; item.reason = e2.message;
-      out.problems.push({ level: "part", code: "part-unreadable", message: `Skipped: ${item.title} (${e2.message}).`, path: found.path });
+      out.problems.push({ level: "part", code: "part-unreadable", message: fill(IMPORT.skipped, { name: item.title, message: e2.message }), path: found.path });
     }
     const here = current[part];
     item.replaces = item.status !== "skipped" && typeof here === "string" && here.trim() !== "" && !sameText(here, text);
     out.parts.push(item);
   }
-  if (!out.parts.some((p) => ["circuit", "diagram", "requirements", "docgen"].includes(p.part))) return fail("no-circuit", "The project holds no circuit file (circuit.json).");
+  if (!out.parts.some((p) => ["circuit", "diagram", "requirements", "docgen"].includes(p.part))) return fail("no-circuit", IMPORT.theProjectHoldsNoCircuit);
 
   for (const p of r.parts) {
     if (p.status === "ignored") out.ignored.push(p.path);
     else if (p.status === "ready" && !known.has(p.path)) {
-      const reason = NOT_READ_YET.has(p.role) ? "not opened by the Workbench yet" : "not a file this tool reads";
-      out.parts.push({ part: p.role, title: p.role === "deck" ? "Slides deck" : p.path, path: p.path, label: "", status: "skipped", reason, replaces: false, text: "" });
-      out.problems.push({ level: "part", code: "part-unused", message: `Skipped: ${p.path} (${reason}).`, path: p.path });
+      const reason = NOT_READ_YET.has(p.role) ? IMPORT.notOpenedByTheWorkbench : IMPORT.notAFileThisTool;
+      out.parts.push({ part: p.role, title: p.role === "deck" ? IMPORT.slidesDeck : p.path, path: p.path, label: "", status: "skipped", reason, replaces: false, text: "" });
+      out.problems.push({ level: "part", code: "part-unused", message: fill(IMPORT.skipped2, { path: p.path, reason }), path: p.path });
     } else if (p.status === "skipped") {
       out.parts.push({ part: p.role ?? "unknown", title: p.path, path: p.path, label: "", status: "skipped", reason: p.reason, replaces: false, text: "" });
     }
@@ -202,7 +203,7 @@ export function applyProject({ review, take, store, keysFor, now, currentId, liv
   }
   if (failed !== null) {
     for (const [k, v] of old) { try { if (v === null || v === undefined) store.remove(k); else store.set(k, v); } catch { /* the key stays as the failed write left it */ } }
-    return { ok: false, written: [], savedPrevious: false, error: `Could not store ${READERS[failed]?.title.toLowerCase() ?? failed} in this browser (storage may be unavailable or full). Nothing was changed.` };
+    return { ok: false, written: [], savedPrevious: false, error: fill(IMPORT.couldNotStoreInThis, { failed: READERS[failed]?.title.toLowerCase() ?? failed }) };
   }
   return { ok: true, written: chosen.map((p) => p.part), savedPrevious };
 }

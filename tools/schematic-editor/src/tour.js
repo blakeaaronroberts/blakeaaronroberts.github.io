@@ -2,24 +2,25 @@
 // Pure: no DOM here, so Deno tests cover it. The tour's look is in tourui.js.
 //
 // New strings below are not approved by Blake until he says so (handoff, U1.4).
+import { TOUR } from "./strings.js";
 
-export const DONE_TOAST = "You’re set. Press ? any time for the keys.";
-export const SKIP_TOAST = "Tour skipped. Replay it from the status bar.";   // U1.5, not approved by Blake
+export const DONE_TOAST = TOUR.youReSetPressAny;
+export const SKIP_TOAST = TOUR.tourSkippedReplayItFrom;   // U1.5, not approved by Blake
 
-const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: "Place elements", body: "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys." };
+const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: TOUR.placeElements, body: TOUR.pickAnElementOnThe };
 
 /** The Figure Editor (it has the Timing Diagram) tours three things; the Schematic Editor page, two. */
 // BUG46: a step's `restore` command runs when the user leaves the step, so "Open it" does not strand the next step on the wrong tab.
 // WB2.1: the Timing Diagram step points at its tab; its body is a new string, not approved by Blake.
 export function tourSteps({ timing }) {
   if (timing) return [
-    { id: "frames", target: ".fe-stepper", place: "below", title: "Step through the cycles", body: "A full adder to start: step through its eight cycles with ◀ ▶." },
-    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight cycles, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it", restore: "viewfigure" },
+    { id: "frames", target: ".fe-stepper", place: "below", title: TOUR.stepThroughTheCycles, body: TOUR.aFullAdderToStart },
+    { id: "timing", target: '[data-tab="timing"]', place: "below", title: TOUR.timingDiagram, body: TOUR.theSameEightCyclesAs, action: "viewtiming", actionLabel: TOUR.openIt, restore: "viewfigure" },
     ELEMENTS,
   ];
   return [
-    { ...ELEMENTS, body: "Pick an element on the left to place it." },
-    { id: "wiring", target: ".fe-canvas", place: "center", title: "Draw wires", body: "Press W to draw a wire; click a pin, junction or wire to finish it. Press ? for the keys." },
+    { ...ELEMENTS, body: TOUR.pickAnElementOnThe2 },
+    { id: "wiring", target: ".fe-canvas", place: "center", title: TOUR.drawWires, body: TOUR.pressWToDrawA },
   ];
 }
 

@@ -1643,3 +1643,712 @@ Region deleted.
 
 ### `SLIDE.exportedAtTheRegion`
 Exported {name}.{part} at the region's size.
+
+## BARS
+
+### `BARS.untitledFigure`
+Untitled figure
+
+### `BARS.autosaveIsOffThisBrowser`
+Autosave is off: this browser will not store the figure. Use Save to keep it.
+
+### `BARS.noCycles`
+No cycles
+
+### `BARS.cycle`
+Cycle {selected}/{count}
+
+### `BARS.noCycles2`
+no cycles
+
+### `BARS.snap`
+Snap {grid}
+
+### `BARS.notSavedYet`
+Not saved yet
+
+### `BARS.autosavedInThisBrowser`
+Autosaved in this browser
+
+### `BARS.untilTheTourIsSeen`
+\suntil the tour is seen,\s
+
+### `BARS.tour`
+Tour {seen}/{total}
+
+## CATEGORY
+
+### `CATEGORY.logicGates`
+Logic gates
+
+### `CATEGORY.sequential`
+Sequential
+
+### `CATEGORY.arithmeticAndSelection`
+Arithmetic and selection
+
+### `CATEGORY.dataConverters`
+Data converters
+
+### `CATEGORY.passiveAndSemiconductor`
+Passive and semiconductor
+
+### `CATEGORY.sourcesGroundAndMeters`
+Sources, ground and meters
+
+### `CATEGORY.blocks`
+Blocks
+
+### `CATEGORY.other`
+Other
+
+## PRESET
+
+### `PRESET.halfAdder`
+Half adder
+
+### `PRESET.halfAdderChevron`
+Half adder (chevron)
+
+### `PRESET.fullAdder`
+Full adder
+
+### `PRESET.fullAdderChevron`
+Full adder (chevron)
+
+### `PRESET.carryPropagateAdder`
+Carry-propagate adder
+
+### `PRESET.carryPropagateAdderChevron`
+Carry-propagate adder (chevron)
+
+### `PRESET.nBitCLA`
+N-bit CLA
+
+### `PRESET.nBitCLAChevron`
+N-bit CLA (chevron)
+
+### `PRESET.subtractor`
+Subtractor
+
+### `PRESET.subtractorChevron`
+Subtractor (chevron)
+
+### `PRESET.comparator`
+Comparator
+
+### `PRESET.shifter`
+Shifter
+
+### `PRESET.rotator`
+Rotator
+
+### `PRESET.multiplier`
+Multiplier
+
+### `PRESET.registerFile`
+Register file
+
+### `PRESET.shiftRegister`
+Shift register
+
+### `PRESET.gain`
+Gain
+
+### `PRESET.summingJunction`
+Summing junction
+
+### `PRESET.integrator`
+Integrator
+
+### `PRESET.genericBlock`
+Generic block
+
+## EDIT
+
+### `EDIT.portLabel`
+Port label
+
+### `EDIT.label`
+Label
+
+### `EDIT.blockLabel`
+Block label
+
+## EXPORT
+
+### `EXPORT.notTypesetYet`
+{describe}: not typeset yet
+
+## FSMFOLLOW
+
+### `FSMFOLLOW.theCircuitIsUnchanged`
+The circuit is unchanged: {why}
+
+## LEVELCOLOUR
+
+### `LEVELCOLOUR.levelHasContrast1With`
+Level {row} has contrast {value}:1 with the background; at least {MIN_CONTRAST}:1 is needed to see a line.
+
+### `LEVELCOLOUR.levelsAndLookAlike`
+Levels {value} and {value2} look alike.
+
+### `LEVELCOLOUR.levelsAndAreHardTo`
+Levels {value} and {value2} are hard to tell apart with {list}.
+
+## FRAMES
+
+### `FRAMES.step`
+Step {value}
+
+## NAMES
+
+### `NAMES.isNotANetOf`
+{old} is not a net of the circuit.
+
+### `NAMES.hasNoWireToCarry`
+{old} has no wire to carry a label.
+
+### `NAMES.isAlreadyASignalName`
+{name} is already a signal name.
+
+## IMPORTUI
+
+### `IMPORTUI.openProject`
+Open project
+
+### `IMPORTUI.chooseAnotherFile`
+Choose another file
+
+### `IMPORTUI.cancel`
+Cancel
+
+### `IMPORTUI.wasNotOpenedNothingWas`
+{name} was not opened. Nothing was changed.
+
+### `IMPORTUI.replacesWhatIsOpen`
+replaces what is open
+
+### `IMPORTUI.skipped`
+Skipped: {reason}
+
+### `IMPORTUI.open`
+Open
+
+### `IMPORTUI.replaceCurrent`
+Replace current
+
+### `IMPORTUI.nothingWasChanged`
+Nothing was changed.
+
+### `IMPORTUI.replacesTheEarlierCircuitIs`
+Replaces: {list}. The earlier circuit is kept in Restore.
+
+### `IMPORTUI.overTheSizeLimits`
+Over the size limits.
+
+### `IMPORTUI.couldNotReadTheFile`
+Could not read the file ({message}).
+
+### `IMPORTUI.files`
+Files
+
+## IMPORT
+
+### `IMPORT.circuit`
+Circuit
+
+### `IMPORT.timingDiagram`
+Timing diagram
+
+### `IMPORT.truthTable`
+Truth table
+
+### `IMPORT.theSavedCopy`
+the saved copy
+
+### `IMPORT.enteredByHand`
+entered by hand
+
+### `IMPORT.theScenario`
+the scenario
+
+### `IMPORT.simulatorSetup`
+Simulator setup
+
+### `IMPORT.viewSettings`
+view settings
+
+### `IMPORT.theSettings`
+the settings
+
+### `IMPORT.layoutAndViewSettings`
+Layout and view settings
+
+### `IMPORT.paneLayout`
+pane layout
+
+### `IMPORT.theLayout`
+the layout
+
+### `IMPORT.paneLayout2`
+Pane layout
+
+### `IMPORT.blockDiagram`
+Block diagram
+
+### `IMPORT.theDiagram`
+the diagram
+
+### `IMPORT.stateMachine`
+State machine
+
+### `IMPORT.theMachine`
+the machine
+
+### `IMPORT.requirements`
+Requirements
+
+### `IMPORT.theRequirementsFile`
+the requirements file
+
+### `IMPORT.document`
+Document
+
+### `IMPORT.theDocumentFile`
+the document file
+
+### `IMPORT.earlierSaves`
+Earlier saves
+
+### `IMPORT.earlierSave`
+earlier save
+
+### `IMPORT.formatIsNewerThanThis`
+Format {format} is newer than this tool reads; the parts it knows are opened.
+
+### `IMPORT.openedFromAnOlderCircuit`
+opened from an older circuit version
+
+### `IMPORT.circuitFileNotReadable`
+Circuit file not readable ({message}).
+
+### `IMPORT.skipped`
+Skipped: {name} ({message}).
+
+### `IMPORT.theProjectHoldsNoCircuit`
+The project holds no circuit file (circuit.json).
+
+### `IMPORT.notAFileThisTool`
+not a file this tool reads
+
+### `IMPORT.notOpenedByTheWorkbench`
+not opened by the Workbench yet
+
+### `IMPORT.slidesDeck`
+Slides deck
+
+### `IMPORT.skipped2`
+Skipped: {path} ({reason}).
+
+### `IMPORT.couldNotStoreInThis`
+Could not store {failed} in this browser (storage may be unavailable or full). Nothing was changed.
+
+## SENDTIMING
+
+### `SENDTIMING.noTraceToSendRun`
+No trace to send: run the circuit first.
+
+### `SENDTIMING.theTimingDiagramIsNot`
+The Timing Diagram is not available here.
+
+### `SENDTIMING.couldNotSendToTiming`
+Could not send to Timing: {message}
+
+### `SENDTIMING.couldNotUpdateTiming`
+Could not update Timing: {message}
+
+## START
+
+### `START.aFullAdderToStart`
+A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.
+
+### `START.pickAnElementOnThe`
+Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.
+
+## STARTUI
+
+### `STARTUI.recommended`
+Recommended
+
+### `STARTUI.eightCyclesAndATiming`
+Eight cycles and a timing diagram
+
+### `STARTUI.fullAdderExample`
+Full adder example
+
+### `STARTUI.placeElementsPressWTo`
+Place elements, press W to wire
+
+### `STARTUI.emptyFigure`
+Empty figure
+
+### `STARTUI.aSavedJsonOrAn`
+A saved .json or an SVG
+
+### `STARTUI.open`
+Open…
+
+## SVPANEL
+
+### `SVPANEL.file`
+File
+
+### `SVPANEL.topModule`
+Top module
+
+### `SVPANEL.synthesisEngineDownload`
+Synthesis engine download
+
+### `SVPANEL.isTooLargeKBAnd`
+{name} is too large: {count} KB, and the limit is {MAX_INPUT_BYTES} KB in all.
+
+### `SVPANEL.opened`
+Opened {list}.
+
+### `SVPANEL.downloadingTheSynthesisEngineOf`
+Downloading the synthesis engine, {doneAll} of {totalAll} MB (once)
+
+### `SVPANEL.preparingTheSynthesisEngine`
+Preparing the synthesis engine
+
+### `SVPANEL.synthesising`
+Synthesising
+
+### `SVPANEL.theSynthesisEngineIsMB`
+The synthesis engine is {e6} MB. Download it now?
+
+### `SVPANEL.importing`
+Importing…
+
+### `SVPANEL.theImportWasCancelled`
+The import was cancelled.
+
+### `SVPANEL.theSynthesisEngineCouldNot`
+The synthesis engine could not be loaded ({engineProblem}). Structural code still imports; code with always_comb or always_ff needs it. Try again.
+
+### `SVPANEL.moreThanOneModuleCould`
+More than one module could be the top. Choose one, then import again.
+
+### `SVPANEL.problemNothingWasImported`
+{count} problem{count2}; nothing was imported.
+
+### `SVPANEL.importedElements`
+Imported {id}: {count} elements{count2}.
+
+### `SVPANEL.replaceTheFigureWithThis`
+Replace the figure with this circuit? The current figure is replaced; Undo (Ctrl+Z) brings it back.
+
+### `SVPANEL.theFigureCouldNotBe`
+The figure could not be replaced: {message}
+
+## SWEEP
+
+### `SWEEP.thisCircuitStoresStateSwitch`
+This circuit stores state. Switch to Sequential to draw its state table.
+
+### `SWEEP.theCircuitCanStoreA`
+The circuit can store a level (a flip-flop, a latch or feedback).
+
+### `SWEEP.theCircuitCanStoreA2`
+The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.
+
+### `SWEEP.chooseAtLeastOneInput`
+Choose at least one input and one output net.
+
+### `SWEEP.aTimingDiagramHoldsAt`
+A timing diagram holds at most 64 cases; choose {MAX_SWEEP_INPUTS} or fewer inputs.
+
+## LANES
+
+### `LANES.unconnected`
+Unconnected {id}
+
+### `LANES.unconnected2`
+Unconnected\s
+
+## TOOLBAR
+
+### `TOOLBAR.exportEachCycleInThe`
+Export each cycle in the active workspace as SVG or PNG
+
+### `TOOLBAR.exportCycles`
+Export cycles
+
+### `TOOLBAR.keys`
+Keys
+
+## TOUR
+
+### `TOUR.youReSetPressAny`
+You’re set. Press ? any time for the keys.
+
+### `TOUR.tourSkippedReplayItFrom`
+Tour skipped. Replay it from the status bar.
+
+### `TOUR.pickAnElementOnThe`
+Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.
+
+### `TOUR.placeElements`
+Place elements
+
+### `TOUR.aFullAdderToStart`
+A full adder to start: step through its eight cycles with ◀ ▶.
+
+### `TOUR.stepThroughTheCycles`
+Step through the cycles
+
+### `TOUR.openIt`
+Open it
+
+### `TOUR.theSameEightCyclesAs`
+The same eight cycles, as signals over time. Open it here, in its own tab.
+
+### `TOUR.timingDiagram`
+Timing Diagram
+
+### `TOUR.pickAnElementOnThe2`
+Pick an element on the left to place it.
+
+### `TOUR.pressWToDrawA`
+Press W to draw a wire; click a pin, junction or wire to finish it. Press ? for the keys.
+
+### `TOUR.drawWires`
+Draw wires
+
+## TOURUI
+
+### `TOURUI.back`
+Back
+
+### `TOURUI.next`
+Next
+
+### `TOURUI.done`
+Done
+
+## TRUTH
+
+### `TRUTH.theTableNeedsAtLeast`
+The table needs at least one input column and one output column.
+
+### `TRUTH.inputsNeedRowsTheTable`
+{inputs} inputs need {inputs2} rows; the table has {count}.
+
+### `TRUTH.rowIsOutOfOrder`
+Row {row} is out of order: the input columns count 0, 1, 2 ... in binary.
+
+### `TRUTH.rowIsNot01`
+Row {row}, {value}: "{value2}" is not 0, 1 or X.
+
+## CHECK
+
+### `CHECK.levelHasNoColourIn`
+{id}: level {level} has no colour in this theme, so it is drawn in the default colour
+
+### `CHECK.soItIsNotDrawn`
+{id}: {message}, so it is not drawn
+
+### `CHECK.isNotInTheSymbol`
+{id}: "{type}" is not in the symbol pack, so it is not drawn
+
+### `CHECK.mirroredButThePackDoes`
+{id}: mirrored, but the pack does not mark {type} mirrorable (its text would print backwards)
+
+### `CHECK.endsOnWhichDoesNot`
+{id}: ends on {value}, which does not exist
+
+### `CHECK.runsThrough`
+{id} runs through {id2}
+
+## SVHTML
+
+### `SVHTML.importSystemVerilog`
+Import SystemVerilog
+
+### `SVHTML.alwaysComb`
+always_comb
+
+### `SVHTML.alwaysFf`
+always_ff
+
+### `SVHTML.openSv`
+Open .sv…
+
+### `SVHTML.systemverilogSource`
+SystemVerilog source
+
+### `SVHTML.pasteSystemVerilogHereOrOpen`
+Paste SystemVerilog here, or open a .sv file.
+
+### `SVHTML.download`
+Download
+
+### `SVHTML.notNow`
+Not now
+
+### `SVHTML.cancel`
+Cancel
+
+### `SVHTML.keptInThisBrowserSo`
+Kept in this browser so it downloads once. Clearing site data removes it.
+
+### `SVHTML.import`
+Import
+
+### `SVHTML.replaceTheFigure`
+Replace the figure
+
+### `SVHTML.close`
+Close
+
+### `SVHTML.selectThisLine`
+Select this line
+
+## TOURHTML
+
+### `TOURHTML.skipTour`
+Skip tour
+
+## STARTHTML
+
+### `STARTHTML.startAFigure`
+Start a figure
+
+### `STARTHTML.close`
+Close
+
+### `STARTHTML.autosaveStaysInThisBrowser`
+Autosave stays in this browser; use Save to take a figure to another computer.
+
+### `STARTHTML.dropAFigureHere`
+Drop a figure here
+
+### `STARTHTML.aSavedFigureJsonOr`
+A saved figure (.json) or an SVG
+
+### `STARTHTML.chooseFile`
+Choose file…
+
+### `STARTHTML.back`
+Back
+
+## TOOLHTML
+
+### `TOOLHTML.select`
+Select
+
+### `TOOLHTML.wire`
+Wire
+
+### `TOOLHTML.port`
+Port
+
+### `TOOLHTML.label`
+Label
+
+### `TOOLHTML.solderDot`
+Solder dot
+
+### `TOOLHTML.connectCrossingWires`
+Connect crossing wires
+
+### `TOOLHTML.rotate`
+Rotate
+
+### `TOOLHTML.mirror`
+Mirror
+
+### `TOOLHTML.mirrorVertically`
+Mirror vertically
+
+### `TOOLHTML.delete`
+Delete
+
+### `TOOLHTML.copy`
+Copy
+
+### `TOOLHTML.paste`
+Paste
+
+### `TOOLHTML.zoomOut`
+Zoom out
+
+### `TOOLHTML.zoomIn`
+Zoom in
+
+### `TOOLHTML.fit`
+Fit
+
+### `TOOLHTML.snap`
+Snap ½
+
+### `TOOLHTML.snapPartsToHalfA`
+Snap parts to half a module
+
+### `TOOLHTML.snap1`
+Snap 1
+
+### `TOOLHTML.snapPartsToAWhole`
+Snap parts to a whole module
+
+### `TOOLHTML.new`
+New
+
+### `TOOLHTML.importSystemVerilog`
+Import SystemVerilog
+
+### `TOOLHTML.importSystemVerilogPasteOrOpen`
+Import SystemVerilog: paste or open a .sv file
+
+### `TOOLHTML.openProject`
+Open project…
+
+### `TOOLHTML.openAProjectZIPWritten`
+Open a project ZIP written by Download project
+
+### `TOOLHTML.save`
+Save
+
+### `TOOLHTML.export`
+Export
+
+### `TOOLHTML.exportTheActiveViewAs`
+Export the active view as SVG or PNG, or the circuit as SystemVerilog
+
+### `TOOLHTML.previousCycle`
+Previous cycle
+
+### `TOOLHTML.nextCycle`
+Next cycle
+
+### `TOOLHTML.cycle`
+Cycle
+
+### `TOOLHTML.goToCycle`
+Go to cycle
+
+### `TOOLHTML.typeACycleNumberAnd`
+Type a cycle number and press Enter
+
+### `TOOLHTML.untitledFigure`
+Untitled figure
+
+### `TOOLHTML.notSavedYet`
+Not saved yet
+
+### `TOOLHTML.downloadProject`
+Download project
+
+### `TOOLHTML.everyFigureAsSVGAnd`
+Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP

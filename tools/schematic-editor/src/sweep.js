@@ -8,6 +8,7 @@
 // outputs: {id: "0"|"1"|"X"|"Z"} } in binary order (the first input is the most significant bit). `timing` is a
 // WaveDrom source with one step per row; `signals` are the same levels in the shape framesFromSignals takes.
 
+import { fill, SWEEP } from "./strings.js";
 import { calculateSteps, circuitOf } from "./simlevels.js";
 import { framesOf } from "./levelframes.js";
 import { deriveNets, wiresForRefs } from "./doc.js";
@@ -38,15 +39,15 @@ export function portsOf(doc) {
  * Why a circuit that can store a level has no truth table. EMB1.8: in a domain Workbench (`mode` combinational or sequential)
  * a next step, not a dead end (the same sentence as figures.js nextStep("no-truth-table"); a test compares them).
  */
-export const STATEFUL_NEXT_STEP = "This circuit stores state. Switch to Sequential to draw its state table.";
+export const STATEFUL_NEXT_STEP = SWEEP.thisCircuitStoresStateSwitch;
 const stateful = (mode) => mode === "combinational" ? STATEFUL_NEXT_STEP
-  : mode === "sequential" ? "The circuit can store a level (a flip-flop, a latch or feedback)."
-  : "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.";
+  : mode === "sequential" ? SWEEP.theCircuitCanStoreA
+  : SWEEP.theCircuitCanStoreA2;
 
 /** Simulate every input combination. Returns rows for the truth table, or { code, error } with a sentence for the user. */
 export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null, mode = null } = {}) {
-  if (!inputs.length || !outputs.length) return { code: "no-ports", error: "Choose at least one input and one output net." };
-  if (inputs.length > MAX_SWEEP_INPUTS) return { code: "too-many-inputs", error: `A timing diagram holds at most 64 cases; choose ${MAX_SWEEP_INPUTS} or fewer inputs.` };
+  if (!inputs.length || !outputs.length) return { code: "no-ports", error: SWEEP.chooseAtLeastOneInput };
+  if (inputs.length > MAX_SWEEP_INPUTS) return { code: "too-many-inputs", error: fill(SWEEP.aTimingDiagramHoldsAt, { MAX_SWEEP_INPUTS }) };
   let sim;
   try { sim = circuitOf(doc, pack); } catch (e) { return { code: "error", error: e.message }; }
   if (sim.stateful) return { code: "not-combinational", error: stateful(mode) };

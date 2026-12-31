@@ -1,16 +1,17 @@
 // The Elements pane's sections (F16). One data file: a new element needs no code, only a line here.
 // An element type that no section lists falls into "Other", so nothing is ever hidden.
 // `presets: true` marks the section that holds the block presets.
+import { CATEGORY } from "./strings.js";
 
 /** Sections of the Elements pane, in order. A type listed nowhere falls into "Other". */
 export const CATEGORIES = [
-  { id: "logic", title: "Logic gates", types: ["and_gate", "or_gate", "not_gate", "buffer", "nand_gate", "nor_gate", "xor_gate", "xnor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"] },
-  { id: "sequential", title: "Sequential", types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },
-  { id: "arithmetic", title: "Arithmetic and selection", types: ["half_adder", "full_adder", "adder", "adder_chevron", "cla_adder", "prefix_adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
-  { id: "converters", title: "Data converters", types: ["adc", "dac"] },
-  { id: "passive", title: "Passive and semiconductor", types: ["resistor", "variable_resistor", "potentiometer", "capacitor", "electrolytic_capacitor", "variable_capacitor", "inductor", "coupled_inductors", "transformer", "transformer_center_tap", "diode", "zener_diode", "schottky_diode", "varactor", "photodiode", "npn_bjt", "pnp_bjt", "nmos", "njfet", "pjfet", "opamp", "opamp_supplies", "switch", "spdt_switch", "push_button", "relay", "fuse", "fluorescent_tube", "fluorescent_tube_2pin"] },
-  { id: "sources", title: "Sources, ground and meters", types: ["voltage_source", "current_source", "dep_voltage_source", "dep_current_source", "ac_source", "battery", "ground", "vdd", "ammeter", "voltmeter", "test_point", "terminal_open", "dc_motor"] },
-  { id: "blocks", title: "Blocks", presets: true },
+  { id: "logic", title: CATEGORY.logicGates, types: ["and_gate", "or_gate", "not_gate", "buffer", "nand_gate", "nor_gate", "xor_gate", "xnor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"] },
+  { id: "sequential", title: CATEGORY.sequential, types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },
+  { id: "arithmetic", title: CATEGORY.arithmeticAndSelection, types: ["half_adder", "full_adder", "adder", "adder_chevron", "cla_adder", "prefix_adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
+  { id: "converters", title: CATEGORY.dataConverters, types: ["adc", "dac"] },
+  { id: "passive", title: CATEGORY.passiveAndSemiconductor, types: ["resistor", "variable_resistor", "potentiometer", "capacitor", "electrolytic_capacitor", "variable_capacitor", "inductor", "coupled_inductors", "transformer", "transformer_center_tap", "diode", "zener_diode", "schottky_diode", "varactor", "photodiode", "npn_bjt", "pnp_bjt", "nmos", "njfet", "pjfet", "opamp", "opamp_supplies", "switch", "spdt_switch", "push_button", "relay", "fuse", "fluorescent_tube", "fluorescent_tube_2pin"] },
+  { id: "sources", title: CATEGORY.sourcesGroundAndMeters, types: ["voltage_source", "current_source", "dep_voltage_source", "dep_current_source", "ac_source", "battery", "ground", "vdd", "ammeter", "voltmeter", "test_point", "terminal_open", "dc_motor"] },
+  { id: "blocks", title: CATEGORY.blocks, presets: true },
 ];
 
 /**
@@ -21,7 +22,7 @@ export function sections(available, categories = CATEGORIES) {
   const have = new Set(available), listed = new Set(categories.flatMap((c) => c.types ?? []));
   const out = categories.map((c) => ({ id: c.id, title: c.title, types: (c.types ?? []).filter((t) => have.has(t)), presets: !!c.presets, open: !!c.open }));
   const other = available.filter((t) => !listed.has(t));
-  if (other.length) out.splice(out.length - 1, 0, { id: "other", title: "Other", types: other, presets: false, open: false });
+  if (other.length) out.splice(out.length - 1, 0, { id: "other", title: CATEGORY.other, types: other, presets: false, open: false });
   return out.filter((s) => s.types.length || s.presets);
 }
 

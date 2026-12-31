@@ -3,6 +3,7 @@
 // (saved in the design as groups.signal_labels), the label of its port (drawn as the canvas draws labels), or, for an
 // unlabelled net, the naming rule (svlabels.js signalTex). Code and data files keep the real names. No DOM.
 
+import { fill, NAMES } from "./strings.js";
 import { texOf } from "./labels.js";
 import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
 import { deriveNets, wiresForRefs } from "./doc.js";
@@ -75,13 +76,13 @@ export function renameNet(doc, pack, from, to) {
   const free = (doc.labels ?? []).filter((l) => text(l?.text) === old);
   // The net the old name is on: a name of the net, of one of its ports, or the label on one of its wires.
   const own = Object.entries(nets).find(([key, refs]) => key === old || doc.ports.some((p) => refs.includes(p.id) && named(p)) || wiresForRefs(doc, pack, refs).some((id) => ids.includes(id)));
-  if (!own && !ids.length && !free.length) return { error: doc.ports.some(named) ? `${old} has no wire to carry a label.` : `${old} is not a net of the circuit.` };
+  if (!own && !ids.length && !free.length) return { error: doc.ports.some(named) ? fill(NAMES.hasNoWireToCarry, { old }) : fill(NAMES.isNotANetOf, { old }) };
   const mine = new Set(own ? [own[0], ...doc.ports.filter((p) => own[1].includes(p.id)).flatMap((p) => [p.id, namingLabel(p)])] : []);   // a net may be given back the name of its own port
   const taken = new Set([...Object.keys(nets), ...doc.ports.flatMap((p) => [p.id, namingLabel(p)]), ...Object.values(wl).map(text), ...(doc.labels ?? []).map((l) => text(l?.text))].filter((n) => n && !mine.has(n)));
-  if (taken.has(name)) return { error: `${name} is already a signal name.` };
+  if (taken.has(name)) return { error: fill(NAMES.isAlreadyASignalName, { name }) };
   if (!ids.length && !free.length) {
     const wires = wiresForRefs(doc, pack, own[1]);
-    if (!wires.length) return { error: `${old} has no wire to carry a label.` };
+    if (!wires.length) return { error: fill(NAMES.hasNoWireToCarry, { old }) };
     ids = [wires[0]];
   }
   const out = { ...doc, groups: { ...(doc.groups ?? {}) } };

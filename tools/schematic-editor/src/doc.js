@@ -4,6 +4,7 @@
 // which is what makes snapshot undo (the shared createHistory) safe. Wire corners, junction
 // counts, joints and nets are derived; per-junction solder-dot choices live in groups.
 
+import { fill, CHECK } from "./strings.js";
 import { elementBox, orient, pinOf } from "./geometry.js";
 import { BLOCK, canonicalParams, geometryOf, minSize, normalizeBlock } from "./block.js";
 import { directionProblems, nearestOnPolyline, onPolyline, onSegment, route, snapOntoPolyline } from "./router.js";
@@ -1195,16 +1196,16 @@ export function lint(doc, pack) {
   const out = [];
   const els = doc.elements;
   for (const el of els) {
-    if (el.level && !pack.levelColour(el.level)) out.push(`${el.id}: level ${el.level} has no colour in this theme, so it is drawn in the default colour`);
+    if (el.level && !pack.levelColour(el.level)) out.push(fill(CHECK.levelHasNoColourIn, { id: el.id, level: el.level }));
     if (el.type === BLOCK) {
-      try { normalizeBlock(el.params); } catch (e) { out.push(`${el.id}: ${e.message}, so it is not drawn`); }
-    } else if (!pack.defFor(el)) out.push(`${el.id}: "${el.type}" is not in the symbol pack, so it is not drawn`);
-    else if (el.mirror && !pack.mirrorable(el.type)) out.push(`${el.id}: mirrored, but the pack does not mark ${el.type} mirrorable (its text would print backwards)`);
+      try { normalizeBlock(el.params); } catch (e) { out.push(fill(CHECK.soItIsNotDrawn, { id: el.id, message: e.message })); }
+    } else if (!pack.defFor(el)) out.push(fill(CHECK.isNotInTheSymbol, { id: el.id, type: el.type }));
+    else if (el.mirror && !pack.mirrorable(el.type)) out.push(fill(CHECK.mirroredButThePackDoes, { id: el.id, type: el.type }));
   }
   for (const w of doc.wires) {
-    if (w.level && !pack.levelColour(w.level)) out.push(`${w.id}: level ${w.level} has no colour in this theme, so it is drawn in the default colour`);
+    if (w.level && !pack.levelColour(w.level)) out.push(fill(CHECK.levelHasNoColourIn, { id: w.id, level: w.level }));
     const a = endpoint(doc, pack, w.from), b = endpoint(doc, pack, w.to);
-    if (!a || !b) { out.push(`${w.id}: ends on ${!a ? JSON.stringify(w.from) : JSON.stringify(w.to)}, which does not exist`); continue; }
+    if (!a || !b) { out.push(fill(CHECK.endsOnWhichDoesNot, { id: w.id, value: !a ? JSON.stringify(w.from) : JSON.stringify(w.to) })); continue; }
     const c = route(a, b, w.via ?? [], w.first ?? null, w.route ?? []);
     for (const msg of directionProblems(c, a, b)) out.push(`${w.id} ${msg}`);
     for (const el of els) {
@@ -1215,7 +1216,7 @@ export function lint(doc, pack) {
         const lo = [Math.min(c[i][0], c[i + 1][0]), Math.min(c[i][1], c[i + 1][1])];
         const hi = [Math.max(c[i][0], c[i + 1][0]), Math.max(c[i][1], c[i + 1][1])];
         if (lo[0] < max[0] && hi[0] > min[0] && lo[1] < max[1] && hi[1] > min[1]) {
-          out.push(`${w.id} runs through ${el.id}`);
+          out.push(fill(CHECK.runsThrough, { id: w.id, id2: el.id }));
           break;
         }
       }

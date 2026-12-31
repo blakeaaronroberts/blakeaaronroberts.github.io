@@ -1,4 +1,5 @@
 // Timing lanes from a calculated run: one per port, then each labelled net, then each internal net (n1, n2, ...).
+import { fill, LANES } from "./strings.js";
 import * as D from "./doc.js";
 import { wireLabelOf } from "./levelframes.js";
 import { namingLabel } from "../../shared/src/svlabels.js";
@@ -16,7 +17,7 @@ export function nodeLevelRows(doc, pack) {
     const wires = D.levelWireIds(doc, [wire.id], pack);
     wires.forEach((id) => seen.add(id));
     const label = wires.map((id) => wireLabelOf(doc, id)).find(Boolean);
-    const name = label || Object.entries(nets).find(([, refs]) => D.wiresForRefs(doc, pack, refs).some((id) => wires.includes(id)))?.[0] || `Unconnected ${wire.id}`;
+    const name = label || Object.entries(nets).find(([, refs]) => D.wiresForRefs(doc, pack, refs).some((id) => wires.includes(id)))?.[0] || fill(LANES.unconnected, { id: wire.id });
     (label ? named : unnamed).push({ name, wires, ports: [] });
   }
   const order = (row) => Number(/^n(\d+)$/.exec(row.name)?.[1] ?? Infinity);
@@ -26,7 +27,7 @@ export function nodeLevelRows(doc, pack) {
 
 /** {lane name: {step: level}} for every row that is not unconnected; `extra` lanes (name -> ids) override. */
 export function calculatedLevelUpdates(doc, pack, results, extra = new Map()) {
-  const candidates = new Map(nodeLevelRows(doc, pack).filter((row) => !row.name.startsWith("Unconnected ")).map((row) => [row.name, [...row.wires, ...row.ports]]));
+  const candidates = new Map(nodeLevelRows(doc, pack).filter((row) => !row.name.startsWith(LANES.unconnected2)).map((row) => [row.name, [...row.wires, ...row.ports]]));
   for (const [name, ids] of extra) candidates.set(name, ids);
   const updates = {};
   for (const [name, ids] of candidates) for (const [step, generated] of results.entries()) {
