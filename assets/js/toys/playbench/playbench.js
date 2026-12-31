@@ -1,7 +1,8 @@
 // Playbench page code (toys/playbench.qmd): shows Resonance Studio or Orbit Loom beside Conway, and relays Conway's
 // "life:generation" messages to them. A message is relayed only if it came from the Conway frame, on this origin, and
 // its counts add up.
-import { TOY_PROTOCOL, lifeNote } from "./toy-protocol.js";
+import { TOY_PROTOCOL, lifeNote } from "../../toy-protocol.js";
+import { S, fill } from "./strings.js";
 
 const life = document.getElementById("lifeFrame");
 const studio = document.getElementById("studioFrame");
@@ -18,7 +19,7 @@ function selectToy(studioSelected) {
   orbit.hidden = studioSelected;
   showStudio.setAttribute("aria-pressed", String(studioSelected));
   showOrbit.setAttribute("aria-pressed", String(!studioSelected));
-  title.textContent = studioSelected ? "Resonance Studio" : "Orbit Loom";
+  title.textContent = studioSelected ? S.studio : S.orbit;
 }
 
 showStudio.addEventListener("click", () => selectToy(true));
@@ -34,7 +35,7 @@ window.addEventListener("message", event => {
       !Array.isArray(event.data.bands) || event.data.bands.length !== 8 ||
       event.data.bands.some(n => !Number.isSafeInteger(n) || n < 0) ||
       event.data.bands.reduce((sum, n) => sum + n, 0) !== event.data.population) return;
-  status.textContent = `Generation ${event.data.generation} · ${event.data.population} live cells${lifeNote(event.data.bands) === null ? " · silent" : ""}`;
+  status.textContent = fill(S.generation, { generation: event.data.generation, population: event.data.population }) + (lifeNote(event.data.bands) === null ? S.silent : "");
   studio.contentWindow.postMessage(event.data, location.origin);
   if (driveOrbit.checked) orbit.contentWindow.postMessage(event.data, location.origin);
 });
