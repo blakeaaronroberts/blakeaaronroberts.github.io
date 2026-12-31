@@ -1431,7 +1431,7 @@ scenarios.timingCanvas = async (ctx) => {
         return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg:not(.td-overlay)").length,
           inSvg: !!svg.querySelector(".td-canvas, [role=gridcell]"), edit: !!document.querySelector('[data-view="edit"]'), undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && !shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab is retired; nothing to undo after a load (${JSON.stringify(shape)})`]);
+      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && !shape.edit && shape.undo === "false", `${tag}: one grid over the drawing, outside its SVG; the Edit tab is retired; Use this source is an Undo step (${JSON.stringify(shape)})`]);
 
       // A click cycles the clicked step only.
       let at = await cell(page, 0, 3);
@@ -1454,7 +1454,7 @@ scenarios.timingCanvas = async (ctx) => {
       const undoAt = await page.eval(`(() => { const r = document.querySelector('[data-do="undo"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
       await page.click(undoAt[0], undoAt[1]);
       await page.sleep(200);
-      res.push([await page.eval(waves) === "0....... 0..1...." && await page.eval(`document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") === "true"`), `${tag}: the Undo button undoes the click; nothing is left to undo (${await page.eval(waves)})`]);
+      res.push([await page.eval(waves) === "0....... 0..1...." && await page.eval(`document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") === "false"`), `${tag}: the Undo button undoes the click; only Use this source is left to undo (${await page.eval(waves)})`]);
       await page.eval(`document.querySelector(".td-canvas").focus()`);
       await page.key("y", "KeyY", 89, ctrl);
       await page.sleep(200);
@@ -1491,7 +1491,7 @@ scenarios.timingCanvas = async (ctx) => {
         const ws = [...document.querySelectorAll(".td-canvas [role=gridcell]")].map((c) => c.getBoundingClientRect().width);
         return { min: Math.min(...ws), pageFits: document.documentElement.scrollWidth <= innerWidth, undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([wide.min > 0 && wide.pageFits && wide.undo === "true", `${tag}: 40 steps fit the window (any size above 0), the page does not scroll sideways, a load clears the history (${JSON.stringify(wide)})`]);
+      res.push([wide.min > 0 && wide.pageFits && wide.undo === "false", `${tag}: 40 steps fit the window (any size above 0), the page does not scroll sideways, Use this source stays undoable (${JSON.stringify(wide)})`]);
       at = await cell(page, 1, 35);
       await page.click(at[0], at[1]);
       await page.sleep(200);
