@@ -10,7 +10,7 @@ Run from the repository root:
 - `quarto run scripts/strings.js --migrate`: once, move the central `strings/` files into the module folders.
 - `quarto run scripts/test/strings.test.js`: tests plus the agreement check (CI).
 
-Inputs: each `tools/**/strings.json`, the `strings.js` it names, its `strings.md`.
+Inputs: each `tools/**/strings.json` and `assets/js/**/strings.json`, the `strings.js` it names, its `strings.md`.
 Outputs: `strings.md` and `strings.state.json`, beside `strings.json`.
 
 ## Adding a module
@@ -26,7 +26,9 @@ Put `strings.json` in the module folder, for example `tools/logic/kmap/strings.j
 - `path`: the strings file, relative to the folder. Default `src/strings.js`. Shared logic uses `tools/shared/src/logic/` with `"path": "strings.js"`.
 - `name`: module name in reports and the document heading. Default is the folder name.
 
-`_quarto.yml` excludes these three file names under `tools/` from the site; the test checks it.
+Toys use `assets/js/toys/<toy>/`: `path` defaults to `strings.js` there, and the literal check covers the whole toy folder.
+
+`_quarto.yml` excludes these three file names under `tools/` and `assets/` from the site; the test checks it.
 
 ## Central files (before migration)
 

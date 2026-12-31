@@ -3,7 +3,7 @@
 //   quarto run scripts/strings.js --write    builder: refresh documents and state from code, keep pending edits
 //   quarto run scripts/strings.js --accept   after edits are applied and tests pass: record state
 //   quarto run scripts/strings.js --migrate  move the central strings/ files into the module folders
-// Modules are folders under tools/ holding strings.json, plus any still listed in strings/manifest.json.
+// Modules are folders under tools/ or assets/js/ (toys) holding strings.json, plus any still listed in strings/manifest.json.
 // See scripts/README.strings.md.
 
 const EMAIL = new RegExp("[\\w.+-]+" + String.fromCharCode(64) + "[\\w-]+\\.[A-Za-z]{2,}");
@@ -30,6 +30,13 @@ async function walk(root, dir, out) {
   return out;
 }
 
+const ROOTS = ["tools", "assets/js"];
+async function moduleTree(root) {
+  const out = [];
+  for (const dir of ROOTS) await walk(root, dir, out);
+  return out;
+}
+
 const central = (root) => json(`${root}/strings/manifest.json`);
 
 // Every module, by name: paths are relative to root.
@@ -42,11 +49,13 @@ async function modules(root) {
   for (const [name, entry] of Object.entries(await central(root))) {
     add(name, { ...entry, doc: `strings/${name}.md`, state: `strings/.state/${name}.json` });
   }
-  for (const file of (await walk(root, "tools", [])).filter((f) => f.endsWith("/strings.json")).sort()) {
+  for (const file of (await moduleTree(root)).filter((f) => f.endsWith("/strings.json")).sort()) {
     const folder = file.slice(0, file.lastIndexOf("/"));
     const config = await json(`${root}/${file}`);
+    // A toy is flat: strings.js sits in its folder, and the literal check covers that whole folder.
+    const toy = folder.startsWith("assets/");
     add(config.name ?? folder.slice(folder.lastIndexOf("/") + 1), {
-      ...config, path: `${folder}/${config.path ?? "src/strings.js"}`, doc: `${folder}/strings.md`, state: `${folder}/strings.state.json`,
+      ...config, ...(toy ? { src: folder } : {}), path: `${folder}/${config.path ?? (toy ? "strings.js" : "src/strings.js")}`, doc: `${folder}/strings.md`, state: `${folder}/strings.state.json`,
     });
   }
   return out;
@@ -275,8 +284,8 @@ export function quartoProblems(yml, files = []) {
 export async function agreement(root) {
   let entries;
   try { entries = await modules(root); } catch (e) { return [e.message]; }
-  const loose = await walk(root, "tools", []);
-  const planned = [...entries.values()].flatMap((m) => moduleFiles(m.path.replace(/(\/src)?\/[^/]+$/, "")));
+  const loose = await moduleTree(root);
+  const planned = [...entries.values()].flatMap((m) => moduleFiles(m.src ?? m.path.replace(/(\/src)?\/[^/]+$/, "")));
   const problems = quartoProblems((await read(`${root}/_quarto.yml`)) ?? "", [...new Set([...planned, ...loose])]);
   const texts = [...loose];
   if (await exists(`${root}/strings`)) {
@@ -291,7 +300,7 @@ export async function agreement(root) {
     const text = await Deno.readTextFile(`${root}/${file}`);
     if (EMAIL.test(text)) problems.push(`${file}: email pattern`);
     if (PHONE.test(text)) problems.push(`${file}: phone pattern`);
-    if (file.startsWith("tools/") && file.endsWith("/strings.md") && !configured.has(file)) problems.push(`${file}: no strings.json beside it`);
+    if (ROOTS.some((d) => file.startsWith(`${d}/`)) && file.endsWith("/strings.md") && !configured.has(file)) problems.push(`${file}: no strings.json beside it`);
   }
   for (const [name, entry] of entries) {
     try {
@@ -301,7 +310,7 @@ export async function agreement(root) {
         const c = m.code.get(key);
         if (c === undefined || !m.doc.has(key) || m.state[key] !== await sha(c)) problems.push(`${name} ${key}: code, document and state disagree (run --write or --accept)`);
       }
-      const src = entry.path.slice(0, entry.path.lastIndexOf("/"));
+      const src = entry.src ?? entry.path.slice(0, entry.path.lastIndexOf("/"));
       for (const file of await jsFiles(`${root}/${src}`)) {
         for (const text of literals(await Deno.readTextFile(file))) {
           if (!(entry.allow ?? []).includes(text)) problems.push(`${file.slice(root.length + 1)}: literal outside strings.js: ${show(text)}`);
