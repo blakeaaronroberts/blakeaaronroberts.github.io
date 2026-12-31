@@ -1,0 +1,1 @@
+{"exports": ["S", "MODE", "LOG"], "allow": ["v", "${fill(S.logError, { error: result.error })}\\n", "${fill(S.earlier, { n: cut })}\\n"]}

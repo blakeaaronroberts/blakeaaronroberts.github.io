@@ -12,10 +12,11 @@
 // ..., ports `A_0` ...) are one line when they change together: `t=4  sum[3:0]  0011 -> 0101  (0x3 -> 0x5)` (words.js).
 
 import { instantsOf } from "./playback.js";
+import { LOG, fill } from "./strings.js";
 import { isOutputSignal as isOutput, showChange, signalWords, wordText } from "./words.js";
 
 /** Why each element that has no simulation model says so: factual, one line each. */
-export const noModelNote = ({ id, type }) => `note: ${id} (${type}) has no simulation model; nothing drives its outputs.`;
+export const noModelNote = ({ id, type }) => fill(LOG.noModel, { id, type });
 
 /** The log of a trace: [{ kind, index, t, text }]. `signals` picks what is listed and `match` filters by name. */
 export function logLines(trace, { notSimulated = [], signals = "nets", match = "" } = {}) {
@@ -28,10 +29,10 @@ export function logLines(trace, { notSimulated = [], signals = "nets", match = "
   const wanted = (s) => (signals === "all" || !isOutput(s)) && (!needle || s.toLowerCase().includes(needle) || (wordOf.get(s)?.label.toLowerCase().includes(needle) ?? false));
   const nameOf = (s) => wordOf.get(s)?.label ?? s;
 
-  add("header", -1, null, `${trace.schema}  circuit ${trace.circuit}  scenario ${trace.scenario}`);
-  add("header", -1, null, `${trace.signals.length} signals, ${trace.steps.length} steps, end t=${trace.end}`);
+  add("header", -1, null, fill(LOG.circuitLine, { schema: trace.schema, circuit: trace.circuit, scenario: trace.scenario }));
+  add("header", -1, null, fill(LOG.sizeLine, { signals: trace.signals.length, steps: trace.steps.length, end: trace.end }));
   for (const e of notSimulated) add("note", -1, null, noModelNote(e));
-  for (const t of trace.forced ?? []) add("note", -1, null, `note: ${t.net} is forced from step ${t.from} to step ${t.to}.`);
+  for (const t of trace.forced ?? []) add("note", -1, null, fill(LOG.forced, { net: t.net, from: t.from, to: t.to }));
 
   const shownSignals = instants.flatMap((i) => i.changes.map((c) => c.signal)).filter(wanted);
   const sw = Math.max(0, ...shownSignals.map((s) => nameOf(s).length));
@@ -43,7 +44,7 @@ export function logLines(trace, { notSimulated = [], signals = "nets", match = "
     const t = inst.t;
     if (inst.stepStart) {
       const s = trace.steps[inst.step];
-      add("step", index, t, `-- step ${s.index} (t=${s.start} to ${s.end})${s.label ? `  ${s.label}` : ""}`);
+      add("step", index, t, `${fill(LOG.step, { index: s.index, start: s.start, end: s.end })}${s.label ? `  ${s.label}` : ""}`);
     }
     const before = {};
     for (const c of inst.changes) { before[c.signal] = c.prev; now[c.signal] = c.value; }
@@ -56,10 +57,10 @@ export function logLines(trace, { notSimulated = [], signals = "nets", match = "
       said.add(w);
       add("change", index, t, stamp + showChange(wordText(w.bits.map((b) => before[b] ?? now[b] ?? "X")), wordText(w.bits.map((b) => now[b] ?? "X"))));
     }
-    if (inst.stepStart && inst.changes.length === 0) add("none", index, t, `t=${String(t).padStart(tw)}  no change`);
-    if (inst.stepStart) for (const w of warnings(inst.step)) add("warning", index, t, `warning: ${w.kind} in step ${w.step}: ${w.signals.join(", ")}${w.message ? `: ${w.message}` : ""}`);
+    if (inst.stepStart && inst.changes.length === 0) add("none", index, t, fill(LOG.noChange, { t: String(t).padStart(tw) }));
+    if (inst.stepStart) for (const w of warnings(inst.step)) add("warning", index, t, `${fill(LOG.warning, { kind: w.kind, step: w.step, signals: w.signals.join(", ") })}${w.message ? `: ${w.message}` : ""}`);
   });
-  if (instants.length) add("end", instants.length - 1, trace.end, `-- end of run at t=${trace.end}`);
+  if (instants.length) add("end", instants.length - 1, trace.end, fill(LOG.end, { end: trace.end }));
   return lines;
 }
 
@@ -82,17 +83,15 @@ export function bugReport({ scenario, trace, circuit, engine, delays = false }) 
 
 /** One plain line on which element types in this circuit have no simulation model (from describe().notSimulated), with counts. */
 export function coverageText(notSimulated = []) {
-  if (!notSimulated.length) return "Every element in this circuit simulates.";
+  if (!notSimulated.length) return LOG.allSimulated;
   const count = new Map();
   for (const e of notSimulated) count.set(e.type, (count.get(e.type) ?? 0) + 1);
   const list = [...count].sort((a, b) => a[0].localeCompare(b[0])).map(([type, n]) => `${type} (${n})`).join(", ");
-  return `Not simulated: ${list}. Nothing drives their outputs.`;
+  return fill(LOG.notSimulated, { list });
 }
 
 /** Element types in the symbol pack that no circuit simulates yet (model-v0.18.0; a test checks this list against describe()). */
 export const NOT_YET = ["alu", "encoder", "multiplier", "multiplier_node", "divider", "adder_chevron", "cla_adder", "prefix_adder", "zero_detect", "reduce"];
 
 /** The standing line: what does not simulate, whatever the circuit, and the one thing a memory hides. */
-export const notYetText = () =>
-  `Not simulated yet in any circuit: ${NOT_YET.join(", ")}. A decoder wider than 1 bit is refused. ` +
-  `A register file or SRAM shows its words in the log only when its params.trace is "words".`;
+export const notYetText = () => fill(LOG.notYet, { list: NOT_YET.join(", ") });
