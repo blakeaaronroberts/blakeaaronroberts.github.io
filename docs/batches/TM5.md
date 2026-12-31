@@ -25,6 +25,8 @@ Every step's test passes (`quarto run tools/timing/test/run.js`, schematic-edito
 
 ## Messages
 
+2026-12-31 builder-editor (redo): Ctrl+Y from an empty timing diagram fixed on branch redo. timing 223, figure-editor 188, shared 613, schematic-editor 676 pass; full headless suite passes (1322 checks); checks 47, 48, 100-106 pass. No other real failures. No new strings. Decide: merge redo?
+
 2026-12-31 builder-editor (scen): the 17 old headless failures pass (fx1, timingCanvas, timingRenameUndo). No product bug: scenarios predated Use this source as one Undo step (ab0fcd1b) and the right-docked pane (BUG53, WBFX2). timing 221, figure-editor 188, shared 613; checks 47, 48, 100-106 pass. Noted, not fixed: Ctrl+Y does nothing once the timing diagram is empty (hidden grid); Redo button works. Decide: fix that key?
 
 2026-12-31 builder-editor (tmchk): checks 100-106 pass, 47, 48, 70, 71 pass; timing 221, shared 609. Fixed: dock Use this source was not undoable. At 375 px the Workbench has no rail, so no Size pane (Fit, Natural, Fit to slide): shell, not fixed. Unrun: scenario 2 export match, scenario 5 simulator Send to Timing. Decide: should phones reach the Timing Size pane?

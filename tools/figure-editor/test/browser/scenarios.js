@@ -1543,6 +1543,17 @@ scenarios.timingCanvas = async (ctx) => {
       await page.key("z", "KeyZ", 90, ctrl);
       await page.sleep(200);
       res.push([keyed !== beforeKey && (await page.eval(waves)) === beforeKey, `${tag}: keyboard only: arrows choose a step, a level key sets it, Ctrl+Z undoes it (${beforeKey} to ${keyed})`]);
+      // TM5: undoing to an empty diagram hides the focused grid; the keys stay with the pane, so Ctrl+Y still redoes.
+      await page.eval(useSource({ signal: [] }));
+      await page.eval(useSource(SOURCE));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      const emptied = await page.eval(`document.querySelector(".td-canvas").hidden`);
+      await page.key("y", "KeyY", 89, ctrl);
+      await page.sleep(200);
+      res.push([emptied && await page.eval(`document.querySelectorAll(".td-canvas [role=gridcell]").length`) === 16, `${tag}: Ctrl+Y redoes from an empty diagram`]);
       await page.eval(`document.querySelector(".td-canvas").blur()`);
       await page.shot(`${ctx.out}/timing-canvas-${scheme}-${width}.png`);
       res.push([await page.eval(`document.documentElement.scrollWidth <= innerWidth`), `${tag}: the page does not scroll sideways`]);
