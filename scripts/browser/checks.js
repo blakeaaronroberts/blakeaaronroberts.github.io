@@ -744,6 +744,28 @@ export const checks = {
     t.ok(/_class: split truth out2 -->/.test(md) && own === "1,2", `${id}: the Layout window writes ${/_class:[^>]*/.exec(md)?.[0] ?? "no class"}; the lecture theme numbers Fig. ${own}`);
   })],
   // S2e. One browser context, so the four editors and Slides share one figure library.
+  74: ["Save to slides: a truth table and a K-map are listed in the Slides library and draw (SLIDES2 S2e)", (t) => one(t, "truth-table", async (page) => {
+    const save = async (what) => {
+      await page.locator('.fe-output-actions button[aria-label="Export output"]:visible').first().click();
+      await page.locator('[data-output-format="slides"]:visible').first().click(); await wait(page, 2000);
+      const said = await page.locator(".fe-output-actions [role=status]").allTextContents();
+      t.ok(said.some((s) => /^Saved .+ to the slides library\./.test(s)), `${what}: ${said.filter(Boolean).join("; ") || "no status"}`);
+    };
+    await page.goto(`${t.base}tools/logic/truth-table/?expr=${encodeURIComponent("F = A ^ B")}`); await ready(page); await wait(page, 2000); await save("truth table");
+    await page.goto(`${t.base}tools/logic/kmap/?expr=${encodeURIComponent("F = AB + CD")}`); await ready(page); await wait(page, 2000); await save("K-map");
+    await page.goto(`${t.base}tools/slides/`); await ready(page); await wait(page, 2000);
+    const b = page.locator(`${rail("figures")}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); }
+    const rows = await page.locator(".slides-library li .slides-figure-name").allTextContents();
+    t.ok(rows.length === 2, `slides: the library lists ${list(rows)}`);
+    await page.fill("textarea.slides-source", "# Saved"); await wait(page, 900);
+    const n = await page.locator(".slides-library [data-lib-insert]").count();
+    for (let i = 0; i < n; i++) { await page.locator(".slides-library [data-lib-insert]").nth(i).click(); await wait(page, 1500); }
+    await wait(page, 4000);
+    const inner = await (await page.$("iframe.slides-preview")).contentFrame();
+    const bad = await inner.locator(".slide-error").allTextContents();
+    const sizes = await inner.locator('img[src^="data:image"]').evaluateAll((all) => all.map((i) => [i.naturalWidth, i.naturalHeight]));
+    t.ok(n === 2 && sizes.length === 2 && sizes.every(([w, h]) => w > 20 && h > 20) && !bad.length, `slides: ${n} inserted, drawn at ${JSON.stringify(sizes)}, errors ${list(bad)}`);
+  })],
   73: ["Save to slides: a figure saved in each editor is listed in the Slides library and inserts (SLIDES2 S2e)", (t) => one(t, "schematic-editor", async (page, id) => {
     const save = async (what) => {
       const trigger = page.locator('button[aria-label="Export output"]:visible').first();
