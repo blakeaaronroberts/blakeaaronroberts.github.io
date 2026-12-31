@@ -1661,3 +1661,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent a1d43ef89291a2e7c)
 | 2026-12-30 | local-runner | full browser run on main | CHECKRUN | haiku/high |
 | 2026-12-30 | builder-editor | Block Diagram open-arrow bugs | BDARROW | sonnet/low |
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent aee689537e2d8c124)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent addabf0aa001017ac)
