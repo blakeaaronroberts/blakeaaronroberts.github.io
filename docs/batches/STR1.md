@@ -25,6 +25,8 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 
 Step 10 built on str10: Timing Diagram strings in tools/timing/strings.md, text unchanged; ux2t3 test now expects STR.label. Left in code: parse and thrown errors, key names, exported text, tool meta name.
 
+Steps 13, 14 built on str13, text unchanged; no new strings. Left in code: slidedeck.js (import-purity test), thrown errors, pin labels, key names, frame names, tool meta names, a few words inside long templates (svpanel, props), shared/src logic, icons, slide-layout (allow list). tm7b and output-names tests now expect string keys. Schematic 676, shared 613, strings pass. Workbench css-split test fails on main too.
+
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
 - Documents in top-level `strings/`.
