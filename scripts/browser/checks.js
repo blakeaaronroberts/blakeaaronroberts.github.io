@@ -806,6 +806,26 @@ export const checks = {
     t.ok(/\[\[1, Ch\. 5\]\]\[harris\]/.test(out) && /_class: references/.test(out), `${id}: citation with a chapter and a references slide`);
     t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join(" ")}`);
   })],
+  // S2g. Alt text of a picked picture, and a pair made of a deck figure and a file.
+  76: ["Slides: alt text is typed in a field, and an (a)/(b) pair takes a figure the deck already has (SLIDES2 S2g)", (t) => one(t, "slides", async (page, id) => {
+    const BOX = "textarea.slides-source", dlg = "[data-author-dialog]";
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40"/></svg>';
+    await page.fill(BOX, "---\ntheme: lecture\n---\n\n# Pair\n\n```figure\nsource: full-adder\nshow: circuit\n```\n"); await wait(page, 2500);
+    await page.$eval('[data-author="pair"]', (b) => b.click()); await wait(page, 900);
+    await page.click(`${dlg} [data-f="aFrom"] button`); await page.click(`${dlg} [role="option"]:text-is("full-adder circuit")`);
+    await page.setInputFiles(`${dlg} [data-f="b"]`, { name: "box.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
+    await page.fill(`${dlg} [data-f="bAlt"]`, "A filled box");
+    await page.click(`${dlg} button[type="submit"]`); await wait(page, 4000);
+    const md = await page.inputValue(BOX);
+    t.ok((md.match(/source: full-adder/g) ?? []).length === 2 && /\(a\)/.test(md) && /!\[w:510 A filled box\]\(box\.svg\)/.test(md), `${id}: the pair: ${JSON.stringify(md.slice(-200))}`);
+    const inner = await (await page.$("iframe.slides-preview")).contentFrame();
+    await inner.locator('img[alt="A filled box"]').click(); await wait(page);
+    const alt = page.locator("[data-alt]");
+    const had = await alt.inputValue();
+    await alt.evaluate((el) => { el.value = "A black box"; el.dispatchEvent(new Event("change")); }); await wait(page, 1500);
+    t.ok(had === "A filled box" && /!\[w:510 A black box\]\(box\.svg\)/.test(await page.inputValue(BOX)), `${id}: alt field read ${JSON.stringify(had)} and wrote the new words`);
+    t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join(" ")}`);
+  })],
   // S2e. One browser context, so the four editors and Slides share one figure library.
   74: ["Save to slides: a truth table and a K-map are listed in the Slides library and draw (SLIDES2 S2e)", (t) => one(t, "truth-table", async (page) => {
     const save = async (what) => {

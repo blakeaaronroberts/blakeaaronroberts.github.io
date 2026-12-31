@@ -27,7 +27,7 @@ import { TOKENS, EMOJI, directiveAt, setBackground, setColor, notesAt, setNotes,
 import { applyEdit, linesOf, insertFigure, layoutAt, classAt, setClass, slideAt, toggleClass, CLASS_LAYOUTS, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
-import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
+import { fencedFigure, figureBlocks, parseFigure } from "../../shared/src/figure-ref.js";
 import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
 import { deleteSlide, duplicateSlide, insertBlock, moveSlide, newSlide, slidesOf, STYLES, titleOf } from "./blocks.js";
 import { EDIT_CSS, installCanvas } from "./canvas.js";
@@ -525,8 +525,21 @@ export async function mount(element, options = {}) {
   installAuthoring({
     bib: () => bib, caret: () => { canvas.finish(); return source.selectionStart ?? source.value.length; },
     root: element, text: () => source.value, index: () => nav.index, selected: () => canvas.selected, apply, goSlide, images, addImage, focusText: () => focusText(),
+    deckFigures: () => deckChoices(), library: lib,
     themes: () => deck.themes(), say: (m) => { status.textContent = m; },
   });
+
+  /** S2g: what the deck already has, for one side of a pair: [label, side]. */
+  function deckChoices() {
+    const out = [], seen = new Set();
+    const add = (label, side) => { const k = JSON.stringify(side); if (!seen.has(k)) { seen.add(k); out.push([label, side]); } };
+    const refSide = (r) => ({ figure: r.source, view: r.show.view, output: r.show.arg ?? "", frame: r.frame ?? "" });
+    for (const b of figureBlocks(source.value)) if (b.ref) add([b.ref.source, b.ref.show.view, b.ref.show.arg].filter(Boolean).join(" "), refSide(b.ref));
+    for (const name of stemsOf(attached).keys()) add(`${name} circuit`, { figure: name, view: "circuit", output: "", frame: "" });
+    for (const name of stemsOf(waves).keys()) if (attached.has(name)) add(`${name} timing`, { figure: name, view: "timing", output: "", frame: "" });
+    for (const name of images.keys()) add(name, { picture: name });
+    return out;
+  }
 
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {

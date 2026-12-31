@@ -1,6 +1,7 @@
 // S2b: what the Insert pane and Deck settings write, so no syntax has to be typed. No DOM: each returns Markdown or an
 // edit { from, to, insert } (see insert.js).
-import { classify, linesOf, slideAt } from "./insert.js";
+import { classify, linesOf, refOfForm, slideAt } from "./insert.js";
+import { fencedFigure } from "../../shared/src/figure-ref.js";
 
 const eolOf = (t) => (t.includes("\r\n") ? "\r\n" : "\n");
 const FRONT = /^---[ \t]*\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
@@ -31,9 +32,16 @@ export const columns = (left, right) => `<div>\n\n${left}\n\n</div>\n<div>\n\n${
 
 const plain = (s) => String(s).replace(/[[\]\r\n]+/g, " ").trim();
 const address = (s) => (/[\s()<>]/.test(s) ? `<${s.replace(/[<>]/g, "")}>` : s);
-/** Two pictures side by side, labelled (a) and (b), with one caption under them. */
+/**
+ * Two pictures side by side, labelled (a) and (b), with one caption under them. A side is a picture file's name,
+ * { picture, alt } or { figure, view, output, frame } (a figure block).
+ */
 export function pair({ a, b, caption = "" }) {
-  const cell = (name, mark) => `![w:510 ${plain(name.replace(/\.[^.]+$/, ""))}](${address(name)})\n(${mark})`;
+  const cell = (side, mark) => {
+    if (side.figure) return `${fencedFigure(refOfForm({ source: side.figure, view: side.view, output: side.output, frame: side.frame ?? "" }))}\n(${mark})`;
+    const name = side.picture ?? side;
+    return `![w:510 ${plain(side.alt || name.replace(/\.[^.]+$/, "")).replace(/\s+/g, " ")}](${address(name)})\n(${mark})`;
+  };
   return columns(cell(a, "a"), cell(b, "b")) + (plain(caption) ? `\n\n##### ${plain(caption)}` : "");
 }
 
