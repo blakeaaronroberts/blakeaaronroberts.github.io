@@ -46,3 +46,5 @@ Steps 6 and 7 built on str1l: analyzer and shared logic (`tools/shared/src/logic
 
 Step 15 (simulator) built on str15, text unchanged: tools/simulator/strings.md. Left in code: thrown errors, bug report and LaTeX/copy export text, waveform default title, symbol buttons, index.qmd, tool meta name; three literals in the strings.json allow list. New slot templates via fill() in src/strings.js.
 Toys step built on strtoys2: Still Point, Playbench, Resonance Studio, History, Orbit Loom strings in assets/js/toys/<toy>/, text unchanged; scripts moved there. Left: Conway (inline script), Aftercurrent (assets/js/aftercurrent*.js), static labels in toy qmd markup, thrown noise-color error, Orbit equation notation.
+
+STR1 key rename (branch strkeys, bd23a0dd, 9a207356): readable key and slot names in schematic and shared strings.md; on-screen text unchanged. Unit suites and strings test pass. Browser checks: 17 failures (fx1 4, timingCanvas 12, timingRenameUndo 1), same counts on a66aaa20. Decision for Blake: fix those 17 as a new batch?
