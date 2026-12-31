@@ -95,6 +95,15 @@ Heading 2
 ### `S.styleH3`
 Heading 3
 
+### `S.styleH4`
+Table title
+
+### `S.styleH5`
+Figure caption
+
+### `S.styleH6`
+Code title
+
 ### `S.styleBullet`
 Bullet
 
@@ -275,3 +284,105 @@ View
 
 ### `S.fieldOutput`
 Output
+
+### `S.deckSettings`
+Deck settings
+
+### `S.themeName`
+Theme
+
+### `S.pageNumbers`
+Page numbers
+
+### `S.footerText`
+Footer
+
+### `S.mathsOn`
+Maths
+
+### `S.apply`
+Apply
+
+### `S.insert`
+Insert
+
+### `S.cancel`
+Cancel
+
+### `S.addColumns`
+Two columns
+
+### `S.addPair`
+Pictures (a) and (b)
+
+### `S.pictureA`
+Picture (a)
+
+### `S.pictureB`
+Picture (b)
+
+### `S.captionText`
+Caption
+
+### `S.pickTwo`
+Choose two pictures.
+
+### `S.tableEditor`
+Table editor
+
+### `S.tableTitle`
+Table title
+
+### `S.headerRow`
+Header
+
+### `S.row`
+Row
+
+### `S.column`
+Column
+
+### `S.addRow`
+Add row
+
+### `S.removeRow`
+Remove row
+
+### `S.addColumn`
+Add column
+
+### `S.removeColumn`
+Remove column
+
+### `S.addCode`
+Code block
+
+### `S.language`
+Language
+
+### `S.codeTitle`
+Code title
+
+### `S.codeText`
+Code
+
+### `S.addBoxed`
+Boxed answer
+
+### `S.answer`
+Answer (LaTeX)
+
+### `S.oneAtATime`
+Bullets one at a time
+
+### `S.noBullets`
+This slide has no bullets.
+
+### `S.revealOn`
+Bullets appear one at a time.
+
+### `S.revealOff`
+Bullets appear together.
+
+### `S.pictureWidth`
+Picture width

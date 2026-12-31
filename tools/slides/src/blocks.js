@@ -122,13 +122,13 @@ export function writeBlock(md, block, value) {
 }
 
 /** The styles the bar offers a text block. */
-export const STYLES = ["text", "h1", "h2", "h3", "bullet", "number"];
-const PREFIX = { text: "", h1: "# ", h2: "## ", h3: "### ", bullet: "- ", number: "1. " };
+export const STYLES = ["text", "h1", "h2", "h3", "h4", "h5", "h6", "bullet", "number"];
+const PREFIX = { text: "", h1: "# ", h2: "## ", h3: "### ", h4: "#### ", h5: "##### ", h6: "###### ", bullet: "- ", number: "1. " };
 
 /** Which of STYLES a block has now. */
 export function styleOf(md, block) {
   const line = linesOf(md)[block.first].text;
-  if (block.kind === "heading") return `h${Math.min(3, /#+/.exec(line)?.[0].length ?? 1)}`;
+  if (block.kind === "heading") return `h${Math.min(6, /#+/.exec(line)?.[0].length ?? 1)}`;
   if (block.kind === "item") return /^\s*\d/.test(line) ? "number" : "bullet";
   return "text";
 }
