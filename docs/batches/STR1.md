@@ -33,3 +33,5 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 - Decision (Blake, 2026-12-13): preset outline titles and hints in Doc Generator also become editable strings (follow-up step).
 
 - Decision (Blake, 2026-12-13): strings documents move next to their modules (tools/<module>/strings.md) so builders stay inside their role paths; the role-path guard is unchanged.
+
+Step 9 built on str1e 9d76df6a: FSM editor strings in tools/fsm-editor/strings.md, text unchanged; ux2f test now expects field(UI.name. Left in code: exported worked-step/table headings (allow list), thrown error and analysis flag messages, tool meta name. Steps 10 and 11 not started.
