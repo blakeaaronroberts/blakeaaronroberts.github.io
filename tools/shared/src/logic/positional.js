@@ -5,6 +5,8 @@
 // A fraction stops when it ends or repeats; otherwise after `maxFrac` digits (Blake, 2026-12-03). A repeat is found by remembering
 // each remainder, so the repeating block is exact.
 
+import { S, fill } from "./strings.js";
+
 export const DIGITS = "0123456789ABCDEF";
 export const DEFAULT_MAX_FRAC = 16;
 
@@ -31,12 +33,12 @@ export function parseNumeral(text, base) {
   if (pre && s.toLowerCase().startsWith(pre) && s.length > 2) s = s.slice(2);
   if (s === "") return { empty: true };
   const parts = s.split(".");
-  if (parts.length > 2) return { error: "A number can have only one point." };
+  if (parts.length > 2) return { error: S.positional.onePoint };
   const [i, f = ""] = parts;
-  if (i === "" && f === "") return { error: "Type at least one digit." };
+  if (i === "" && f === "") return { error: S.positional.noDigit };
   for (const ch of (i + f).toUpperCase()) {
     const v = DIGITS.indexOf(ch);
-    if (v < 0 || v >= base) return { error: `"${ch}" is not a digit in base ${base}.` };
+    if (v < 0 || v >= base) return { error: fill(S.positional.badDigit, { ch, base }) };
   }
   const int = i.toUpperCase().replace(/^0+(?=.)/, "") || "0";
   const frac = f.toUpperCase().replace(/0+$/, "");

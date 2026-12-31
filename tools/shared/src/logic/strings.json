@@ -1,0 +1,1 @@
+{"name": "shared-logic", "path": "strings.js", "exports": ["S"], "allow": ["*, *::before, *::after { transition: none !important; }", "${fn.output ?? fn.id}, minimal form"]}

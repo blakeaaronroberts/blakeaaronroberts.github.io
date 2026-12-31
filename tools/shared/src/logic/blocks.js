@@ -1,6 +1,8 @@
 // EX1: reads a drawn logic output into blocks (headings, paragraphs, lists, tables) and writes them as LaTeX, Markdown
 // or SVG, so that every table and equation in it leaves, not only the first. Maths comes from its TeX source.
 
+import { S } from "./strings.js";
+
 const BLOCK = new Set(["ADDRESS", "ARTICLE", "DIV", "DL", "FIGURE", "FOOTER", "HEADER", "LI", "OL", "P", "SECTION", "TABLE", "UL", "H1", "H2", "H3", "H4", "H5", "H6", "DETAILS", "SUMMARY"]);
 const SKIPPED_CLASS = /(^|\s)(fe-output-actions|an-bar|an-export|ns-through)(\s|$)/;
 const SKIPPED_TAG = new Set(["SVG", "SCRIPT", "STYLE", "INPUT", "TEXTAREA"]);
@@ -289,7 +291,7 @@ const spans = (runs) => runs.map((r, i) => {
 }).join("").trim();
 
 /** The blocks stacked in one SVG. */
-export function blocksSvg(blocks, { label = "Output", color = "currentColor", font = "serif", size = 16 } = {}) {
+export function blocksSvg(blocks, { label = S.common.output, color = "currentColor", font = "serif", size = 16 } = {}) {
   const nodes = [], row = size * 1.8, pad = size * 0.8, char = size * 0.6;
   let y = 0, wide = 1;
   const draw = (list, indent) => {

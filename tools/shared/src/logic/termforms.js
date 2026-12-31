@@ -5,6 +5,7 @@
 // EXPORTS lists every export the truth table page has, in its order, then the new ones. `buildExport(id, state)` returns the
 // files it makes ([{ file, text }]) or { error }. The page decides whether a file is copied or downloaded.
 
+import { S, fill } from "./strings.js";
 import { toFunctions, markdownTable, latexTable, csvTable } from "./table.js";
 import { formsOf, relabelForms, shownName } from "./forms.js";
 import { bestText, functionFile, latexEquations, verilogAssign } from "./export.js";
@@ -54,7 +55,7 @@ export function formsForState(state, schema) {
       const name = shownName(names, fn.output ?? fn.id);
       return { name, fn, names, forms: { ...relabelForms(constantForms(fn.table, formsOf(fn, name)), names), tex: names?.[fn.output ?? fn.id]?.tex } };
     }) };
-  } catch (e) { return { error: `Could not work out the forms: ${e.message}` }; }
+  } catch (e) { return { error: fill(S.exports.formsError, { message: e.message }) }; }
 }
 
 /** One section per output: the minterm and maxterm lists, the canonical forms, every smallest form, and the cheapest. */
@@ -108,25 +109,25 @@ const viaForms = (render) => (state, { schema } = {}) => {
 
 /** Every export, in page order. `kind` says whether the truth table page already had it. */
 export const EXPORTS = [
-  { id: "table-markdown", kind: "existing", label: "Markdown table", file: "truth-table.md", build: (s) => [{ file: "truth-table.md", text: markdownTable(s) }] },
-  { id: "table-latex", kind: "existing", label: "LaTeX table", file: "truth-table.tex", build: (s) => [{ file: "truth-table.tex", text: latexTable(s) }] },
-  { id: "table-csv", kind: "existing", label: "CSV table", file: "truth-table.csv", build: (s) => [{ file: "truth-table.csv", text: csvTable(s) }] },
-  { id: "function-files", kind: "existing", label: "Function files (one per output)", file: "<output>.function.json", build: (s, { schema } = {}) => toFunctions(s, schema).map((fn) => ({ file: `${fn.output ?? fn.id}.function.json`, text: functionFile(fn) })) },
-  { id: "forms-markdown", kind: "new", label: "Minterms, maxterms and forms (Markdown)", file: "forms.md", build: viaForms((o) => [{ file: "forms.md", text: termsMarkdown(o) }]) },
-  { id: "forms-latex", kind: "new", label: "Equations (LaTeX, one block per output)", file: "forms.tex", build: viaForms((o) => [{ file: "forms.tex", text: termsLatex(o) + "\n" }]) },
-  { id: "forms-latex-all", kind: "new", label: "Equations (LaTeX, one block for all outputs)", file: "forms-all.tex", build: viaForms((o) => [{ file: "forms-all.tex", text: termsLatex(o, { all: true }) + "\n" }]) },
-  { id: "forms-csv", kind: "new", label: "Minterms, maxterms and forms (CSV)", file: "forms.csv", build: viaForms((o) => [{ file: "forms.csv", text: termsCsv(o) }]) },
-  { id: "forms-verilog", kind: "new", label: "Verilog assign (cheapest form)", file: "forms.v", build: viaForms((o) => [{ file: "forms.v", text: termsVerilog(o) }]) },
+  { id: "table-markdown", kind: "existing", label: S.exports.tableMarkdown, file: "truth-table.md", build: (s) => [{ file: "truth-table.md", text: markdownTable(s) }] },
+  { id: "table-latex", kind: "existing", label: S.exports.tableLatex, file: "truth-table.tex", build: (s) => [{ file: "truth-table.tex", text: latexTable(s) }] },
+  { id: "table-csv", kind: "existing", label: S.exports.tableCsv, file: "truth-table.csv", build: (s) => [{ file: "truth-table.csv", text: csvTable(s) }] },
+  { id: "function-files", kind: "existing", label: S.exports.functionFiles, file: "<output>.function.json", build: (s, { schema } = {}) => toFunctions(s, schema).map((fn) => ({ file: `${fn.output ?? fn.id}.function.json`, text: functionFile(fn) })) },
+  { id: "forms-markdown", kind: "new", label: S.exports.formsMarkdown, file: "forms.md", build: viaForms((o) => [{ file: "forms.md", text: termsMarkdown(o) }]) },
+  { id: "forms-latex", kind: "new", label: S.exports.formsLatex, file: "forms.tex", build: viaForms((o) => [{ file: "forms.tex", text: termsLatex(o) + "\n" }]) },
+  { id: "forms-latex-all", kind: "new", label: S.exports.formsLatexAll, file: "forms-all.tex", build: viaForms((o) => [{ file: "forms-all.tex", text: termsLatex(o, { all: true }) + "\n" }]) },
+  { id: "forms-csv", kind: "new", label: S.exports.formsCsv, file: "forms.csv", build: viaForms((o) => [{ file: "forms.csv", text: termsCsv(o) }]) },
+  { id: "forms-verilog", kind: "new", label: S.exports.formsVerilog, file: "forms.v", build: viaForms((o) => [{ file: "forms.v", text: termsVerilog(o) }]) },
 ];
 
 /** Exports someone might expect that no tool in the suite has. A page can show these as unavailable. */
 export const MISSING_EXPORTS = [
-  { label: "SVG or PDF of the table", reason: "No exporter for a table exists in the suite yet; the tables leave as Markdown, LaTeX or CSV." },
+  { label: S.exports.missingFigure, reason: S.exports.missingReason },
 ];
 
 /** The files for one export id, or { error }. */
 export function buildExport(id, state, { schema } = {}) {
   const e = EXPORTS.find((x) => x.id === id);
-  if (!e) return { error: `There is no export called ${id}.` };
-  try { return e.build(state, { schema }); } catch (err) { return { error: `Could not make ${e.label}: ${err.message}` }; }
+  if (!e) return { error: fill(S.exports.unknown, { id }) };
+  try { return e.build(state, { schema }); } catch (err) { return { error: fill(S.exports.failed, { label: e.label, message: err.message }) }; }
 }

@@ -9,6 +9,7 @@
 //   Returns mountShell's { main, group, labelled, tabs } plus { inputs (the Inputs pane, or null), outputs (the Results pane's
 //   body, or null: copy and export controls go here), inputGroup(label, ...nodes), say(text, bad), destroy() }.
 //   inputGroup is `group` for controls that belong in the Inputs pane: in the chrome, a headed block of labelled fields there.
+import { S, plural as many } from "./strings.js";
 import { ICONS } from "../icons.js";
 import { createUiSelect } from "../editor/ui-select.js";
 import { createShell } from "../editor/shell/index.js";
@@ -30,7 +31,7 @@ const make = (tag, props = {}, ...kids) => {
 /** `options()`: the window's option rows; their values are passed to each item's files(values). */
 export function filesProvider(exports, save = download, options = () => []) {
   let list = [];
-  const made = (item) => { try { const files = item.files({}); return files.length ? { files, make: item.files } : { why: "Nothing to export yet." }; } catch (e) { return { why: e.message }; } };
+  const made = (item) => { try { const files = item.files({}); return files.length ? { files, make: item.files } : { why: S.common.nothingToExport }; } catch (e) { return { why: e.message }; } };
   const ticked = (state) => list.filter((i) => state.items.includes(i.id) && i.files).map((i) => ({ files: i.make(state.values ?? {}) }));
   return {
     targets: { project: false, data: true, figures: false, hardware: false },
@@ -40,7 +41,7 @@ export function filesProvider(exports, save = download, options = () => []) {
     run(_, state) {
       const files = ticked(state).flatMap((i) => i.files);
       for (const f of files) save(f.name, f.text);
-      return `Downloaded ${files.length} file${files.length === 1 ? "" : "s"}.`;
+      return many(S.common.downloaded, files.length);
     },
   };
 }

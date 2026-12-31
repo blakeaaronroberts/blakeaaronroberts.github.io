@@ -1,11 +1,13 @@
 // K-map LaTeX export. No DOM. Standalone TikZ documents: blank map, filled map, map with the solver's groups circled, and the final answer.
 // Input is the object returned by mapOf (kmap.js).
 
+import { S } from "./strings.js";
+
 export const LATEX_KINDS = [
-  { id: "answer", label: "Final expression" },
-  { id: "blank", label: "Blank K-map" },
-  { id: "filled", label: "Filled K-map" },
-  { id: "circled", label: "K-map with groups circled" },
+  { id: "answer", label: S.kmap.answer },
+  { id: "blank", label: S.kmap.blank },
+  { id: "filled", label: S.kmap.filled },
+  { id: "circled", label: S.kmap.circled },
 ];
 
 // Okabe-Ito colours.

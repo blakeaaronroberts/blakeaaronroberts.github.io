@@ -4,6 +4,7 @@
 // Values are BigInt bit patterns; the stored integer ("raw") means raw / 2^n. All arithmetic is on raw integers, so it is exact.
 // Sign-magnitude has two zeros: BigInt has no -0, so negative zero travels beside the raw integer as `negativeZero`.
 
+import { S, fill, plural as many } from "./strings.js";
 import { MODE_NAMES, roundDiv, parseRational, ratToDecimal } from "./rounding.js";
 
 export const MAX_WIDTH = 64;
@@ -13,13 +14,13 @@ const text = (raw, n) => ratToDecimal(raw, pow2(n)).text;
 
 /** A format, or { error }. `signed`: true (two's complement) or "signmag", the sign bit counted in m; false for unsigned. */
 export function makeFormat(m, n, signed = true) {
-  if (![m, n].every((x) => Number.isInteger(x) && x >= 0)) return { error: "The integer and fraction bit counts must be whole numbers, 0 or more." };
-  if (signed && m < 1) return { error: "A signed format needs at least 1 integer bit, because the sign bit is counted in it." };
+  if (![m, n].every((x) => Number.isInteger(x) && x >= 0)) return { error: S.fixed.wholeBits };
+  if (signed && m < 1) return { error: S.fixed.signBit };
   const width = m + n;
-  if (width < 1) return { error: "The format needs at least 1 bit." };
-  if (width > MAX_WIDTH) return { error: `${width} bits is too many: this tool takes at most ${MAX_WIDTH}.` };
+  if (width < 1) return { error: S.fixed.noBits };
+  if (width > MAX_WIDTH) return { error: fill(S.fixed.tooWide, { width: width, max: MAX_WIDTH }) };
   const base = { m, n, signed: !!signed, width, name: `${signed ? "" : "U"}Q${m}.${n}` };
-  return signed === "signmag" ? { ...base, signmag: true, name: `${base.name} sign-magnitude` } : base;
+  return signed === "signmag" ? { ...base, signmag: true, name: fill(S.fixed.signMagName, { name: base.name }) } : base;
 }
 
 /** The raw integer range, as numbers and as decimal text, and the size of one step. */
@@ -58,18 +59,18 @@ export function fxDecode(fmt, pattern) {
   });
   const negativeZero = isNegativeZero(fmt, p), value = shownValue(fmt, raw, negativeZero);
   const steps = [
-    { label: `Split the ${fmt.width} bits at the binary point`, detail: `${bits.slice(0, fmt.m) || "(none)"} . ${bits.slice(fmt.m) || "(none)"}  (${fmt.m} integer, ${fmt.n} fraction)` },
+    { label: fill(S.fixed.split, { width: fmt.width }), detail: fill(S.fixed.splitDetail, { int: bits.slice(0, fmt.m) || S.fixed.noneBits, frac: bits.slice(fmt.m) || S.fixed.noneBits, m: fmt.m, n: fmt.n }) },
     fmt.signmag
-      ? { label: "Read the sign bit, then the other bits as the magnitude", detail: `sign ${bits[0]}, raw = ${shownRaw(raw, negativeZero)}` }
-      : { label: fmt.signed ? "Read the bits as a two's complement integer" : "Read the bits as an unsigned integer", detail: `raw = ${raw}` },
-    { label: `Divide by 2^${fmt.n}`, detail: `${shownRaw(raw, negativeZero)} / ${pow2(fmt.n)} = ${value}` },
+      ? { label: S.fixed.signRead, detail: fill(S.fixed.signDetail, { sign: bits[0], raw: shownRaw(raw, negativeZero) }) }
+      : { label: fmt.signed ? S.fixed.readSigned : S.fixed.readUnsigned, detail: fill(S.fixed.raw, { raw: raw }) },
+    { label: fill(S.fixed.divide, { n: fmt.n }), detail: `${shownRaw(raw, negativeZero)} / ${pow2(fmt.n)} = ${value}` },
   ];
   return { pattern: p, bits, intBits: bits.slice(0, fmt.m), fracBits: bits.slice(fmt.m), raw, negativeZero, value, terms, steps };
 }
 
 const outOfRange = (fmt, shown, afterRounding) => {
   const r = fxRange(fmt);
-  return { overflow: true, range: r, message: `${shown} does not fit in ${fmt.name}${afterRounding ? " once it is rounded" : ""}. The range is ${r.min} to ${r.max}.` };
+  return { overflow: true, range: r, message: fill(S.fixed.overflow, { shown: shown, name: fmt.name, rounded: afterRounding ? S.fixed.onceRounded : "", min: r.min, max: r.max }) };
 };
 
 /** Text (decimal, or a fraction such as 1/3) to the nearest value of the format. */
@@ -82,20 +83,20 @@ export function fxEncode(fmt, input, { rounding = "nearest-even" } = {}) {
   const rd = roundDiv(scaledNum, p.den, rounding);
   const range = fxRange(fmt);
   const steps = [
-    { label: `Multiply by 2^${fmt.n} (the format has ${fmt.n} fraction ${fmt.n === 1 ? "bit" : "bits"})`, detail: `${shown} x ${pow2(fmt.n)} = ${ratToDecimal(scaledNum, p.den).text}` },
+    { label: many(S.fixed.multiply, fmt.n), detail: `${shown} x ${pow2(fmt.n)} = ${ratToDecimal(scaledNum, p.den).text}` },
     rd.exact
-      ? { label: "The product is a whole number, so nothing is rounded", detail: `raw = ${rd.value}` }
-      : { label: `Round to a whole number: ${MODE_NAMES[rounding].toLowerCase()}`, detail: `between ${rd.floor} and ${rd.floor + 1n}; ${rd.cmpHalf < 0 ? "below the halfway point" : rd.cmpHalf > 0 ? "above the halfway point" : "exactly halfway"}; raw = ${rd.value}` },
+      ? { label: S.fixed.whole, detail: fill(S.fixed.raw, { raw: rd.value }) }
+      : { label: fill(S.fixed.roundWhole, { mode: MODE_NAMES[rounding].toLowerCase() }), detail: fill(S.fixed.between, { floor: rd.floor, next: rd.floor + 1n, where: rd.cmpHalf < 0 ? S.fixed.below : rd.cmpHalf > 0 ? S.fixed.above : S.fixed.half, raw: rd.value }) },
   ];
   if (rd.value < range.minRaw || rd.value > range.maxRaw) {
-    return { ...outOfRange(fmt, shown, !rd.exact), steps: [...steps, { label: "Check the range", detail: `${rd.value} is outside ${range.minRaw} to ${range.maxRaw}` }] };
+    return { ...outOfRange(fmt, shown, !rd.exact), steps: [...steps, { label: S.fixed.checkRange, detail: fill(S.fixed.outside, { value: rd.value, min: range.minRaw, max: range.maxRaw }) }] };
   }
   const negativeZero = !!fmt.signmag && rd.value === 0n && (p.num < 0n || !!p.negativeZero);
   const pattern = patternOf(fmt, rd.value, negativeZero), bits = bitsOf(fmt, pattern);
   const value = shownValue(fmt, rd.value, negativeZero);
   const error = ratToDecimal(rd.value * p.den - scaledNum, pow2(fmt.n) * p.den).text;
-  steps.push({ label: "Check the range", detail: `${rd.value} is inside ${range.minRaw} to ${range.maxRaw}` });
-  const writing = fmt.signmag ? "Write the sign bit, then the magnitude" : fmt.signed && rd.value < 0n ? "Write the raw integer in two's complement" : "Write the raw integer in binary";
+  steps.push({ label: S.fixed.checkRange, detail: fill(S.fixed.inside, { value: rd.value, min: range.minRaw, max: range.maxRaw }) });
+  const writing = fmt.signmag ? S.fixed.writeSignMag : fmt.signed && rd.value < 0n ? S.fixed.writeTwos : S.fixed.writeBinary;
   steps.push({ label: writing, detail: `${bits.slice(0, fmt.m) || "(none)"} . ${bits.slice(fmt.m) || "(none)"}` });
   return { ok: true, format: fmt, pattern, bits, raw: rd.value, negativeZero, value, error, inexact: !rd.exact, rounding: rd, steps };
 }
@@ -116,8 +117,8 @@ function settle(fmt, raw, overflowMode, negativeZero = false) {
 function describeOverflow(fmt, exactRaw, exactText, s, overflowMode) {
   const { min, max } = fxRange(fmt);
   return s.overflow
-    ? { label: "The result does not fit: overflow", detail: `${exactText} is outside ${min} to ${max}; ${overflowMode === "saturate" ? "saturate" : "wrap around"} to ${shownValue(fmt, s.raw, s.negativeZero)}` }
-    : { label: "Check the range", detail: `${exactText} is inside ${min} to ${max}` };
+    ? { label: S.fixed.noFit, detail: fill(S.fixed.noFitDetail, { exact: exactText, min: min, max: max, action: overflowMode === "saturate" ? S.fixed.saturate : S.fixed.wrap, value: shownValue(fmt, s.raw, s.negativeZero) }) }
+    : { label: S.fixed.checkRange, detail: fill(S.fixed.inside, { value: exactText, min: min, max: max }) };
 }
 
 function addSub(fmt, a, b, sign, { overflow: overflowMode = "wrap" } = {}) {
@@ -128,10 +129,10 @@ function addSub(fmt, a, b, sign, { overflow: overflowMode = "wrap" } = {}) {
   const s = settle(fmt, sum, overflowMode, sumNegativeZero), exact = shownValue(fmt, sum, sumNegativeZero);
   const value = shownValue(fmt, s.raw, s.negativeZero);
   const steps = [
-    { label: "Read both operands (same format, so the binary points already line up)", detail: `${shownValue(fmt, ra, za)} (raw ${shownRaw(ra, za)}) and ${shownValue(fmt, rb, zb)} (raw ${shownRaw(rb, zb)})` },
-    { label: `${sign > 0 ? "Add" : "Subtract"} the raw integers`, detail: `${shownRaw(ra, za)} ${op} ${shownRaw(rb, zb)} = ${shownRaw(sum, sumNegativeZero)}, which is ${exact}` },
+    { label: S.fixed.readBoth, detail: fill(S.fixed.bothDetail, { a: shownValue(fmt, ra, za), ra: shownRaw(ra, za), b: shownValue(fmt, rb, zb), rb: shownRaw(rb, zb) }) },
+    { label: sign > 0 ? S.fixed.add : S.fixed.subtract, detail: fill(S.fixed.sum, { a: shownRaw(ra, za), op: op, b: shownRaw(rb, zb), sum: shownRaw(sum, sumNegativeZero), exact: exact }) },
     describeOverflow(fmt, sum, exact, s, overflowMode),
-    { label: "Write the result in bits", detail: `${bitsOf(fmt, s.pattern)} = ${value}` },
+    { label: S.fixed.writeResult, detail: `${bitsOf(fmt, s.pattern)} = ${value}` },
   ];
   return { ok: true, format: fmt, pattern: s.pattern, bits: bitsOf(fmt, s.pattern), raw: s.raw, negativeZero: s.negativeZero, value, exact, overflow: s.overflow, inexact: false, rounding: null, steps };
 }
@@ -161,16 +162,16 @@ export function fxMul(fmt, a, b, { rounding = "nearest-even", overflow: overflow
   const roundedNegativeZero = negative && rd.value === 0n;
   const s = settle(fmt, rd.value, overflowMode, roundedNegativeZero);
   const value = shownValue(fmt, s.raw, s.negativeZero);
-  const productName = fmt.signmag ? `Q${2 * fmt.m - 1}.${2 * fmt.n} sign-magnitude` : `${fmt.signed ? "" : "U"}Q${2 * fmt.m}.${2 * fmt.n}`;
+  const productName = fmt.signmag ? fill(S.fixed.signMagName, { name: `Q${2 * fmt.m - 1}.${2 * fmt.n}` }) : `${fmt.signed ? "" : "U"}Q${2 * fmt.m}.${2 * fmt.n}`;
   const steps = [
-    { label: "Read both operands as raw integers", detail: `${shownValue(fmt, ra, za)} is raw ${shownRaw(ra, za)}; ${shownValue(fmt, rb, zb)} is raw ${shownRaw(rb, zb)}` },
-    { label: `Multiply the raw integers: the product is ${productName}, with ${2 * fmt.n} fraction bits`, detail: `${shownRaw(ra, za)} x ${shownRaw(rb, zb)} = ${shownRaw(productRaw, negative && productRaw === 0n)}, which is ${exact}` },
-    { label: `Drop ${fmt.n} fraction ${fmt.n === 1 ? "bit" : "bits"} to get back to ${fmt.name}`, detail: `${kept || "(none)"} | ${dropped || "(none)"}  (${fmt.signmag ? "magnitude: " : ""}kept | dropped)` },
+    { label: S.fixed.readRaw, detail: fill(S.fixed.rawDetail, { a: shownValue(fmt, ra, za), ra: shownRaw(ra, za), b: shownValue(fmt, rb, zb), rb: shownRaw(rb, zb) }) },
+    { label: fill(S.fixed.multiplyRaw, { name: productName, bits: 2 * fmt.n }), detail: fill(S.fixed.product, { a: shownRaw(ra, za), b: shownRaw(rb, zb), p: shownRaw(productRaw, negative && productRaw === 0n), exact: exact }) },
+    { label: many(S.fixed.drop, fmt.n, { name: fmt.name }), detail: fill(S.fixed.dropDetail, { kept: kept || S.fixed.noneBits, dropped: dropped || S.fixed.noneBits, magnitude: fmt.signmag ? S.fixed.magnitude : "" }) },
     rd.exact
-      ? { label: "The dropped bits are all 0, so nothing is rounded", detail: `raw = ${rd.value}` }
-      : { label: `Round: ${MODE_NAMES[rounding].toLowerCase()}`, detail: `dropped ${dropped}: guard ${guard}, sticky ${sticky}, ${decision === "tie" ? "exactly halfway" : decision === "above" ? "above halfway" : "below halfway"}; raw = ${rd.value}` },
+      ? { label: S.fixed.allZero, detail: fill(S.fixed.raw, { raw: rd.value }) }
+      : { label: fill(S.fixed.round, { mode: MODE_NAMES[rounding].toLowerCase() }), detail: fill(S.fixed.roundDetail, { dropped: dropped, guard: guard, sticky: sticky, where: decision === "tie" ? S.fixed.half : decision === "above" ? S.fixed.aboveHalf : S.fixed.belowHalf, raw: rd.value }) },
     describeOverflow(fmt, rd.value, shownValue(fmt, rd.value, roundedNegativeZero), s, overflowMode),
-    { label: "Write the result in bits", detail: `${bitsOf(fmt, s.pattern)} = ${value}` },
+    { label: S.fixed.writeResult, detail: `${bitsOf(fmt, s.pattern)} = ${value}` },
   ];
   return {
     ok: true, format: fmt, pattern: s.pattern, bits: bitsOf(fmt, s.pattern), raw: s.raw, negativeZero: s.negativeZero, value, exact,

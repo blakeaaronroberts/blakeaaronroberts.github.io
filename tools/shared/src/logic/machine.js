@@ -2,12 +2,13 @@
 // The derivation is circuit-model's circuitToFsm (pinned in ./model, tag in MANIFEST.json); this file only reshapes its result:
 // plain refusal text, the state table, the equations (with the don't-care switch, D5), the verdict sentences, and the downloads.
 
+import { S, fill } from "./strings.js";
 import { circuitToFsm } from "./model/analyze/sequential.mjs";
 import { toTable, combinations } from "./model/fsm/fsm.mjs";
 import { fromTable } from "./model/logic/index.mjs";
 import { formsOf } from "./forms.js";
 
-export const STORAGE_NAMES = { d_flipflop: "D flip-flop", d_flipflop_sr: "D flip-flop with set and reset", jk_flipflop: "JK flip-flop", t_flipflop: "T flip-flop" };
+export const STORAGE_NAMES = S.machine.storage;
 
 /** Most inputs for which the state table is one row per state with a column per input combination. */
 export const WIDE_TABLE_INPUTS = 4;
@@ -15,13 +16,13 @@ export const WIDE_TABLE_INPUTS = 4;
 export const DIAGRAM_STATES = 16;
 
 const REFUSALS = {
-  latch: "Latches and feedback loops without a clock are not analyzed as state machines yet.",
-  loop: "Latches and feedback loops without a clock are not analyzed as state machines yet.",
-  word_storage: "Registers, counters and memories are not analyzed as state machines yet.",
-  word_pins: "Registers, counters and memories are not analyzed as state machines yet.",
-  two_clocks: "Flip-flops clocked from different nets or through a gate are not analyzed yet.",
-  derived_clock: "Flip-flops clocked from different nets or through a gate are not analyzed yet.",
-  mixed_edges: "Flip-flops clocked from different nets or through a gate are not analyzed yet.",
+  latch: S.machine.latch,
+  loop: S.machine.latch,
+  word_storage: S.machine.word,
+  word_pins: S.machine.word,
+  two_clocks: S.machine.clocks,
+  derived_clock: S.machine.clocks,
+  mixed_edges: S.machine.clocks,
 };
 const sentence = (s) => { const t = String(s).trim(); return `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? "" : "."}`; };
 
@@ -29,9 +30,9 @@ const sentence = (s) => { const t = String(s).trim(); return `${t.charAt(0).toUp
 export function refusalText(machine) {
   if (!machine || machine.verdict.stateMachine) return null;
   const why = machine.verdict.reasons[0];
-  if (!why) return "This circuit could not be read as a state machine.";
+  if (!why) return S.machine.unreadable;
   const base = REFUSALS[why.kind] ?? sentence(why.message);
-  return why.element && REFUSALS[why.kind] ? `${base} Element: ${why.element}.` : base;
+  return why.element && REFUSALS[why.kind] ? fill(S.machine.element, { base, element: why.element }) : base;
 }
 
 /**
@@ -44,7 +45,7 @@ export function readMachine(circuit, { start } = {}) {
   if (m && !m.verdict.stateMachine && start && m.verdict.reasons.some((x) => x.kind === "bad_start")) {
     try { m = circuitToFsm(circuit); } catch (e) { m = null; }
   }
-  if (!m) return { verdict: { stateMachine: false, reasons: [{ kind: "invalid", message: "the circuit could not be read" }] }, refusal: "This circuit could not be read as a state machine." };
+  if (!m) return { verdict: { stateMachine: false, reasons: [{ kind: "invalid", message: S.machine.unreadableReason }] }, refusal: S.machine.unreadable };
   return { ...m, refusal: refusalText(m), unreachable: (m.report?.unreachable ?? []).map((u) => u.code) };
 }
 
@@ -59,16 +60,16 @@ export const stateOfCode = (m, code) => Object.entries(m.fsm.encoding.codes).fin
 
 /** "Moore machine: ..." or "Mealy machine: ..." with the evidence. */
 export function kindText(m) {
-  if (m.kind === "moore") return "Moore machine: the outputs depend on the state only.";
+  if (m.kind === "moore") return S.machine.moore;
   const w = m.report.mealy;
-  return w ? `Mealy machine: ${shownName(m, w.output)} changes with ${shownName(m, w.input)} in state ${stateOfCode(m, w.state)}.` : "Mealy machine: the outputs depend on the inputs too.";
+  return w ? fill(S.machine.mealyWitness, { output: shownName(m, w.output), input: shownName(m, w.input), state: stateOfCode(m, w.state) }) : S.machine.mealy;
 }
 
 /** The reset sentence, or null when there is none (the page then offers the start state to choose). */
 export function resetText(m) {
   const r = m.reset;
-  if (r.kind === "sync") return `Reset: ${shownName(m, r.input)} = 1 at a clock edge sends every state to ${r.code}.`;
-  if (r.kind === "async") return `Asynchronous reset: ${r.pins.join(", ")} sends every state to ${r.code}.`;
+  if (r.kind === "sync") return fill(S.machine.syncReset, { input: shownName(m, r.input), code: r.code });
+  if (r.kind === "async") return fill(S.machine.asyncReset, { pins: r.pins.join(", "), code: r.code });
   return null;
 }
 
@@ -115,19 +116,19 @@ export function equationsOf(m, { dontCare = false } = {}) {
   for (const f of m.equations.next) {
     const bit = f.output.replace(/_next$/, "");
     const s = m.storage.find((x) => x.variable === bit);
-    out.push({ section: "next", tex: `${bit[0]}_{${bit.slice(1)}}^{+}`, name: `${bit}+`, heading: `${bit}⁺, the next value of ${s.label}`, fn: fix(f) });
+    out.push({ section: "next", tex: `${bit[0]}_{${bit.slice(1)}}^{+}`, name: `${bit}+`, heading: fill(S.machine.nextHeading, { bit, label: s.label }), fn: fix(f) });
   }
   for (const x of m.excitation) {
     const twin = nextOf.get(`${x.bit}_next`);
     if (x.pin === "D" && twin && twin.table === x.function.table) continue;
     const s = m.storage.find((y) => y.variable === x.bit);
-    out.push({ section: "excitation", tex: `${x.pin.length === 1 ? x.pin : `\\mathrm{${x.pin}}`}_{${x.bit.slice(1)}}`, name: `${x.pin}(${x.bit})`, heading: `${x.pin} of ${s.label} (${x.element}.${x.pin})`, fn: fix(x.function) });
+    out.push({ section: "excitation", tex: `${x.pin.length === 1 ? x.pin : `\\mathrm{${x.pin}}`}_{${x.bit.slice(1)}}`, name: `${x.pin}(${x.bit})`, heading: fill(S.machine.excitationHeading, { pin: x.pin, label: s.label, element: x.element }), fn: fix(x.function) });
   }
   for (const f of m.equations.output_functions) out.push({ section: "output", name: f.output, heading: shownName(m, f.output), fn: fix(f) });
   return out.map((e) => ({ ...e, forms: { ...formsOf(e.fn, e.name), ...(e.tex ? { tex: e.tex } : {}) } }));
 }
 
-export const SECTIONS = { next: "Next-state equations", excitation: "Excitation equations", output: "Output equations" };
+export const SECTIONS = S.machine.sections;
 
 /** The fsm file, as text. */
 export const fsmText = (m) => JSON.stringify(m.fsm, null, 2) + "\n";

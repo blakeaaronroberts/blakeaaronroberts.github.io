@@ -3,6 +3,7 @@
 // smallest when no other cover has fewer terms, then fewer literals, so a form whose terms could still be combined into
 // fewer variables is never offered. Every form shown is checked against the table before it is returned.
 
+import { S, fill } from "./strings.js";
 import { minimize, rowsOf, literalCount, sopFromCubes, posFromCubes, toString, toLatex, truthTable } from "./model/logic/index.mjs";
 
 /** "Y[0]" -> "Y_{0}"; one letter stays; a longer name is set upright. For LaTeX. */
@@ -62,7 +63,7 @@ export function formsOf(fn, name = fn.output ?? fn.id) {
     return { cubes, text: toString(e), latex: toLatex(e), terms: cubes.length, literals: cubes.reduce((k, c) => k + literalCount(c), 0), gateInputs: gateInputs(cubes), expr: e };
   };
   let m;
-  try { m = minimize(fn.table); } catch (e) { return { name, error: `Could not find the smallest forms: ${e.message}` }; }
+  try { m = minimize(fn.table); } catch (e) { return { name, error: fill(S.common.formsFailed, { message: e.message }) }; }
   const canonical = { sop: form(on.map(cubeOf), sopFromCubes), pos: form(off.map(cubeOf), posFromCubes) };
   const minimal = { sop: m.sop.covers.map((c) => form(c, sopFromCubes)), pos: m.pos.covers.map((c) => form(c, posFromCubes)) };
   const problems = [];

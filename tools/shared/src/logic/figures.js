@@ -6,6 +6,7 @@
 // --fig-* tokens resolved by figureRole(), else currentColor (ink, accent) and a transparent plate (background). Resolved
 // colours paste anywhere; this file writes no colour. One `highlight` (a row, a minterm) marks the current frame, in the accent the Timing Diagram marks its step with.
 
+import { S } from "./strings.js";
 import { figureRole } from "../roles.js";
 
 const R = (n) => Math.round(n * 100) / 100;
@@ -45,7 +46,7 @@ export function truthTableSvg({ inputs, outputs, rows, highlight = null, glyph =
   out.push(rule(line / 2, line * 1.5), rule(headH), rule(H - line, line * 1.5));
   const split = xs[inputs.length];
   out.push(`<line x1="${R(split)}" x2="${R(split)}" y1="0" y2="${R(H)}" stroke="${ink}" stroke-width="${R(line)}"/>`);
-  return svgDoc(W, H, bg, out, `Truth table`);
+  return svgDoc(W, H, bg, out, S.common.truthTable);
 }
 
 /**

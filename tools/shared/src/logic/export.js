@@ -1,5 +1,6 @@
 // Moved from tools/logic/analyze/src/ in W2 (shared by the logic modules). L5.4: copy and export text. No DOM. Everything here formats what analyze.js and forms.js already hold.
 
+import { S, fill, plural as many } from "./strings.js";
 import { toCircuit } from "./model/logic/index.mjs";
 import { texName } from "./forms.js";
 
@@ -77,11 +78,11 @@ export function markdown(r) {
 }
 
 export function bestText(f) {
-  if (!f.best) return "n/a";
+  if (!f.best) return S.best.none;
   const pick = (covers) => covers.reduce((a, x) => (!a || x.gateInputs < a.gateInputs ? x : a), null);
   const s = pick(f.minimal.sop), p = pick(f.minimal.pos);
-  const show = (x, kind) => `minimal ${kind}, ${plural(x.gateInputs, "gate input")} (${plural(x.terms, "term")}, ${plural(x.literals, "literal")})`;
-  return f.best === "tie" ? `minimal SOP and minimal POS cost the same, ${plural(s.gateInputs, "gate input")}` : f.best === "sop" ? show(s, "SOP") : show(p, "POS");
+  const show = (x, kind) => fill(S.best.show, { kind, gates: many(S.best.gateInputs, x.gateInputs), terms: many(S.best.terms, x.terms), literals: many(S.best.literals, x.literals) });
+  return f.best === "tie" ? fill(S.best.tie, { gates: many(S.best.gateInputs, s.gateInputs) }) : f.best === "sop" ? show(s, "SOP") : show(p, "POS");
 }
 
 /** A Verilog identifier for a shown name: A[3] stays, anything else odd becomes an underscore. */
