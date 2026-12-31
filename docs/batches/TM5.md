@@ -25,4 +25,6 @@ Every step's test passes (`quarto run tools/timing/test/run.js`, schematic-edito
 
 ## Messages
 
+2026-12-31 builder-editor (tmchk): checks 100-106 pass, 47, 48, 70, 71 pass; timing 221, shared 609. Fixed: dock Use this source was not undoable. At 375 px the Workbench has no rail, so no Size pane (Fit, Natural, Fit to slide): shell, not fixed. Unrun: scenario 2 export match, scenario 5 simulator Send to Timing. Decide: should phones reach the Timing Size pane?
+
 2026-12-11 builder-editor: TM5.1-8 built on tm5. Audit found Source row, Fit and Natural already in the dock; added + Spacer (canvas bar), New and Open trace (Source view), Fit to slide (Size pane), shared source-buttons helper. Fixed double handling of add-spacer in app.js. D4 dropped (no frame selector). Browser scenarios unrun.
