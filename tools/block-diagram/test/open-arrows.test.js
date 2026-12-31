@@ -200,3 +200,17 @@ Deno.test("system view: the names of open arrows on one side do not overprint, a
     });
   }
 });
+
+Deno.test("system view: an arrow to an outside block on the same side does not run through an open arrow's name", () => {
+  const through = ([p, q], b) => Math.max(Math.min(p[0], q[0]), b.min[0]) <= Math.min(Math.max(p[0], q[0]), b.max[0]) && Math.max(Math.min(p[1], q[1]), b.min[1]) <= Math.min(Math.max(p[1], q[1]), b.max[1]);
+  const free = { n: (i) => [20 + 20 * i, -100], s: (i) => [20 + 20 * i, 300], w: (i) => [-200, 20 + 20 * i], e: (i) => [400, 20 + 20 * i] };
+  const place = { n: (o, f) => [o, -f], s: (o, f) => [o, f + 100], w: (o, f) => [-f - 100, o], e: (o, f) => [f + 100, o] };
+  for (const side of ["n", "e", "s", "w"]) for (const names of [["Clock"], ["Clock", "Reset"], ["Clock", "Reset", "Enable"], ["Chip select", "RESET", "A"]]) for (const off of [-600, -200, 0, 100, 400]) for (const far of [200, 300, 500]) {
+    let { doc, id } = D.addBlock(D.newDoc("CPU"), "square", [0, 0], [5, 5]);
+    names.forEach((name, i) => { doc = D.addEdge(doc, { block: id, port: `@${side}${i + 1}` }, { at: free[side](i), name }).doc; });
+    const o = D.addBlock(doc, "square", place[side](off, far), [3, 3]); doc = D.setBlockField(o.doc, o.id, "tag", "outside");
+    doc = D.addEdge(doc, { block: o.id, port: { n: "@s1", s: "@n1", w: "@e1", e: "@w1" }[side] }, { block: id, port: `@${side}4` }).doc;
+    const v = project(doc, { view: "system" }), got = v.edges.map((e) => { const path = D.edgePath(v, e); return { free: D.freeSide(e), box: endName(path, e), legs: path.slice(1).map((q, i) => [path[i], q]) }; });
+    for (const a of got) for (const b of got) if (a.box && !b.free) assert(!b.legs.some((l) => through(l, a.box)), `${side} ${names} ${off} ${far}: the arrow runs through ${a.box.text}`);
+  }
+});

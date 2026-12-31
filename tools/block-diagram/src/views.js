@@ -5,8 +5,8 @@
 //   system        one block (the document title) and the blocks tagged "external"; only edges that cross the boundary
 //   architecture  every block and every interface
 //   block         one block, the blocks it joins to, and the edges between them
-import { block, freeSide, isFree, migrateBlock, portPoint, setEdgeLabel } from "./doc.js";
-import { LABEL_PX } from "./draw.js";
+import { block, edgePath, freeSide, isFree, migrateBlock, portPoint, setEdgeLabel } from "./doc.js";
+import { endName, LABEL_PX } from "./draw.js";
 
 export const EXTERNAL = "outside";   // a block whose tag is this lies outside the system ("external" is still read)
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
@@ -78,6 +78,38 @@ function fan(list) {
   return out;
 }
 
+const through = ([p, q], b) => Math.max(Math.min(p[0], q[0]), b.min[0]) <= Math.min(Math.max(p[0], q[0]), b.max[0]) && Math.max(Math.min(p[1], q[1]), b.min[1]) <= Math.min(Math.max(p[1], q[1]), b.max[1]);
+
+/**
+ * An arrow to an outside block that would run through an open arrow's name on the same side: it leaves the system block between the open
+ * arrows and turns only beyond their names, each in its own lane. An outside block nearer than that is moved out.
+ */
+function clearNames(view) {
+  const port = new Map(view.blocks[0].ports.map((p) => [p.id, p.side])), shift = {}, via = {};
+  const sysEnd = (e) => (e.from.block === SYSTEM_ID ? e.from : e.to), farEnd = (e) => (e.from.block === SYSTEM_ID ? e.to : e.from);
+  for (const side of ["n", "e", "s", "w"]) {
+    const on = view.edges.filter((e) => port.get(sysEnd(e).port) === side), shut = on.filter((e) => !freeSide(e));
+    const names = on.filter(freeSide).map((e) => endName(edgePath(view, e), e)).filter(Boolean);
+    const hit = (e) => { const path = edgePath(view, e); return path.slice(1).some((q, i) => names.some((n) => through([path[i], q], n))); };
+    if (!shut.some(hit)) continue;
+    const runs = shut.map((e) => ({ e, a: portPoint(view, SYSTEM_ID, sysEnd(e).port), b: portPoint(view, farEnd(e).block, farEnd(e).port) }));
+    const { dir } = runs[0].a, k = dir[0] ? 1 : 0, depth = (from, to) => (to[0] - from[0]) * dir[0] + (to[1] - from[1]) * dir[1];
+    const clear = Math.max(...names.flatMap((n) => [n.min, n.max].map((pt) => depth(runs[0].a.at, pt)))) + LANE;
+    const before = runs.filter((r) => r.b.at[k] < r.a.at[k]).sort((p, q) => p.a.at[k] - q.a.at[k]);
+    const after = runs.filter((r) => r.b.at[k] > r.a.at[k]).sort((p, q) => q.a.at[k] - p.a.at[k]);
+    for (const group of [before, after, runs.filter((r) => r.b.at[k] === r.a.at[k])]) group.forEach(({ e, a, b }, i) => {
+      const t = clear + i * LANE, id = farEnd(e).block, spot = (along) => (dir[0] ? [a.at[0] + dir[0] * t, along] : [along, a.at[1] + dir[1] * t]);
+      const need = Math.ceil((t + LANE - depth(a.at, b.at)) / LANE) * LANE;
+      if (need > 0) shift[id] = { dir, by: Math.max(need, shift[id]?.by ?? 0) };
+      const turn = b.at[k] === a.at[k] ? [] : [spot(a.at[k]), spot(b.at[k])];
+      via[e.id] = e.from.block === SYSTEM_ID ? turn : turn.reverse();
+    });
+  }
+  const blocks = view.blocks.map((b) => (shift[b.id] ? { ...b, x: b.x + shift[b.id].dir[0] * shift[b.id].by, y: b.y + shift[b.id].dir[1] * shift[b.id].by } : b));
+  const edges = view.edges.map((e) => { if (!via[e.id]) return e; const { via: _, ...rest } = e; return via[e.id].length ? { ...rest, via: via[e.id] } : rest; });
+  return { ...view, blocks, edges };
+}
+
 function systemView(doc) {
   const inner = doc.blocks.filter((b) => !external(b)), outer = doc.blocks.filter(external);
   const inside = new Set(inner.map((b) => b.id));
@@ -115,7 +147,7 @@ function systemView(doc) {
     const turn = [spot(spread.lane * LANE, at[dir[0] ? 1 : 0]), spot(spread.lane * LANE, spread.at)];
     return { ...open, ...(spread.lane && { via: side === "to" ? turn : turn.reverse() }), [side]: { ...r[side], at: spot(out, spread.at) } };
   });
-  return { ...doc, blocks: [sys, ...outer], edges };
+  return clearNames({ ...doc, blocks: [sys, ...outer], edges });
 }
 
 /** The document to draw for `state` ({ view, blockId, names }). A block view with no such block shows the whole architecture. */

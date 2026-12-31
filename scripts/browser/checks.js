@@ -1,4 +1,4 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: Slides (SLIDESBUG); 38: the interface of an open arrow. 39: maths with other hosts blocked (F26m). 51: Markdown to LaTeX (MDTEX2). 60: State Machine run and gap fixes (FSM2). 40 to 50: checks-merged.js. Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: Slides (SLIDESBUG); 38: the interface of an open arrow. 39: maths with other hosts blocked (F26m). 51: Markdown to LaTeX (MDTEX2). 60: State Machine run and gap fixes (FSM2). 61: system view names (BDARROW). 40 to 50: checks-merged.js. Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // 80: Schematic Editor records kept by id (SCHFIX). 70, 71: Timing Diagram and Calculate (TIMFIX).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
@@ -562,6 +562,31 @@ export const checks = {
     const picked = await page.evaluate(() => window.fsmEditor.selection.state.join(",")); t.ok(n === 1 && picked === "B", `${id}: ${n} flag; a click on it selects "${picked}"`);
     await show("machine"); await page.locator('[data-info="machine"] [data-action="gap"][data-how="stay"]').click(); await wait(page); const left = await flag.count();
     await page.keyboard.press("Control+Z"); await wait(page); const back = await flag.count(); t.ok(left === 0 && back === 1, `${id}: ${left} flags after Stay in state, ${back} after Ctrl+Z`);
+  })],
+  // BDARROW.
+  61: ["Block Diagram system view: no arrow runs through an open arrow's name", (t) => one(t, "block-diagram", async (page, id) => {
+    const bad = await page.evaluate(async () => {
+      const at = (f) => import(new URL(`src/${f}`, location.href.split(/[?#]/)[0]).href);
+      const D = await at("doc.js"), { project } = await at("views.js"), { diagramSvg } = await at("draw.js");
+      const free = { n: (i) => [20 + 20 * i, -100], s: (i) => [20 + 20 * i, 300], w: (i) => [-200, 20 + 20 * i], e: (i) => [400, 20 + 20 * i] };
+      const outer = { n: [0, -300], s: [0, 400], w: [-400, 0], e: [500, 0] }, port = { n: "@s1", s: "@n1", w: "@e1", e: "@w1" }, out = [];
+      for (const side of ["n", "e", "s", "w"]) {
+        let { doc, id } = D.addBlock(D.newDoc("CPU"), "square", [0, 0], [5, 5]);
+        ["Clock", "Reset"].forEach((name, i) => { doc = D.addEdge(doc, { block: id, port: `@${side}${i + 1}` }, { at: free[side](i), name }).doc; });
+        const o = D.addBlock(doc, "square", outer[side], [3, 3]); doc = D.setBlockField(o.doc, o.id, "tag", "outside");
+        const r = D.addEdge(doc, { block: o.id, port: port[side] }, { block: id, port: `@${side}4` });
+        const host = document.body.appendChild(document.createElement("div"));
+        host.innerHTML = diagramSvg(project(r.doc, { view: "system" }));
+        const path = host.querySelector(`.bd-edge[data-edge="${r.id}"] path`), names = [...host.querySelectorAll("[data-end-name]")].map((e) => e.getBBox());
+        const length = path.getTotalLength();
+        let hits = 0;
+        for (let d = 0; d <= length; d += 2) { const p = path.getPointAtLength(d); hits += names.some((b) => p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height) ? 1 : 0; }
+        if (names.length !== 2 || hits) out.push(`${side}: ${names.length} names, ${hits} points inside`);
+        host.remove();
+      }
+      return out;
+    });
+    t.ok(!bad.length, `${id}: ${bad.join("; ") || "all four sides clear"}`);
   })],
   // F26m: MathJax is this site's own copy. Every other host is blocked, and none may be asked for a MathJax file.
   39: ["Maths renders with every other host blocked: a site page, the logic tools, the Schematic Editor, an embed", async (t) => {
