@@ -8,6 +8,7 @@ import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from 
 import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { attachProjectName } from "../../shared/src/shell.js";
 import { modeNote } from "./modes.js";
+import { S, fill } from "./strings.js";
 import { leaving } from "../../shared/src/embed.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
@@ -15,28 +16,6 @@ import { THEME_PAINT, createSelection, createView, instantOfStep, lanesOf, paint
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { gridFormats, logFormats, waveFormats, wholeRun } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
-
-/** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
-export const STRINGS = {
-  run: "Run", pause: "Pause", step: "Step", back: "Back", reset: "Reset", speed: "Speed", goto: "Go to t", go: "Go",
-  speeds: ["1 per s", "2 per s", "5 per s", "10 per s", "50 per s"],
-  delays: "Unit delays", filter: "Filter", outputs: "Show element outputs", copyLog: "Copy log", copyReport: "Copy report", saveLog: "Save log",
-  withCircuit: "Include circuit in report",
-  stimulus: "Stimulus", fill: "Fill", fillWith: "with", period: "period", apply: "Apply", clock: "Clock", hold: "Hold",
-  openScenario: "Open scenario", saveScenario: "Save scenario", circuit: "Circuit", openCircuit: "Open circuit", inWorkbench: "Open in the Workbench",
-  breakpoints: "Breakpoints", breakOn: "Break on", anyChange: "any change", set: "Set", none: "None set.",
-  noCircuit: "No circuit loaded.", runNoCircuit: "Nothing to run: no circuit is loaded. Pick one from the Circuit list or open a circuit file.", noInputs: "The circuit has no input ports.",
-  beforeRun: "Before the run. Press Step or Run.", copied: "Copied.", copyFailed: "Could not copy. Select the log and copy it by hand.",
-  atEnd: "End of the run.",
-  undo: "Undo", redo: "Redo", state: "Start state and forces", startState: "Start state", stateOf: "of", force: "Force", forceAt: "at", forceFrom: "from step", forceTo: "to step", addForce: "Add", clearState: "Not set",
-  noState: "No start state or force set.", poke: "Poke", pokeTip: "Append a step with this input flipped, from the values at the playhead",
-  noStateElements: "The circuit has no flip-flop or latch with stored state.",
-  gridLabel: "Stimulus grid: one row per step, one column per input",
-  logLabel: "Simulation log",
-  waves: "Waveforms", waveZoomIn: "Zoom in", waveZoomOut: "Zoom out", waveFit: "Fit", waveLeft: "Pan left", waveRight: "Pan right", waveUp: "Move up", waveDown: "Move down",
-  waveSignals: "Signals", waveNone: "No signals shown.", outputWave: "Waveforms",
-  outputLog: "Simulation log", outputGrid: "Stimulus grid",   // names of the outputs in the shared Copy and Export controls (EX1C)
-};
 
 const make = (tag, { dataset, ...props } = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -49,7 +28,6 @@ const MAX_LINES = 4000;
 const PER_SECOND = [1, 2, 5, 10, 50];
 
 export function createPane(element, options = {}, hooks = {}) {
-  const S = STRINGS;
   let circuit = null, scenario = null, result = null, pb = null, notSimulated = [];
   let delays = false, speedIndex = 1, timer = null, outputs = false, match = "", withCircuit = false, lines = [];
   const history = createHistory();
@@ -67,7 +45,7 @@ export function createPane(element, options = {}, hooks = {}) {
   const gotoInput = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 5, ariaLabel: S.goto, onkeydown: (e) => { if (e.key === "Enter") goto(); } });
   const bGo = btn(S.go, () => goto());
   const delaysBox = make("input", { type: "checkbox", onchange: () => { delays = delaysBox.checked; recompute(true); } });
-  const transport = make("div", { className: "sim-transport", role: "toolbar", ariaLabel: "Transport" },
+  const transport = make("div", { className: "sim-transport", role: "toolbar", ariaLabel: S.transport },
     bRun, bPause, bStep, bBack, bReset,
     make("label", { className: "sim-inline" }, document.createTextNode(S.speed), speed),
     make("label", { className: "sim-inline" }, document.createTextNode(S.goto), gotoInput), bGo,
@@ -129,14 +107,14 @@ export function createPane(element, options = {}, hooks = {}) {
   const panes = !hosted ? [] : [["sim-stimulus", S.stimulus, [fillBox, gridBox]], ["sim-state", S.state, [stateBox]], ["sim-breakpoints", S.breakpoints, [bpBox]]].map(([id, title, parts]) => ({
     id, title, element: make("details", { className: "fe-pane sim-pane", open: id === "sim-stimulus", dataset: { pane: id, title } }, make("summary", { className: "label-mono", textContent: title }), ...parts),
   }));
-  const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
+  const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: S.logHeading }), logBar, logPre);
 
   const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, waveSec, status, coverage, notYet, make("div", { className: "sim-body" }, ...(hosted ? [logSec] : [stim, logSec])));
   if (hosted) root.dataset.dock = "host";
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
   let proj = null;   // NB3: the project name; output file names start with its stem
-  if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); proj = attachProjectName(titleBar, "Simulator"); }
+  if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); proj = attachProjectName(titleBar, S.title); }
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
   // SVG files need resolved colours (a saved file cannot use var()), read from the figure tokens at each export.
@@ -163,12 +141,12 @@ export function createPane(element, options = {}, hooks = {}) {
         applied = true;
         api.setCircuit(JSON.parse(c));
         if (s && !(keepSaved && store.get(keyOf()))) api.setScenario(parse(s));   // an example brings a scenario that exercises it
-      } catch (e) { if (applied || turn === loads) say(`Could not open that circuit: ${e.message}`, true); }
+      } catch (e) { if (applied || turn === loads) say(fill(S.badCircuit, { error: e.message }), true); }
     };
     const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: () => loadExample() }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
     const file = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = file.files[0]; file.value = "";
-      if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(`Could not read that circuit: ${e.message}`, true); }
+      if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(fill(S.badCircuitFile, { error: e.message }), true); }
     } });
     circuitRow.hidden = false;
     circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file, workbench);
@@ -213,32 +191,32 @@ export function createPane(element, options = {}, hooks = {}) {
     } else { pb = null; hooks.trace?.(null); }
     lines = result.ok ? logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }) : [];
     renderAll();
-    if (!result.ok) say(`Cannot simulate: ${result.error}`, true);
-    else { cursorMoved(); if (dropped) say(`${dropped} breakpoint(s) removed: the signal is no longer in the circuit.`, true); }
+    if (!result.ok) say(fill(S.cannotSimulate, { error: result.error }), true);
+    else { cursorMoved(); if (dropped) say(fill(S.dropped, { n: dropped }), true); }
   }
   function relog() { if (result?.ok) lines = logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }); renderLog(); }
 
   function stop() { if (timer !== null) { clearTimeout(timer); timer = null; } renderButtons(); }
   function start() {
-    if (!pb) { say(!circuit ? S.runNoCircuit : result && !result.ok ? `Cannot simulate: ${result.error}` : S.runNoCircuit, true); return; }
+    if (!pb) { say(!circuit ? S.runNoCircuit : result && !result.ok ? fill(S.cannotSimulate, { error: result.error }) : S.runNoCircuit, true); return; }
     if (pb.atEnd) pb.reset();
     const tick = () => {
       const r = pb.next();
       cursorMoved();
-      if (r.hit) { stop(); say(`Stopped at breakpoint: ${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}, t=${pb.t}.`); return; }
+      if (r.hit) { stop(); say(fill(S.stoppedAt, { what: `${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}`, t: pb.t })); return; }
       if (!r.moved || pb.atEnd) { stop(); say(S.atEnd); return; }
       timer = setTimeout(tick, 1000 / PER_SECOND[speedIndex]);
     };
     timer = setTimeout(tick, 0);
     renderButtons();
   }
-  const step = () => { if (!pb) return; stop(); const r = pb.next(); cursorMoved(); if (r.hit) say(`Breakpoint: ${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}.`); else if (!r.moved) say(S.atEnd); };
+  const step = () => { if (!pb) return; stop(); const r = pb.next(); cursorMoved(); if (r.hit) say(fill(S.breakpointAt, { what: `${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}` })); else if (!r.moved) say(S.atEnd); };
   const back = () => { if (!pb) return; stop(); pb.prev(); cursorMoved(); };
   const reset = () => { if (!pb) return; stop(); pb.reset(); cursorMoved(); };
   function goto() {
     if (!pb) return;
     const t = Number(gotoInput.value);
-    if (gotoInput.value.trim() === "" || !Number.isFinite(t)) { say("Enter a time as a number.", true); return; }
+    if (gotoInput.value.trim() === "" || !Number.isFinite(t)) { say(S.badTime, true); return; }
     stop(); pb.runTo(t); cursorMoved();
   }
 
@@ -272,7 +250,7 @@ export function createPane(element, options = {}, hooks = {}) {
     if (quiet) return;
     if (!pb) return;
     if (pb.atStart) say(S.beforeRun);
-    else say(`t=${pb.t}   step ${pb.stepIndex} of ${result.trace.steps.length - 1}   instant ${pb.index + 1} of ${pb.length}`);
+    else say(fill(S.position, { t: pb.t, step: pb.stepIndex, last: result.trace.steps.length - 1, instant: pb.index + 1, count: pb.length }));
   }
   // The poke row shows each input's level at the playhead (the step it is in; step 0 before the run).
   function renderPoke() {
@@ -289,12 +267,12 @@ export function createPane(element, options = {}, hooks = {}) {
   function renderLog() {
     if (!circuit) { logPre.textContent = S.noCircuit; return; }
     if (!result) { logPre.textContent = ""; return; }
-    if (!result.ok) { logPre.textContent = `error: ${result.error}\n`; return; }
+    if (!result.ok) { logPre.textContent = `${fill(S.logError, { error: result.error })}\n`; return; }
     const cursor = pb ? pb.index : -1;
     let shown = shownAt(lines, cursor);
     const cut = shown.length - MAX_LINES;
     const frag = document.createDocumentFragment();
-    if (cut > 0) { frag.append(make("span", { className: "sim-line", dataset: { kind: "note" }, textContent: `(${cut} earlier lines not shown; Copy log has them all)\n` })); shown = shown.slice(cut); }
+    if (cut > 0) { frag.append(make("span", { className: "sim-line", dataset: { kind: "note" }, textContent: `${fill(S.earlier, { n: cut })}\n` })); shown = shown.slice(cut); }
     for (const l of shown) frag.append(make("span", { className: "sim-line", textContent: l.text + "\n", dataset: { kind: l.kind, now: String(l.index === cursor && cursor >= 0) } }));
     logPre.replaceChildren(frag);
     logPre.scrollTop = logPre.scrollHeight;
@@ -304,26 +282,26 @@ export function createPane(element, options = {}, hooks = {}) {
     if (!circuit) { gridBox.append(make("p", { className: "sim-note", textContent: S.noCircuit })); return; }
     if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: modeNote("no-inputs", options.mode)?.text ?? S.noInputs })); }
     const words = inputWords(scenario.inputs), wordAfter = new Map(words.map((w) => [w.last, w]));
-    const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }),
+    const head = make("tr", {}, make("th", { textContent: S.headIndex }), make("th", { textContent: S.headLabel }), make("th", { textContent: S.headDur }),
       ...scenario.inputs.flatMap((n, k) => [make("th", { textContent: n, className: "sim-in" }), ...(wordAfter.has(k) ? [make("th", { textContent: wordAfter.get(k).label, className: "sim-in sim-wordcol" })] : [])]), make("th", {}));
     const body = make("tbody");
     const grid = (function () { const cells = {}; return scenario.steps.map((st) => { for (const n of scenario.inputs) if (Object.hasOwn(st.values ?? {}, n)) cells[n] = st.values[n]; return { ...cells }; }); })();
     scenario.steps.forEach((st, i) => {
       const tr = make("tr", { dataset: { step: String(i) } }, make("td", { className: "sim-idx", textContent: String(i) }));
-      tr.append(make("td", {}, make("input", { type: "text", className: "sim-field sim-label", value: st.label ?? "", ariaLabel: `Label of step ${i}`, onchange: (e) => apply((s) => setLabel(s, i, e.target.value)) })));
-      tr.append(make("td", {}, make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(st.duration), ariaLabel: `Duration of step ${i}`, onchange: (e) => apply((s) => setDuration(s, i, Number(e.target.value))) })));
+      tr.append(make("td", {}, make("input", { type: "text", className: "sim-field sim-label", value: st.label ?? "", ariaLabel: fill(S.stepLabel, { step: i }), onchange: (e) => apply((s) => setLabel(s, i, e.target.value)) })));
+      tr.append(make("td", {}, make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(st.duration), ariaLabel: fill(S.stepDuration, { step: i }), onchange: (e) => apply((s) => setDuration(s, i, Number(e.target.value))) })));
       scenario.inputs.forEach((n, k) => {
         const level = grid[i][n] ?? "0";
         const inherited = i > 0 && grid[i - 1][n] === level;
-        const cell = make("button", { type: "button", className: "sim-cell", textContent: level, ariaLabel: `${n}, step ${i}: ${level}`, dataset: { level, inherited: String(inherited) },
+        const cell = make("button", { type: "button", className: "sim-cell", textContent: level, ariaLabel: fill(S.cell, { input: n, step: i, level }), dataset: { level, inherited: String(inherited) },
           onclick: (e) => apply((s) => setCell(s, i, n, (e.shiftKey ? PREV : NEXT)[level])),
           onkeydown: (e) => { const k = e.key.toUpperCase(); if (LEVELS.includes(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); apply((s) => setCell(s, i, n, k)); } } });
         tr.append(make("td", {}, cell));
         if (wordAfter.has(k)) tr.append(make("td", { className: "sim-wordcell", textContent: showWord(wordText(wordAfter.get(k).bits.map((b) => grid[i][b] ?? "0"))) }));
       });
       tr.append(make("td", { className: "sim-rowbtns" },
-        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "+", ariaLabel: `Add a step after step ${i}`, title: "Add a step after this one", onclick: () => apply((s) => addStep(s, i)) }),
-        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Delete step ${i}`, title: "Delete this step", disabled: scenario.steps.length < 2, onclick: () => apply((s) => removeStep(s, i)) })));
+        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "+", ariaLabel: fill(S.addStep, { step: i }), title: S.addStepTip, onclick: () => apply((s) => addStep(s, i)) }),
+        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: fill(S.deleteStep, { step: i }), title: S.deleteStepTip, disabled: scenario.steps.length < 2, onclick: () => apply((s) => removeStep(s, i)) })));
       body.append(tr);
     });
     if (scenario.inputs.length) {
@@ -340,9 +318,9 @@ export function createPane(element, options = {}, hooks = {}) {
   function renderFill() {
     fillBox.replaceChildren();
     if (!circuit) return;
-    const input = make("select", { className: "sim-field", ariaLabel: "Input to fill" }, ...scenario.inputs.map((n) => make("option", { textContent: n })));
-    const kind = make("select", { className: "sim-field", ariaLabel: "Pattern" }, make("option", { value: "clock", textContent: S.clock }), ...LEVELS.map((l) => make("option", { value: l, textContent: `${S.hold} ${l}` })));
-    const period = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "2", ariaLabel: "Clock period in steps" });
+    const input = make("select", { className: "sim-field", ariaLabel: S.fillInput }, ...scenario.inputs.map((n) => make("option", { textContent: n })));
+    const kind = make("select", { className: "sim-field", ariaLabel: S.fillPattern }, make("option", { value: "clock", textContent: S.clock }), ...LEVELS.map((l) => make("option", { value: l, textContent: `${S.hold} ${l}` })));
+    const period = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "2", ariaLabel: S.clockPeriod });
     const go = btn(S.apply, () => {
       try {
         apply((s) => kind.value === "clock" ? generate(s, "clock", { input: input.value, period: Number(period.value), high: Math.floor(Number(period.value) / 2) }) : generate(s, "hold", { input: input.value, level: kind.value }));
@@ -351,7 +329,7 @@ export function createPane(element, options = {}, hooks = {}) {
     const open = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = open.files[0]; open.value = "";
       if (!f) return;
-      try { const next = parse(await f.text()); history.push(scenario); scenario = next; persist(); recompute(false); hooks.scenario?.(scenario); } catch (e) { say(`Could not open that scenario: ${e.message}`, true); }
+      try { const next = parse(await f.text()); history.push(scenario); scenario = next; persist(); recompute(false); hooks.scenario?.(scenario); } catch (e) { say(fill(S.badScenario, { error: e.message }), true); }
     } });
     fillBox.append(make("span", { className: "sim-inline", textContent: S.fill }), input, make("span", { className: "sim-inline", textContent: S.fillWith }), kind,
       make("label", { className: "sim-inline" }, document.createTextNode(S.period), period), go,
@@ -368,7 +346,7 @@ export function createPane(element, options = {}, hooks = {}) {
     const rows = [];
     if (els.length) {
       const el = make("select", { className: "sim-field", ariaLabel: S.startState }, ...els.map((e) => make("option", { value: e.id, textContent: `${e.id} (${e.type})` })));
-      const lev = make("select", { className: "sim-field", ariaLabel: "Start level" }, make("option", { value: "", textContent: S.clearState }), ...["0", "1", "X"].map((l) => make("option", { value: l, textContent: l })));
+      const lev = make("select", { className: "sim-field", ariaLabel: S.startLevel }, make("option", { value: "", textContent: S.clearState }), ...["0", "1", "X"].map((l) => make("option", { value: l, textContent: l })));
       const sync = () => { lev.value = initial[el.value] ?? ""; };
       el.onchange = sync; sync();
       lev.onchange = () => apply((s) => setInitial(s, el.value, lev.value === "" ? null : lev.value));
@@ -379,7 +357,7 @@ export function createPane(element, options = {}, hooks = {}) {
     }
     if (nets.length) {
       const net = make("select", { className: "sim-field", ariaLabel: S.force }, ...nets.map((n) => make("option", { textContent: n })));
-      const lev = make("select", { className: "sim-field", ariaLabel: "Force level" }, ...LEVELS.map((l) => make("option", { textContent: l })));
+      const lev = make("select", { className: "sim-field", ariaLabel: S.forceLevel }, ...LEVELS.map((l) => make("option", { textContent: l })));
       const from = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "0", ariaLabel: S.forceFrom });
       const to = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(last), ariaLabel: S.forceTo });
       rows.push(make("div", { className: "sim-staterow" }, make("span", { className: "sim-inline", textContent: S.force }), net, make("span", { className: "sim-inline", textContent: "=" }), lev,
@@ -387,22 +365,22 @@ export function createPane(element, options = {}, hooks = {}) {
         btn(S.addForce, () => apply((s) => setForce(s, { net: net.value, level: lev.value, from: Number(from.value), to: Number(to.value) })), "", "add-force")));
     }
     const list = make("ul", { className: "sim-bplist" });
-    const entries = [...Object.entries(initial).map(([id, l]) => ({ text: `${id} starts at ${l}`, label: `start state of ${id}`, remove: () => apply((s) => setInitial(s, id, null)) })),
-      ...forces.map((f, i) => ({ text: `${f.net} forced to ${f.level}, steps ${f.from} to ${f.to ?? last}`, label: `force on ${f.net}`, remove: () => apply((s) => removeForce(s, i)) }))];
+    const entries = [...Object.entries(initial).map(([id, l]) => ({ text: fill(S.startsAt, { id, level: l }), label: fill(S.startOf, { id }), remove: () => apply((s) => setInitial(s, id, null)) })),
+      ...forces.map((f, i) => ({ text: fill(S.forced, { net: f.net, level: f.level, from: f.from, to: f.to ?? last }), label: fill(S.forceOn, { net: f.net }), remove: () => apply((s) => removeForce(s, i)) }))];
     if (!entries.length) list.append(make("li", { className: "sim-note", textContent: S.noState }));
-    for (const e of entries) list.append(make("li", {}, document.createTextNode(e.text + " "), make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Remove the ${e.label}`, onclick: e.remove })));
+    for (const e of entries) list.append(make("li", {}, document.createTextNode(e.text + " "), make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: fill(S.removeEntry, { what: e.label }), onclick: e.remove })));
     stateBox.append(make("h3", { className: "sim-h sim-h2", textContent: S.state }), ...rows, list);
   }
   function renderBreakpoints() {
     bpBox.replaceChildren();
     if (!result?.ok) return;
-    const sig = make("select", { className: "sim-field", ariaLabel: "Signal" }, ...signals().map((s) => make("option", { textContent: s })));
-    const lev = make("select", { className: "sim-field", ariaLabel: "Level" }, make("option", { value: "", textContent: S.anyChange }), ...LEVELS.map((l) => make("option", { value: l, textContent: `= ${l}` })));
+    const sig = make("select", { className: "sim-field", ariaLabel: S.signal }, ...signals().map((s) => make("option", { textContent: s })));
+    const lev = make("select", { className: "sim-field", ariaLabel: S.level }, make("option", { value: "", textContent: S.anyChange }), ...LEVELS.map((l) => make("option", { value: l, textContent: `= ${l}` })));
     const add = btn(S.set, () => { const b = { signal: sig.value, ...(lev.value ? { level: lev.value } : {}) }; try { pb.addBreakpoint(b); breakpoints.push(b); renderBreakpoints(); } catch (e) { say(e.message, true); } });
     const list = make("ul", { className: "sim-bplist" });
     if (!breakpoints.length) list.append(make("li", { className: "sim-note", textContent: S.none }));
     breakpoints.forEach((b, i) => list.append(make("li", {}, document.createTextNode(`${b.signal}${b.level ? ` = ${b.level}` : ""} `),
-      make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Remove the breakpoint on ${b.signal}`, onclick: () => { breakpoints.splice(i, 1); recompute(true); } }))));
+      make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: fill(S.removeBreakpoint, { signal: b.signal }), onclick: () => { breakpoints.splice(i, 1); recompute(true); } }))));
     bpBox.append(make("h3", { className: "sim-h", textContent: S.breakpoints }), make("div", { className: "sim-bprow" }, make("span", { className: "sim-inline", textContent: S.breakOn }), sig, lev, add), list);
   }
 
