@@ -25,6 +25,8 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 
 Step 10 built on str10: Timing Diagram strings in tools/timing/strings.md, text unchanged; ux2t3 test now expects STR.label. Left in code: parse and thrown errors, key names, exported text, tool meta name.
 
+Toys last two built on strtoys3: Conway and Aftercurrent strings in assets/js/toys/{conway,aftercurrent}/, text unchanged; scripts not moved, so the literal check does not scan the Conway inline script or aftercurrent*.js.
+
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
 - Documents in top-level `strings/`.
