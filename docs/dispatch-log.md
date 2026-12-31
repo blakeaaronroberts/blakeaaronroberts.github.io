@@ -1681,3 +1681,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | local-runner | n/a | n/a | n/a | stopped (agent ab4b159825a923bd7)
 2026-12-31 | builder-slides | parity proof | SLIDES2 S2f | sonnet/low
 2026-12-31 | builder-logic | n/a | n/a | n/a | stopped (agent a305759d1926be538)
+2026-12-31 | builder-editor | browser checks for DG2.4-2.6 | DG2 | sonnet/low
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent a18990b26181ac622)
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent ab706fcd259d565e2)
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent aff30b77da7ca2154)
