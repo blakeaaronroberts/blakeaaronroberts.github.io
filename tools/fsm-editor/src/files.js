@@ -1,6 +1,7 @@
 // Everything the Output pane and "Export all" write besides the figure (FSM2.10, FSM2.11): circuit, SystemVerilog, worked steps, the
 // equations and tables as LaTeX, CSV and images, and the timing source. Text in, text out; no DOM. Each item is built on demand and
 // throws a plain sentence when the machine cannot give it (an incomplete machine, a flip-flop with no circuit, ...).
+import { UI } from "./strings.js";
 import { esc } from "../../shared/src/editor/pane.js";
 import { circuitOf } from "./circuit.js";
 import { toEquations } from "./equations.js";
@@ -95,17 +96,17 @@ export const timingText = (doc, sequence) => `${JSON.stringify(timingWave(doc, s
  */
 export function exportItems(doc, { stem = "machine", sequence = "" } = {}) {
   const items = [
-    { id: "circuit", label: "Circuit", name: nameOf(stem, "circuit", "json"), type: "application/json", make: () => circuitText(doc) },
-    { id: "sv", label: "SystemVerilog", name: nameOf(stem, "", "sv"), type: "text/plain", make: () => toSv(doc) },
-    { id: "steps", label: "Worked steps", name: nameOf(stem, "steps", "md"), type: "text/markdown", make: () => stepsMarkdown(stepsOf(doc)) },
-    { id: "eq-tex", label: "Equations, LaTeX", name: nameOf(stem, "equations", "tex"), type: "application/x-tex", make: () => equationsLatex(doc) },
-    { id: "tab-tex", label: "Tables, LaTeX", name: nameOf(stem, "tables", "tex"), type: "application/x-tex", make: () => tablesLatex(doc) },
-    { id: "csv-state", label: "State table, CSV", name: nameOf(stem, "state_table", "csv"), type: "text/csv", make: () => stateCsv(doc) },
-    { id: "csv-trans", label: "Transition table, CSV", name: nameOf(stem, "transition_table", "csv"), type: "text/csv", make: () => transitionCsv(doc) },
-    { id: "eq-svg", label: "Equations, image", name: nameOf(stem, "equations", "svg"), type: "image/svg+xml", image: true, make: () => equationsSvg(doc) },
-    { id: "tab-svg", label: "Tables, image", name: nameOf(stem, "tables", "svg"), type: "image/svg+xml", image: true, make: () => tablesSvg(doc) },
+    { id: "circuit", label: UI.circuit, name: nameOf(stem, "circuit", "json"), type: "application/json", make: () => circuitText(doc) },
+    { id: "sv", label: UI.sv, name: nameOf(stem, "", "sv"), type: "text/plain", make: () => toSv(doc) },
+    { id: "steps", label: UI.steps, name: nameOf(stem, "steps", "md"), type: "text/markdown", make: () => stepsMarkdown(stepsOf(doc)) },
+    { id: "eq-tex", label: UI.eqTex, name: nameOf(stem, "equations", "tex"), type: "application/x-tex", make: () => equationsLatex(doc) },
+    { id: "tab-tex", label: UI.tabTex, name: nameOf(stem, "tables", "tex"), type: "application/x-tex", make: () => tablesLatex(doc) },
+    { id: "csv-state", label: UI.csvState, name: nameOf(stem, "state_table", "csv"), type: "text/csv", make: () => stateCsv(doc) },
+    { id: "csv-trans", label: UI.csvTrans, name: nameOf(stem, "transition_table", "csv"), type: "text/csv", make: () => transitionCsv(doc) },
+    { id: "eq-svg", label: UI.eqImage, name: nameOf(stem, "equations", "svg"), type: "image/svg+xml", image: true, make: () => equationsSvg(doc) },
+    { id: "tab-svg", label: UI.tabImage, name: nameOf(stem, "tables", "svg"), type: "image/svg+xml", image: true, make: () => tablesSvg(doc) },
   ];
-  if (String(sequence).trim()) items.push({ id: "timing", label: "Timing", name: nameOf(stem, "timing", "json"), type: "application/json", make: () => timingText(doc, sequence) });
+  if (String(sequence).trim()) items.push({ id: "timing", label: UI.timing, name: nameOf(stem, "timing", "json"), type: "application/json", make: () => timingText(doc, sequence) });
   return items;
 }
 

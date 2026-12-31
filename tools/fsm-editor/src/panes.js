@@ -1,6 +1,7 @@
 // The FSM editor's rail panes (FSM2.8, FSM2.9): Machine, Encoding, Tables and Equations. Each is { title, html(doc), onField(doc, field, value) }.
 // Tables and Equations are entry points: typing in them makes them the source (doc.source) and rebuilds the diagram; the diagram's own
 // edits then ask first (config.guard). No DOM: the core puts the html in the rail and sends the fields back.
+import { PANE_STRINGS, UI, fill } from "./strings.js";
 import { encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { fromExpression, variablesOf, parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { esc } from "../../shared/src/editor/pane.js";
@@ -13,18 +14,7 @@ import { toEquations } from "./equations.js";
 import { fromEquations } from "./fromeq.js";
 import { FLIPFLOPS } from "./excitation.js";
 
-export const PANE_STRINGS = {
-  machine: "Machine", options: "Options", removing: "Removing states", onRemove: "Connected transitions", onRemoveDelete: "Delete them", onRemoveReconnect: "Keep, reconnect to a state", onRemoveAsk: "Ask each time", reconnectTo: "Reconnect to", askRemove: "Delete the transitions connected to ", encoding: "Encoding", tables: "Tables", equations: "Equations",
-  source: "Source", derived: "Derived", tableSource: "Table is now the source.", equationSource: "Equations are now the source.",
-  overwriteTables: "Overwrite typed tables?", overwriteEquations: "Overwrite typed equations?",
-  stateTable: "State table", transitionTable: "Transition table", raw: "Raw", minimized: "Minimized",
-  fixes: { dontcare: "Don't care", stay: "Stay in state", reset: "Go to reset" }, fixOf: "Inputs left out of ",
-  fixed: { dontcare: "The inputs left out of # are now don't cares.", stay: "# now stays for the inputs left out.", reset: "# now goes to the reset state for the inputs left out." }, newArc: " The new arc's outputs are 0.",
-  disagree: "The arcs disagree on the outputs of these states, so set them: ", bits: "State bits",
-  stayOn: "Unspecified inputs are set to Stay in state, so none can be a don't care.", marksGone: "The don't cares are now transitions.",
-  srBoth: "S and R of # would both be 1", notChanged: "; the equation was not changed.",
-  tablesWait: "Tables need a readable machine: ", equationsWait: "Equations need a complete machine: ",
-};
+export { PANE_STRINGS };
 const S = PANE_STRINGS;
 
 const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
@@ -51,17 +41,17 @@ const sourceLine = (doc, kind) => `<p class="fsm-source" data-source="${doc.sour
 // ---- Machine ----
 
 const OPTION_LABELS = {
-  clockEdge: ["Clock edge", [["rising", "Rising"], ["falling", "Falling"]]],
-  resetStyle: ["Reset", [["sync", "Synchronous"], ["async", "Asynchronous"]]],
-  resetLevel: ["Reset level", [["high", "Active high"], ["low", "Active low"]]],
-  unused: ["Unused states", [["reset", "Go to reset"], ["dontcare", "Don't care"]]],
+  clockEdge: [UI.clockEdge, [["rising", UI.rising], ["falling", UI.falling]]],
+  resetStyle: [UI.reset, [["sync", UI.sync], ["async", UI.async]]],
+  resetLevel: [UI.resetLevel, [["high", UI.activeHigh], ["low", UI.activeLow]]],
+  unused: [UI.unused, [["reset", UI.goReset], ["dontcare", UI.dontCare]]],
 };
 
 export const machinePane = {
   title: S.machine,
   html(doc) {
     const m = doc.machine;
-    return inp("Inputs", "inputs", m.inputs.join(", ")) + inp("Outputs", "outputs", m.outputs.join(", "))
+    return inp(UI.inputs, "inputs", m.inputs.join(", ")) + inp(UI.outputs, "outputs", m.outputs.join(", "))
       + flagFixes(doc);
   },
   onField: null,   // below, shared with Options
@@ -76,8 +66,8 @@ export const optionsPane = {
   title: S.options,
   html(doc) {
     const m = doc.machine, o = m.options ?? D.defaultOptions();
-    return sel("Flip-flop", "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), m.flipflop ?? "d")
-      + sel("Unspecified inputs", "unlisted", [["error", "Flag"], ["stay", "Stay in state"]], m.unlisted ?? "error")
+    return sel(UI.flipflop, "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), m.flipflop ?? "d")
+      + sel(UI.unlisted, "unlisted", [["error", UI.flag], ["stay", UI.stay]], m.unlisted ?? "error")
       + Object.entries(OPTION_LABELS).map(([k, [label, opts]]) => sel(label, `opt:${k}`, opts, o[k])).join("");
   },
   onField: null,
@@ -116,8 +106,8 @@ export const tablesPane = {
     let t, st;
     try { t = transitionTable(doc); st = stateTable(doc); } catch (err) { return `${sourceLine(doc, "table")}${hint(S.tablesWait + err.message)}`; }
     const moore = doc.machine.kind === "moore", head = (cols) => `<thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
-    const states = `<table><caption>${esc(S.stateTable)}</caption>${head(["State", "Code", ...(moore ? t.outputs : [])])}<tbody>${st.map((r) => `<tr><td>${esc(r.state)}</td><td>${esc(r.code)}</td>${moore ? t.outputs.map((n) => `<td>${cell(`s:${r.state}:out:${n}`, r.outputs[n] ?? "0", `${r.state} ${n}`)}</td>`).join("") : ""}</tr>`).join("")}</tbody></table>`;
-    const rows = `<table><caption>${esc(S.transitionTable)}</caption>${head(["State", ...(t.inputs.length ? [t.inputs.join("")] : []), "Next", ...(moore ? [] : t.outputs)])}<tbody>${t.rows.map((r, i) => `<tr data-status="${r.status}"><td>${esc(r.state)}</td>${t.inputs.length ? `<td>${esc(r.inputs)}</td>` : ""}<td>${cell(`t:${i}:next`, r.status === "dontcare" && isMark(doc, "X") ? "X" : r.next, `${r.state} ${r.inputs} next`)}</td>${moore ? "" : t.outputs.map((n) => `<td>${cell(`t:${i}:out:${n}`, r.outputs[n] ?? "-", `${r.state} ${r.inputs} ${n}`)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const states = `<table><caption>${esc(S.stateTable)}</caption>${head([UI.stateCol, UI.code, ...(moore ? t.outputs : [])])}<tbody>${st.map((r) => `<tr><td>${esc(r.state)}</td><td>${esc(r.code)}</td>${moore ? t.outputs.map((n) => `<td>${cell(`s:${r.state}:out:${n}`, r.outputs[n] ?? "0", `${r.state} ${n}`)}</td>`).join("") : ""}</tr>`).join("")}</tbody></table>`;
+    const rows = `<table><caption>${esc(S.transitionTable)}</caption>${head([UI.stateCol, ...(t.inputs.length ? [t.inputs.join("")] : []), UI.next, ...(moore ? [] : t.outputs)])}<tbody>${t.rows.map((r, i) => `<tr data-status="${r.status}"><td>${esc(r.state)}</td>${t.inputs.length ? `<td>${esc(r.inputs)}</td>` : ""}<td>${cell(`t:${i}:next`, r.status === "dontcare" && isMark(doc, "X") ? "X" : r.next, `${r.state} ${r.inputs} next`)}</td>${moore ? "" : t.outputs.map((n) => `<td>${cell(`t:${i}:out:${n}`, r.outputs[n] ?? "-", `${r.state} ${r.inputs} ${n}`)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     return sourceLine(doc, "table") + flagList(doc) + states + rows;
   },
   onField(doc, name, value) {
@@ -156,7 +146,7 @@ function newConflict(eq, report, made) {
 export const equationsPane = {
   title: S.equations, bypass: true,
   html(doc) {
-    const ff = sel("Flip-flop", "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), doc.machine.flipflop ?? "d");
+    const ff = sel(UI.flipflop, "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), doc.machine.flipflop ?? "d");
     if (!analyze(doc).complete) return `${sourceLine(doc, "equations")}${hint(S.equationsWait + (analyze(doc).problems[0] ?? flagText(doc)[0] ?? ""))}${ff}`;
     let eq;
     try { eq = toEquations(doc); } catch (err) { return `${sourceLine(doc, "equations")}${hint(S.equationsWait + err.message)}${ff}`; }

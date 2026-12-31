@@ -1,0 +1,1 @@
+{"exports":["STRINGS","OUTPUT_STRINGS","PANE_STRINGS","RUN_STRINGS","UI"],"allow":["State table","State encoding (${NAMES[enc.type] ?? enc.type}, ${enc.width} bit${enc.width === 1 ? \"\" : \"s\"})","Transition table","Excitation table (${ff.toUpperCase()} flip-flops)","Equations","Flags","${name} for ${m.id}"]}

@@ -1,15 +1,12 @@
 // The Run pane (F23.4): step the machine through an input sequence, one clock edge at a time, and show the current state in the live
 // drawing. No DOM. The session { text, step, on } belongs to one mounted editor, never to the document: nothing here is saved, exported
 // or on Undo. Everything shown is worked out from the document as it is now, so an edit or an Undo under a run is safe.
+import { RUN_STRINGS } from "./strings.js";
 import { esc } from "../../shared/src/editor/pane.js";
 import * as D from "./doc.js";
 import { MAX_CYCLES, parseSequence, runSequence } from "./timing.js";
 
-export const RUN_STRINGS = {
-  title: "Run", sequence: "Input sequence", start: "Start", step: "Step", back: "Back", reset: "Reset", stop: "Stop",
-  hint: "One 0 or 1 per input in each cycle, for example 1011.", noSequence: "Type an input sequence first, for example 1011.",
-  end: "End of the sequence.", cycle: "Cycle", state: "State", next: "Next", caption: "Cycles so far",
-};
+export { RUN_STRINGS };
 const S = RUN_STRINGS, SHOWN = 8;   // the last cycles listed in the pane
 
 /**

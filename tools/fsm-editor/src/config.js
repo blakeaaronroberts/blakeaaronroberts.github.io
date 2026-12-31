@@ -1,6 +1,7 @@
 // The FSM editor as a configuration of the shared editor core: what a state and an arc are, how a click finds them, what the
 // modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting queue and
 // Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
+import { STRINGS, UI, fill } from "./strings.js";
 import { untangle } from "./layout.js";
 import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
@@ -16,18 +17,7 @@ import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 
-export const STRINGS = {
-  select: "Select", state: "State", arc: "Arc", undo: "Undo", redo: "Redo", remove: "Delete",
-  open: "Open", saveProject: "Save project", saveJson: "Save file",
-  hintSelect: "Choose State, then click the canvas to place a state. Drag a state to move it. Choose Arc, then drag from one state to another.",
-  hintState: "Click the canvas to place a state.",
-  hintArc: "Drag from one state to another to join them. Drop on the same state for a loop.",
-  none: "Nothing selected. Select a state or an arc to edit it.",
-  tooClose: "Too close to another state.",
-  startArc: "Start the arc on a state.",
-  copy: "Copy", paste: "Paste",
-  tables: "Tables", stateEncoding: "State encoding", stateTransitions: "State transitions",
-};
+export { STRINGS };
 
 /** How near a click must be to a state or an arc, in px. */
 export const STATE_PICK = 4, ARC_PICK = 6;
@@ -100,7 +90,7 @@ const modes = [
     down({ doc, commit, say, select }, p) {
       if (doc.states.some((s) => dist([s.x, s.y], p) < 2 * D.RADIUS)) { say(STRINGS.tooClose); return true; }
       const r = D.addState(doc, p);
-      commit(r.doc, "State placed.");
+      commit(r.doc, UI.statePlaced);
       select({ state: [r.id], arc: [] });
       return true;
     },
@@ -121,22 +111,22 @@ const only = (sel) => ({
   state: sel.state.length === 1 && !sel.arc.length ? sel.state[0] : null,
   arc: !sel.state.length && sel.arc.length === 1 ? sel.arc[0] : null,
 });
-const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", "- (either)"]];
+const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", UI.either]];
 
 // RAIL2: the selects of the side pane are menus in the top rail. Each keeps its data-field name, so onField and saved docs are unchanged.
-const KIND_OPTIONS = [["moore", "Moore"], ["mealy", "Mealy"]], ENC_OPTIONS = [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]];
+const KIND_OPTIONS = [["moore", UI.moore], ["mealy", UI.mealy]], ENC_OPTIONS = [["binary", UI.binary], ["gray", UI.gray], ["one_hot", UI.oneHot], ["user", UI.user]];
 const menu = (label, name, opts, value, icon = "output") => iconChoice(label, name, opts, icon, value);
 /** The top rail's drop-downs for the machine and the selection. */
 export function railMenus(doc, selection) {
   const one = only(selection), m = doc.machine, a = one.arc && D.arc(doc, one.arc), s = one.state && D.state(doc, one.state);
   let html = "", key = `m:${m.kind}:${m.outputs.join(",")}:${doc.states.map((x) => x.id).join(",")}`;
   const values = { kind: m.kind, reset: m.reset, encoding: m.encoding?.type ?? "binary" };
-  html += menu("Type", "kind", KIND_OPTIONS, values.kind, "machine") + menu("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), values.reset, "resetstate") + menu("Encoding", "encoding", ENC_OPTIONS, values.encoding, "encoding");
+  html += menu(UI.type, "kind", KIND_OPTIONS, values.kind, "machine") + menu(UI.resetState, "reset", doc.states.map((x) => [x.id, x.id]), values.reset, "resetstate") + menu(UI.encoding, "encoding", ENC_OPTIONS, values.encoding, "encoding");
   const outs = (names, outputs) => names.map((n) => { values[`out:${n}`] = outputs?.[n] ?? "0"; return menu(n, `out:${n}`, LEVEL_OPTIONS, values[`out:${n}`]); }).join("");
   if (s && m.kind === "moore" && m.outputs.length) { key += `:s:${s.id}`; html += outs(m.outputs, s.outputs); }
   if (a) {
     key += `:a:${a.id}`; values.labelMode = a.labelMode ?? (Array.isArray(a.when) ? "vector" : "expression");
-    html += menu("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]], values.labelMode, "labelmode");
+    html += menu(UI.label, "labelMode", [["expression", UI.expression], ["vector", UI.patterns]], values.labelMode, "labelmode");
     if (m.kind === "mealy" && m.outputs.length) html += outs(m.outputs, a.outputs);
   }
   return { key, html, values };
@@ -147,21 +137,21 @@ function pane(doc, selection) {
   if (s) {
     return {
       key: `state:${s.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${field("Name", "name")}${field("Code", "code")}`,
+      html: `<h2 class="fsm-side-title label-mono">${esc(fill(UI.stateHead, { id: s.id }))}</h2>${field(UI.name, "name")}${field(UI.code, "code")}`,
       values: { name: s.id, code: D.codeOf(doc, s.id) },
     };
   }
   if (a) {
     return {
       key: `arc:${a.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${a.from === a.to ? "" : field("Curve", "curve")}`,
+      html: `<h2 class="fsm-side-title label-mono">${esc(fill(UI.arcHead, { from: a.from, to: a.to }))}</h2>${field(UI.condition, "when")}${a.from === a.to ? "" : field(UI.curve, "curve")}`,
       values: { when: D.whenText(a.when), curve: a.curve ?? "" },
     };
   }
   if (selection.state.length || selection.arc.length) return { key: "many", html: `<p class="fsm-hint">${esc(STRINGS.none)}</p>`, values: {} };
   return {
     key: `machine:${doc.states.map((x) => x.id).join(",")}`,
-    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${field("Inputs", "inputs")}${field("Outputs", "outputs")}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
+    html: `<h2 class="fsm-side-title label-mono">${esc(UI.machine)}</h2>${field(UI.inputs, "inputs")}${field(UI.outputs, "outputs")}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
     values: { inputs: m.inputs.join(", "), outputs: m.outputs.join(", ") },
   };
 }
@@ -205,12 +195,12 @@ async function openFile(c, file) {
       const r = await openProject(new Uint8Array(await file.arrayBuffer()));
       if (!r.ok) throw new Error(r.problems.map((p) => p.message).join(" "));
       const bytes = r.files.get("fsm.json"), side = r.files.get("fsm-layout.json"), opts = r.files.get("fsm-options.json"), dec = new TextDecoder();
-      if (!bytes) throw new Error("This project has no state machine in it.");
+      if (!bytes) throw new Error(UI.noMachine);
       doc = D.readAny(dec.decode(bytes), side ? dec.decode(side) : "", opts ? dec.decode(opts) : "");
     } else doc = D.readAny(await file.text());
     c.load("fsm-diagram", D.serialize(doc));
-    c.say(`Opened ${file.name}.`);
-  } catch (err) { c.say(`Could not open ${file.name}: ${err.message}`, true); }
+    c.say(fill(UI.opened, { name: file.name }));
+  } catch (err) { c.say(fill(UI.openFailed, { name: file.name, message: err.message }), true); }
 }
 
 function pickFile(c) {
@@ -234,13 +224,13 @@ const buttons = [
     run: (c) => c.guard(async () => {
       const { bytes } = await c.exports.project();
       c.download(bytes, `${c.fileName()}.zip`, "application/zip");
-      c.say(`Downloaded ${c.fileName()}.zip.`);
+      c.say(fill(UI.downloaded, { name: `${c.fileName()}.zip` }));
     })(),
   },
   {
     // The machine alone, as fsm/0.1: what every other tool reads. The positions are in the project.
     id: "saveJson", label: STRINGS.saveJson, group: "File",
-    run: (c) => { const name = `${c.fileName()}_fsm.json`; c.download(D.toFsmText(D.parse(c.save())), name, "application/json"); c.say(`Downloaded ${name}.`); },
+    run: (c) => { const name = `${c.fileName()}_fsm.json`; c.download(D.toFsmText(D.parse(c.save())), name, "application/json"); c.say(fill(UI.downloaded, { name })); },
   },
 ];
 
@@ -259,7 +249,7 @@ function fit(d) {
  *  `host`: what one mounted editor gives its panes ({ refresh(action), select(selection), refuse(sentence, field), settle() }, all optional; `say` is put there for them); the run session is this configuration's own. */
 export const createConfig = (pack = plainPack, host = {}) => { const run = createRun(host); return ({
   // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
-  format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },
+  format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc(UI.machine), parse: D.parse, serialize: D.serialize },
   units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
   kinds: { state, arc },
   connect: {
@@ -275,12 +265,12 @@ export const createConfig = (pack = plainPack, host = {}) => { const run = creat
     join(d, from, to, via) {
       try {
         const r = D.addArc(d, from.state, to.state, via);
-        return { doc: untangle(r.doc), message: "Arc added.", selection: { state: [], arc: [r.id] } };
+        return { doc: untangle(r.doc), message: UI.arcAdded, selection: { state: [], arc: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", openable: true, view: "fsm", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: wired(machinePane, ICON.machine, host), options: wired(optionsPane, ICON.options, host), encoding: wired(encodingPane, ICON.encoding, host), tables: wired(tablesPane, ICON.tables, host), equations: wired(equationsPane, ICON.equations, host), run: { ...run, icon: ICON.run }, output: { ...createOutputPane(), icon: ICON.output } }, controls: [{ pane: "symbols", ...removingPane }], count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: UI.editorLabel, openable: true, view: "fsm", symbols: UI.states, empty: { title: UI.emptyTitle, hint: UI.emptyHint, is: (d) => !d.states.length }, info: { machine: wired(machinePane, ICON.machine, host), options: wired(optionsPane, ICON.options, host), encoding: wired(encodingPane, ICON.encoding, host), tables: wired(tablesPane, ICON.tables, host), equations: wired(equationsPane, ICON.equations, host), run: { ...run, icon: ICON.run }, output: { ...createOutputPane(), icon: ICON.output } }, controls: [{ pane: "symbols", ...removingPane }], count: (d) => fill(UI.count, { n: d.states.length }), keys: [[UI.keysDo, UI.keysResult]] },
   guard,
   modes,
   buttons,
@@ -324,9 +314,9 @@ export const createConfig = (pack = plainPack, host = {}) => { const run = creat
     },
   },
   strings: {
-    removed: { state: "State removed.", arc: "Arc removed." },
-    connectMiss: "Drop the arc on a state.",
-    storageFailed: "Could not save to this browser.",
+    removed: { state: UI.stateRemoved, arc: UI.arcRemoved },
+    connectMiss: UI.connectMiss,
+    storageFailed: UI.storageFailed,
   },
 }); };
 

@@ -2,18 +2,14 @@
 // handed on to their tools, and Export all (the project ZIP). The pane is { title, html(doc), onField, onAction }; the core puts the html in
 // the rail and sends the buttons back with a context { say, download, settled, exportAll, name }. Nothing here writes without `ctx.settled()`
 // first for a download, so a label still being typeset refuses the export as the figure does.
+import { OUTPUT_STRINGS, UI, fill } from "./strings.js";
 import { esc } from "../../shared/src/editor/pane.js";
 import { stash, workbenchUrl } from "../../shared/src/handoff.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
 import { circuitOf } from "./circuit.js";
 import { exportItems, timingWave } from "./files.js";
 
-export const OUTPUT_STRINGS = {
-  title: "Output", copy: "Copy", download: "Download", png: "PNG", schematic: "Open in schematic", workbench: "Open in Workbench", replaceTiming: "Replace the Timing Diagram's current diagram with this run?", timing: "Open in Timing Diagram", exportAll: "Export all (ZIP)",
-  sequence: "Input sequence", sequenceHint: "One 0 or 1 per input in each cycle, for example 1011.", timingHead: "Timing",
-  copied: "Copied.", noClipboard: "This browser would not copy.", noSequence: "Type an input sequence first, for example 1011.",
-  noStorage: "This browser would not keep the hand-off.", timingReplaced: "The Timing Diagram now shows this run.",
-};
+export { OUTPUT_STRINGS };
 const S = OUTPUT_STRINGS;
 
 const siteUrl = (page, path) => { const here = new URL(page), at = here.pathname.indexOf("/tools/"); return new URL(`${here.pathname.slice(0, at < 0 ? 0 : at)}${path}`, here.origin); };
@@ -68,15 +64,15 @@ export function createOutputPane(env = {}) {
     async run(doc, action, data = {}, ctx) {
       if (ctx.linked === false && ["schematic", "workbench", "timing"].includes(action)) return;   // SHELL2.6: no hand-off from an embed
       try {
-        const find = () => { const i = items(doc, ctx.name?.()).find((x) => x.id === data.item); if (!i) throw new Error(data.item === "timing" ? S.noSequence : `There is no output "${data.item}".`); return i; };
+        const find = () => { const i = items(doc, ctx.name?.()).find((x) => x.id === data.item); if (!i) throw new Error(data.item === "timing" ? S.noSequence : fill(UI.noOutput, { item: data.item })); return i; };
         if (action === "copy") {
           const c = clip(); if (!c) throw new Error(S.noClipboard);
           await c.writeText(find().make()); ctx.say(S.copied);
         } else if (action === "download") {
           await ctx.settled();
           const item = find(), text = item.make();
-          if (data.format === "png") { const name = item.name.replace(/\.svg$/, ".png"); ctx.download(await pngOfPx(text), name, "image/png"); ctx.say(`Downloaded ${name}.`); }
-          else { ctx.download(text, item.name, item.type); ctx.say(`Downloaded ${item.name}.`); }
+          if (data.format === "png") { const name = item.name.replace(/\.svg$/, ".png"); ctx.download(await pngOfPx(text), name, "image/png"); ctx.say(fill(UI.downloaded, { name })); }
+          else { ctx.download(text, item.name, item.type); ctx.say(fill(UI.downloaded, { name: item.name })); }
         } else if (action === "schematic") {
           const made = circuitHandoff(doc);
           if (!stash(storage(), made)) throw new Error(S.noStorage);
@@ -93,7 +89,7 @@ export function createOutputPane(env = {}) {
         } else if (action === "exportAll") {
           await ctx.settled();
           const name = `${ctx.name?.() ?? "machine"}.zip`;
-          ctx.download(await ctx.exportAll(), name, "application/zip"); ctx.say(`Downloaded ${name}.`);
+          ctx.download(await ctx.exportAll(), name, "application/zip"); ctx.say(fill(UI.downloaded, { name }));
         }
       } catch (e) { ctx.say(String(e.message ?? e), true); }
     },
