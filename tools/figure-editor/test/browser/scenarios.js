@@ -4024,8 +4024,9 @@ scenarios.fx1 = async (ctx) => {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(ready);
     await page.sleep(1200);
-    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; document.querySelector('.fe-cat[data-cat="logic"]').open = true; })()`);   // WBFX2: one pane at a time, so open only Elements
+    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; document.querySelectorAll(".fe-cat").forEach((c) => { c.open = true; }); })()`);   // WBFX2: one pane at a time, so open only Elements, with every category
     await page.sleep(500);
+    const x = await page.eval(`(() => { const r = document.querySelector(".fe-left").getBoundingClientRect(); return Math.round(r.left + 100); })()`);   // the pane docks on the right (BUG53)
     const top = () => page.eval(`document.querySelector(".fe-left").scrollTop`);
     const max = await page.eval(`(() => { const l = document.querySelector(".fe-left"); return l.scrollHeight - l.clientHeight; })()`);
     res.push([max > 400, `the Elements column is taller than its pane (${max}px to scroll)`]);
@@ -4033,11 +4034,11 @@ scenarios.fx1 = async (ctx) => {
     for (const [what, y] of [["a tile", 300], ["a category or pane header", 142]]) {
       await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
       let last = 0, moved = true;
-      for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last && last < max - 2) moved = false; last = t; }   // a column that ends early stops moving at its end
+      for (let i = 0; i < 6; i++) { await page.wheel(x, y, 100); await page.sleep(120); const t = await top(); if (t <= last && last < max - 2) moved = false; last = t; }   // a column that ends early stops moving at its end
       res.push([moved && last >= Math.min(500, max - 2), `wheel over ${what} scrolls the column past the headers (scrollTop ${last})`]);
     }
     await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
-    await page.touch(100, 400, -300); await page.sleep(500);
+    await page.touch(x, 400, -300); await page.sleep(500);
     res.push([await top() > 100, `touch-drag over the list scrolls it (scrollTop ${await top()})`]);
     await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
 
