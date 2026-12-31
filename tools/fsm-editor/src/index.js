@@ -8,6 +8,7 @@
 // none while a load runs and none for an edit that only moves a state), status.
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
+import { UI, fill } from "./strings.js";
 import { readPackOption } from "../../shared/src/editor/symbols/pack.js";
 import { cannotShow, changeEvent, requireFormat } from "../../shared/src/tool.js";
 
@@ -52,7 +53,7 @@ export async function mount(element, options = {}) {
     host.say?.(sentence, true);
     for (const el of element.querySelectorAll("[data-info] [data-field]")) if (el.dataset?.field === field && el.defaultValue !== undefined) el.value = el.defaultValue;
   };
-  const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
+  const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), UI.cleared); raw.select({ state: [], arc: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const text = () => D.toFsmText(raw.doc), wrapped = new Map();
   const core = { load: raw.load.bind(raw), on: raw.on.bind(raw), off: raw.off.bind(raw) };   // Object.assign below replaces these on raw
@@ -69,7 +70,7 @@ export async function mount(element, options = {}) {
         if (opts) doc = { ...doc, machine: { ...doc.machine, options: opts } };
         const made = (d) => { const f = D.toFsm(d); return JSON.stringify([f.kind, f.inputs, f.outputs, f.states, f.transitions]); };
         if (made(doc) === made(raw.doc)) doc = D.withExtras(doc, D.toExtras(raw.doc));   // the same machine: its don't cares, curves and label modes stay too
-      } catch (err) { return cannotShow("not-a-state-machine", `This is not a state machine: ${err.message}`); }
+      } catch (err) { return cannotShow("not-a-state-machine", fill(UI.notMachine, { message: err.message })); }
       const r = core.load("fsm-diagram", D.serialize(doc));
       last = text();
       return r;

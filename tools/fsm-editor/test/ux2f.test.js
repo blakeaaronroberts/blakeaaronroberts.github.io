@@ -8,7 +8,7 @@ Deno.test("UX2F: pane field is a visible label around the input", () => {
   assert(h.includes('data-field="name"'), "field");
 });
 Deno.test("UX2F: config uses floating fields, qmd links float-field.css", () => {
-  assert(read("../src/config.js").includes("field(\"Name\""), "config");
+  assert(read("../src/config.js").includes("field(UI.name"), "config");
   assert(read("../index.qmd").includes("float-field.css"), "qmd");
 });
 Deno.test("UX2F: css uses focus role, md radius, no accent ring or ink borders", () => {
