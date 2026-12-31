@@ -56,3 +56,8 @@ Deno.test("refs.bib travels in the deck ZIP and folder", async () => {
   same((await openDeckFiles([{ name: "d/deck.md", data: "# A" }, { name: "d/refs.bib", data: BIB }])).bib, BIB);
   same((await openDeckFiles([{ name: "deck.md", data: "# A" }])).bib, "");
 });
+
+Deno.test("the exported script has LF line ends, so its hash matches on a CRLF checkout", async () => {
+  const { exportHtml } = await import("../src/deck.js");
+  assert(!/<script>[^]*\r[^]*<\/script>/.test(exportHtml({ html: "<div></div>", css: "" })));
+});

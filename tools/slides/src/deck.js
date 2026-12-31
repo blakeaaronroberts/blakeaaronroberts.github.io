@@ -397,7 +397,8 @@ export function sha256b64(str) {
 export function exportHtml({ title = "Slides", html, css, roles = "" }) {
   html = sanitizeHtml(html);   // REV2b-S1: the file is sanitised here too, whatever the caller passed
   css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
-  const nav = `(${installNav.toString()})(document, undefined, true);`;   // the one script the file needs; only its hash may run
+  // The one script the file needs; only its hash may run. An HTML parser reads CRLF as LF, so hash LF text.
+  const nav = `(${installNav.toString().replace(/\r\n?/g, "\n")})(document, undefined, true);`;
   const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
