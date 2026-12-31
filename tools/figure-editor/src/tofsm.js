@@ -4,17 +4,18 @@
 //   openInFsm(circuit, host)      true when handed over; host: { inPlace, load, show, stash, go, say }
 //     inPlace: the FSM tab is on screen: load the machine into it and show it (load may be async; a refusal is { cannotShow })
 //     otherwise: stash the circuit for the FSM page's ?handoff loader and go there (the page reads it once)
+import { FSM } from "./strings.js";
 import { readMachine } from "../../shared/src/logic/machine.js";
 import { circuitOf, docOfSv, fromFsm, toFsmText } from "../../fsm-editor/src/index.js";
 
-export const STRINGS = { open: "Open in FSM Editor", noCircuit: "There is no circuit to hand over.", noStorage: "This browser would not keep the hand-off.", noSv: "There is no SystemVerilog to hand over." };
+export const STRINGS = FSM.host;
 
 /** A circuit read as a state machine: { text } (fsm/0.1), or { error } with a sentence that says why it is not one. */
 export function fsmOfCircuit(text) {
   let circuit;
-  try { circuit = JSON.parse(String(text)); } catch { return { error: "This is not a circuit file." }; }
+  try { circuit = JSON.parse(String(text)); } catch { return { error: FSM.notCircuit }; }
   const m = readMachine(circuit);
-  if (m.refusal || !m.fsm) return { error: m.refusal ?? "This circuit could not be read as a state machine." };
+  if (m.refusal || !m.fsm) return { error: m.refusal ?? FSM.notMachine };
   return { text: JSON.stringify({ ...m.fsm, schema: "fsm/0.1" }) };
 }
 
@@ -39,7 +40,7 @@ export async function openInFsm(source, { inPlace, load, show, stash, go, say })
   if (read.error) { say(read.error, true); return false; }
   if (inPlace) {
     const r = await load(read.text);
-    if (r?.cannotShow) { say(String(r.message ?? read.error ?? "The FSM Editor could not show this machine."), true); return false; }
+    if (r?.cannotShow) { say(String(r.message ?? read.error ?? FSM.cannotShow), true); return false; }
     show();
     return true;
   }

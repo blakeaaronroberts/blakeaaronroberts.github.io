@@ -3,7 +3,7 @@ const src = (await Deno.readTextFile(new URL("../src/app.js", import.meta.url)))
 const win = await Deno.readTextFile(new URL("../../shared/src/editor/shell/export-window.js", import.meta.url));
 const assert = (c, m) => { if (!c) throw new Error(m); };
 Deno.test("Node levels holds a cycle select that follows the selected cycle", () => {
-  const pane = src.slice(src.indexOf('title: "Node levels"'), src.indexOf('title: "Frames"'));
+  const pane = src.slice(src.indexOf('title: PAGE.nodeLevels'), src.indexOf('title: PAGE.cycles,'));
   assert(pane.includes('"data-nl-cycle": ""'), "ui-select in the pane (SEL2b)");
   assert(/data-nl-cycle\]"\)\?\.addEventListener\("change"/.test(src) && src.includes('cycleSel.value = String('), "wired both ways");
 });

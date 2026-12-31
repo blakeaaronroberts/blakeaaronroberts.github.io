@@ -11,14 +11,14 @@ import { loadModule } from "../../shared/src/svinput.js";
 import { MAX_INPUT_BYTES } from "../../shared/src/svjob.js";
 import { codeView } from "./codeview.js";
 import { marksFor } from "./svmarks.js";
-import { W } from "./strings.js";
+import { W, SV, fill } from "./strings.js";
 
-const NOTE = `The import runs in this browser; nothing is uploaded. Code with always_comb or always_ff loads a synthesis engine (18 MB, once) when you load it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.`;
+const NOTE = fill(SV.note, { limit: MAX_INPUT_BYTES / 1024 });
 
 /** Why a file could not be written: its first problem, and how many more there are. */
 export function notExported(problems) {
   const [first, ...rest] = problems;
-  return `Not exported: ${first.where}: ${first.message}${rest.length ? ` (and ${rest.length} more)` : ""}.`;
+  return fill(SV.notExported, { where: first.where, message: first.message, more: rest.length ? fill(SV.more, { count: rest.length }) : "" });
 }
 
 export async function mount(element, host) {
@@ -33,7 +33,7 @@ export async function mount(element, host) {
   bench.setAttribute("wrap", "off");
   const benchView = make("div", { className: "fe-fn-view" });
   benchView.append(bench);
-  const follow = button("Follow the circuit", () => { edited = false; kept = null; refresh(); });
+  const follow = button(SV.follow, () => { edited = false; kept = null; refresh(); });
   const bar = make("div", { className: "fe-fn-bar" });
   bar.append(tabs, state, follow);
   const body = make("div", { className: "fe-fn-body" });
@@ -73,7 +73,7 @@ export async function mount(element, host) {
   text.addEventListener("input", typed);
   panel.el.querySelector('input[type="file"]').addEventListener("change", () => { edited = true; });
 
-  const TABS = [["Module", source], ["Testbench", benchView]];
+  const TABS = [[SV.module, source], [SV.testbench, benchView]];
   const buttons = TABS.map(([label, view]) => {
     const b = button(label, () => select(label));
     b.setAttribute("role", "tab");
@@ -89,8 +89,8 @@ export async function mount(element, host) {
     if (loaded && m.text !== kept) { loaded = false; kept = null; }   // the circuit has moved on from what was loaded
     if (!edited && !loaded && m.text !== undefined && m.text !== shown) { last = null; panel.set(m.text, m.name); shown = m.text; }
     if (loaded) shown = null;
-    state.textContent = edited ? "Edited here; not loaded into the circuit" : loaded ? "The circuit was loaded from this source"
-      : m.text === undefined ? notExported(m.problems) : "SystemVerilog follows the circuit";
+    state.textContent = edited ? SV.edited : loaded ? SV.loaded
+      : m.text === undefined ? notExported(m.problems) : SV.follows;
     follow.disabled = !edited && !loaded;
   }
   return { refresh, destroy() { for (const v of views) v.destroy(); panel.destroy(); element.replaceChildren(); } };

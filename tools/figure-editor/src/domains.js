@@ -14,12 +14,13 @@
 //   embedSnippet(page, view, ink)    the iframe text to paste into Canvas; ink is the figure ink role
 //   nextStep(kind, mode)             what to say instead of "has no ...": a next-step prompt, or null to hide the part
 
+import { STEP } from "./strings.js";
 /**
  * WB3.1: the tabs that mount no tool yet. Data, not code: when a tool ships its entry goes and the tab is real.
  */
 export const PLACEHOLDERS = {
-  spice: { name: "SPICE", text: "SPICE simulation is not built yet." },
-  waveforms: { name: "Waveforms", text: "Waveform viewing comes with SPICE." },
+  spice: { name: STEP.spiceName, text: STEP.spice },
+  waveforms: { name: STEP.waveformsName, text: STEP.waveforms },
 };
 export const kindOf = (tab) => (Object.hasOwn(PLACEHOLDERS, tab) ? "placeholder" : "real");
 const DOMAINS = ["digital", "analog", "system"];
@@ -109,14 +110,14 @@ export function embedSnippet(page, view, ink = "currentColor") {
  */
 export function nextStep(kind, mode) {
   switch (kind) {
-    case "no-function": return "Add an input and an output in the Schematic, or write a function here.";
-    case "stores-state": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to see its state and outputs." : mode === "sequential" ? "This circuit stores state." : null;
-    case "no-machine-functions": return "Add a flip-flop in the Schematic to start a state machine.";
-    case "no-truth-table": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to draw its state table." : null;
-    case "hidden-part": return mode === "sequential" ? "This part is drawn in Combinational mode only." : null;
-    case "no-part:circuit": return "Add a component in the Schematic to draw the circuit.";
-    case "no-part:truth": return "Add an input and an output in the Schematic to draw the truth table.";
-    case "no-part:kmap": return "Choose one of the design's outputs to draw its K-map.";
+    case "no-function": return STEP.noFunction;
+    case "stores-state": return mode === "combinational" ? STEP.switchToSee : mode === "sequential" ? STEP.storesState : null;
+    case "no-machine-functions": return STEP.noMachine;
+    case "no-truth-table": return mode === "combinational" ? STEP.switchToTable : null;
+    case "hidden-part": return mode === "sequential" ? STEP.hiddenPart : null;
+    case "no-part:circuit": return STEP.noCircuit;
+    case "no-part:truth": return STEP.noTruth;
+    case "no-part:kmap": return STEP.noKmap;
     default: return null;
   }
 }

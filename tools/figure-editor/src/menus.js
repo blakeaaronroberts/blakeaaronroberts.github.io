@@ -12,20 +12,20 @@ import { leaving } from "../../shared/src/embed.js";
 import { embedSnippet } from "./domains.js";
 import { figureRole } from "../../shared/src/roles.js";
 import * as numberSystems from "../../logic/number-systems/src/index.js";
-import { W, fill } from "./strings.js";
+import { W, fill, MENU } from "./strings.js";
 
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
-const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Cycles", { command: "navframes" }]];
+const PICTURES = [[MENU.svg, { picture: "svg" }], [MENU.png, { picture: "png" }], [MENU.cycles, { command: "navframes" }]];
 const fn = (name, id) => [name, { command: "exportfunction", picture: id }];
 /** What the tab bar's menu offers on each tab. */
 export const SECTION_ITEMS = {
   figure: PICTURES,
   timing: PICTURES,
-  sim: [["Copy log", { click: ".sim [data-sim=\"copy-log\"]" }], ["Save log", { click: ".sim [data-sim=\"save-log\"]" }], ["Copy report", { click: ".sim [data-sim=\"copy-report\"]" }], ["Save scenario", { click: ".sim [data-sim=\"save-scenario\"]" }]],
-  function: [fn("Markdown table", "table-markdown"), fn("LaTeX table", "table-latex"), fn("LaTeX equations", "forms-latex"),
-    fn("CSV table", "table-csv"), fn("Verilog assign", "forms-verilog"), fn("Function file", "function-files")],
-  sv: [["SystemVerilog", { picture: "sv" }], ["Testbench", { picture: "tb" }]],
+  sim: [[MENU.copyLog, { click: ".sim [data-sim=\"copy-log\"]" }], [MENU.saveLog, { click: ".sim [data-sim=\"save-log\"]" }], [MENU.copyReport, { click: ".sim [data-sim=\"copy-report\"]" }], [MENU.saveScenario, { click: ".sim [data-sim=\"save-scenario\"]" }]],
+  function: [fn(MENU.tableMarkdown, "table-markdown"), fn(MENU.tableLatex, "table-latex"), fn(MENU.formsLatex, "forms-latex"),
+    fn(MENU.tableCsv, "table-csv"), fn(MENU.formsVerilog, "forms-verilog"), fn(MENU.functionFile, "function-files")],
+  sv: [[MENU.systemVerilog, { picture: "sv" }], [MENU.testbench, { picture: "tb" }]],
   slide: PICTURES,
 };
 
@@ -125,11 +125,11 @@ export function layoutPresets(element, tool, life) {
     const here = element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
     menu = make("div", { className: "fe-sec-menu" });
     menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", W.splitView);
-    for (const [name, value] of [["Automatic", "auto"], ["Side by side", "side"], ["Stacked", "stacked"]]) item(menu, name, () => tool.command("splitorient", value), { role: "menuitemradio", checked: choice === value });
-    item(menu, "Close split", () => tool.command("closesplit"), { disabled: !paired });
-    heading("Open beside");
+    for (const [name, value] of [[MENU.automatic, "auto"], [MENU.sideBySide, "side"], [MENU.stacked, "stacked"]]) item(menu, name, () => tool.command("splitorient", value), { role: "menuitemradio", checked: choice === value });
+    item(menu, MENU.closeSplit, () => tool.command("closesplit"), { disabled: !paired });
+    heading(MENU.openBeside);
     for (const tab of element.querySelectorAll(".fe-tabs [data-tab]")) if (tab.dataset.tab !== here) item(menu, tab.textContent.trim(), () => tool.command("openbeside", tab.dataset.tab));
-    heading("Layouts");
+    heading(MENU.layouts);
     const title = (key) => element.querySelector(`.fe-tabs [data-tab="${key}"]`)?.textContent.trim();
     for (const [a, b] of LAYOUT_PAIRS) if (title(a) && title(b)) item(menu, `${title(a)} + ${title(b)}`, async () => { await tool.command(`view${a}`); await tool.command("openbeside", b); });
     editor.append(menu);
@@ -179,7 +179,7 @@ export function embedPanel(element, life) {
     box.select();
     let copied = false;
     try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
-    note.textContent = copied ? "Copied." : "Copy the text above.";
+    note.textContent = copied ? MENU.copied : MENU.copyAbove;
   });
   wrap.append(button);
   end.append(wrap);

@@ -9,6 +9,7 @@
 // A problem is { file, line, column, construct, message } as the importer reports it. A mark is { line, messages }.
 // Lines are 1-based, as in the problems.
 
+import { MARKS, fill } from "./strings.js";
 const linesOf = (text) => String(text).split("\n");
 
 /**
@@ -62,11 +63,11 @@ export function lineOffset(text, line) {
 }
 
 /** A mark's text for its tooltip. */
-export const describe = (mark) => `Line ${mark.line}: ${mark.messages.join("; ")}`;
+export const describe = (mark) => fill(MARKS.line, { line: mark.line, messages: mark.messages.join("; ") });
 
 /** All marks as one line for the status text; "" when there are none. */
 export function summary(marks) {
   if (!marks.length) return "";
   const n = marks.length;
-  return `${n} ${n === 1 ? "line has a problem" : "lines have problems"}: ${marks.map((m) => m.line).join(", ")}.`;
+  return fill(n === 1 ? MARKS.summary.one : MARKS.summary.other, { count: n, lines: marks.map((m) => m.line).join(", ") });
 }

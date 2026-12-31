@@ -10,6 +10,7 @@
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
+import { BAR } from "./strings.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
 import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
@@ -75,13 +76,13 @@ export function shell(tg, tabKeys = REAL) {
   return `
   <div class="fe">
     <div class="fe-tabbar">
-      <div class="fe-tabs" role="tablist" aria-label="Modules">${tabsHtml(tabKeys)}</div>
+      <div class="fe-tabs" role="tablist" aria-label="${BAR.modules}">${tabsHtml(tabKeys)}</div>
       <div class="fe-tabs-end"></div>
     </div>
-    <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
-      ${tg.name}${group("Timing views", tg.timingviews ?? "", false, "timingviews")}${group("Tool", tg.tool, false, "tool")}${group("Edit", tg.edit, false, "edit")}${group("Clipboard", tg.clipboard, false, "clipboard")}${group("View", tg.view, false, "view")}${group("Part grid: snap step for parts", tg.grid, false, "grid")}
-      ${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Cycles">${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
+    <div class="fe-toolbar" role="toolbar" aria-label="${BAR.toolbar}">
+      ${tg.name}${group(BAR.timingViews, tg.timingviews ?? "", false, "timingviews")}${group(BAR.tool, tg.tool, false, "tool")}${group(BAR.edit, tg.edit, false, "edit")}${group(BAR.clipboard, tg.clipboard, false, "clipboard")}${group(BAR.view, tg.view, false, "view")}${group(BAR.grid, tg.grid, false, "grid")}
+      ${group(BAR.file, tg.file)}
+      <div class="fe-group fe-group-end" role="navigation" aria-label="${BAR.cycles}">${tg.frames}</div>${group(BAR.help, tg.help)}${group(BAR.fileEnd, tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="${BAR.more}">⋯</button>
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>

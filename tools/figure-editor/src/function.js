@@ -23,9 +23,9 @@ const MOST_ROWS = 8;
 /** What the views hold while the circuit has no function and none is written: a table to write over (A, B to F, all 0). */
 export const STARTER = [fromTable({ id: "F", output: "F", variables: ["A", "B"], table: "0000" })];
 /** The gate styles of Build (build.js STYLES), as the menu names them. */
-const STYLE_NAMES = [["sop", "AND-OR (sum of products)"], ["nand", "NAND only"], ["pos", "OR-AND (product of sums)"]];
-const FOLLOWS = "Function follows the circuit";
-const READONLY = "Next-state and output functions of the state machine (read only)";
+const STYLE_NAMES = [["sop", FN.sop], ["nand", FN.nand], ["pos", FN.pos]];
+const FOLLOWS = FN.follows;
+const READONLY = FN.readonly;
 
 /**
  * EMB1.6: in a domain Workbench (`mode` given) the analyzer's "so it has no truth table" is a next step, not a dead end:
@@ -42,7 +42,7 @@ export function circuitFunctions(circuitText, mode = null) {
   try {
     const r = analyzer.formats.read("circuit", circuitText);
     if (!r.result.shown) return { message: forMode(r.result.message, mode) };
-    return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: mode ? nextStep("no-function", mode) : "The circuit has no function." };
+    return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: mode ? nextStep("no-function", mode) : FN.noFunction };
   } catch (e) { return { message: e.message }; }
 }
 
@@ -55,7 +55,7 @@ export function machineFunctions(circuitText, mode = null) {
     const r = analyzer.formats.read("circuit", circuitText, { machineOnly: true });
     if (!r.result.shown) return { message: forMode(r.result.message, mode) };
     const list = equationsOf(r.state.machine).filter((e) => e.section !== "excitation").map((e) => e.fn);
-    return list.length ? { functions: shareVariables(list) } : { message: mode ? nextStep("no-machine-functions", mode) : "The state machine has no next-state or output functions." };
+    return list.length ? { functions: shareVariables(list) } : { message: mode ? nextStep("no-machine-functions", mode) : FN.noMachineFunctions };
   } catch (e) { return { message: e.message }; }
 }
 
@@ -102,13 +102,13 @@ export function matchOf(circuitText, written, ports = null) {
   const rows = new Set();
   for (const fn of written) {
     const mine = c.functions.find((f) => nameOf(f) === nameOf(fn)) ?? (written.length === 1 && c.functions.length === 1 ? c.functions[0] : null);
-    if (!mine) return { state: "differs", text: `The circuit has no output called ${shownAs(nameOf(fn))}.` };
+    if (!mine) return { state: "differs", text: fill(FN.noOutput, { name: shownAs(nameOf(fn)) }) };
     const [a, b] = shareVariables([{ ...fn, output: "f" }, { ...mine, output: "g" }]);
     for (const row of compareFunctions(a, b).rows) rows.add(row.row);
   }
-  if (!rows.size) return { state: "matches", text: "Circuit matches the function" };
+  if (!rows.size) return { state: "matches", text: FN.matches };
   const list = [...rows].sort((a, b) => a - b);
-  return { state: "differs", text: `Circuit differs from the function at ${list.length === 1 ? "row" : "rows"} ${list.slice(0, MOST_ROWS).join(", ")}${list.length > MOST_ROWS ? ", …" : ""}` };
+  return { state: "differs", text: fill(list.length === 1 ? FN.differs.one : FN.differs.other, { rows: list.slice(0, MOST_ROWS).join(", ") + (list.length > MOST_ROWS ? ", …" : "") }) };
 }
 
 /** The files of one of the shared exports (termforms.js) for the written function, else the circuit's: { files } or { error }. */
@@ -127,9 +127,9 @@ export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(
 import { casesHtml } from "./function-cases.js";
 import { createUiSelect, hydrateSelects } from "../../shared/src/editor/ui-select.js";
 import { floatField } from "../../shared/src/editor/float-field.js";
-import { fill, W } from "./strings.js";
+import { fill, W, FN } from "./strings.js";
 
-const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["circuit", "Circuit", null], ["solver", "Algebra", solver]];
+const VIEWS = [["truth-table", FN.truthTable, truthTable], ["kmap", FN.kmap, kmap], ["circuit", FN.circuit, null], ["solver", FN.algebra, solver]];
 
 export async function mount(element, host) {
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -140,19 +140,19 @@ export async function mount(element, host) {
   const style = createUiSelect(document, { options: STYLE_NAMES, value: STYLE_NAMES[0][0], label: W.gatesLabel, extra: { class: "fe-fn-style" } });
   style.classList.add("fe-fn-style");
   const styleText = () => STYLE_NAMES.find(([v]) => v === style.value)?.[1] ?? "";
-  const build = button("Build circuit from function", () => {
+  const build = button(FN.build, () => {
     // What was written last, even before the refresh that follows it has run (the host refreshes 150 ms after a change).
     const list = host.written() ?? shownList;
     if (!list) return;
     try {
       const circuit = buildCircuit(list, { style: style.value }), gates = circuit.elements.length;
-      const said = `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${styleText()}. Undo (Ctrl+Z) brings the figure back.`;
+      const said = fill(gates === 1 ? FN.built.one : FN.built.other, { gates, style: styleText() });
       host.build(JSON.stringify(circuit), list, namesFor(host.circuit(), host.names?.()), said);
     }
-    catch (e) { host.status(`Could not build the circuit: ${e.message}`, true); }
+    catch (e) { host.status(fill(FN.buildFail, { message: e.message }), true); }
   });
   build.classList.add("fe-fn-build");
-  const follow = button("Follow the circuit", () => host.write(null));
+  const follow = button(FN.follow, () => host.write(null));
   follow.classList.add("fe-fn-follow");
   const tabs = make("span", { className: "fe-seg ts-tabs fe-fn-tabs" });
   tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", W.functionViews);
@@ -171,9 +171,9 @@ export async function mount(element, host) {
     if (!isEmpty(circuit) && circuit !== builtText) return false;
     let built;
     try { built = buildCircuit(list, { style: style.value }); }
-    catch (e) { host.write(list); host.status(`The circuit was not rebuilt: ${e.message}`, true); return true; }
+    catch (e) { host.write(list); host.status(fill(FN.notRebuilt, { message: e.message }), true); return true; }
     const gates = built.elements.length;
-    host.build(JSON.stringify(built), list, namesFor(circuit, host.names?.()), `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${styleText()}. Undo (Ctrl+Z) brings the figure back.`);
+    host.build(JSON.stringify(built), list, namesFor(circuit, host.names?.()), fill(gates === 1 ? FN.built.one : FN.built.other, { gates, style: styleText() }));
     builtText = host.circuit();
     return true;
   }
@@ -194,7 +194,7 @@ export async function mount(element, host) {
         const symbols = await pack, doc = resolveLogic(convertHandLevels(parseCircuit(text).doc, symbols), symbols), typeset = new Map();
         await typesetSvg(texNeeded(doc, symbols), typeset);
         const svg = exportSvg(doc, symbols, { typeset, preserveLevels: true });
-        if (mine === drawing) picture.replaceChildren(make("img", { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, alt: `Gate circuit of ${names}` }));
+        if (mine === drawing) picture.replaceChildren(make("img", { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, alt: fill(FN.gateCircuit, { names }) }));
       } catch (e) {
         if (mine === drawing) picture.replaceChildren(make("p", { className: "an-error", role: "alert", textContent: fill(W.noDrawing, { message: e.message }) }));
       }
