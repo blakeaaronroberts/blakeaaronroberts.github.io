@@ -3,6 +3,8 @@
 // Copy is one click, in the format of the TeX/MD switch: one setting for the whole site, kept in localStorage.
 import { iconSvg } from "./icons.js";
 import { embedStorage, storageKey } from "./embed.js";
+import { openLibrary } from "./library.js";
+import { STRINGS } from "./strings.js";
 
 let nextMenuId = 1;
 
@@ -55,6 +57,12 @@ export function outputFileName(label, kind) {
   const slug = String(label ?? "output").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "output";
   return `${slug}.${meta.extension}`;
+}
+
+/** SLIDES2 S2e: put `figure` (a record or a supplier of `{ name?, kind, source?, svg? }`) in the Slides figure library. */
+export async function saveToSlides(figure, label, { library, embed = false } = {}) {
+  const value = typeof figure === "function" ? await figure() : figure;
+  return (library ?? openLibrary({ own: embed })).put({ ...value, name: value.name || label });
 }
 
 const EXPORT_LABELS = { svg: "Download SVG", png: "Download PNG" };
@@ -130,7 +138,7 @@ function menu(doc, name, entries) {
  * `exports` lists the Export menu items (default `["svg", "png"]`); `[]` leaves out the menu.
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
-export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds, embed = false } = {}) {
+export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds, slides, embed = false } = {}) {
   const kept = () => (embed ? embedOnly(siteStorage()) : siteStorage());
   if (!output?.after || !output.ownerDocument) throw new TypeError("An output element is required.");
   const doc = output.ownerDocument;
@@ -172,6 +180,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   };
   showFormat();
   const entries = exportEntries(exportKinds);
+  if (slides) entries.push(["slides", STRINGS.saveToSlides]);
   const exportMenu = entries.length ? menu(doc, "Export output", entries) : null;
   if (exportMenu) {
     const { trigger, list } = exportMenu;
@@ -228,6 +237,12 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
     if (!item) return;
     const kind = item.dataset.outputFormat;
     try {
+      if (kind === "slides") {
+        const record = await saveToSlides(slides, currentLabel(), { embed });
+        live.textContent = STRINGS.savedToSlides.replace("{name}", record.name);
+        closeMenus(item.closest(".fe-output-menu")?.querySelector(".fe-output-icon"));
+        return;
+      }
       const { meta, value } = await resolveOutputFormat(formats, kind);
       const name = currentLabel();
       if (meta.action === "copy") {

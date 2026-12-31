@@ -1878,13 +1878,14 @@ export async function mount(root, options = {}) {
 
   const schematicOutputLabel = () => `${doc.id}-schematic${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
   /** SCH2: Copy/Export for one figure through the shared createExports; SVG and PNG come from `makeSvg` (which typesets first), LaTeX and Markdown name the PNG. */
-  const mountFigureExports = (output, name, makeSvg) => createExports({
+  const mountFigureExports = (output, name, makeSvg, slides) => createExports({
+    slides,
     svg: () => makeSvg(),
     png: async () => pngOf(await makeSvg()),
     latex: () => `\\includegraphics{${outputFileName(name(), "png").replace(/\.png$/, "")}}`,
     markdown: () => `![${doc.id}](${outputFileName(name(), "png")})`,
-  }, { ready: () => Promise.resolve(), doc: () => doc, name: () => doc.id, tool: "schematic-editor", cache: typeset }).mount(output, name);
-  mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false));
+  }, { ready: () => Promise.resolve(), doc: () => doc, name: () => doc.id, tool: "schematic-editor", cache: typeset }).mount(output, name, { embed: !!options.embed });
+  mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false), () => ({ name: doc.id, kind: "circuit", source: D.serialize(doc, pack) }));
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
