@@ -37,7 +37,7 @@ import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { S } from "./strings.js";
 import { AUTHOR_BUTTONS, installAuthoring } from "./authorui.js";
 import { bibList } from "./cite.js";
-import { imageBoxAt, setImageBox } from "./imagebox.js";
+import { imageBoxAt, setImageAlt, setImageBox } from "./imagebox.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { syncFloat } from "../../shared/src/editor/float-field.js";
 const VIEWS = [["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmap", "K-map"]];
@@ -80,6 +80,7 @@ const SPEC = {
       ${[["bold", S.bold], ["italic", S.italic], ["code", S.code]].map(([id, name]) => button(`data-format="${id}" disabled`, name)).join("")}
       ${uiSelectHtml({ label: S.style, options: STYLES.map((id) => [id, STYLE_NAMES[id]]), value: STYLES[0], attrs: { "data-style": "", disabled: "" } })}
       <label class="slides-width">${S.pictureWidth} <input class="ui-input" type="number" data-width min="20" step="10" disabled></label>
+      <label class="slides-width">${S.altText} <input class="ui-input" type="text" data-alt disabled></label>
       ${[["up", S.blockUp], ["down", S.blockDown], ["source", S.blockSource], ["remove", S.blockDelete]].map(([id, name]) => button(`data-act="${id}" disabled`, name)).join("")}
     </div>
     <div class="slides-source-wrap"><pre class="code-entry slides-hl" aria-hidden="true"></pre><textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea></div>
@@ -452,6 +453,7 @@ export async function mount(element, options = {}) {
   });
   // S2b: the picked picture's width (Marp's w:).
   const widthBox = q("[data-width]");
+  const altBox = q("[data-alt]");
   let widthSpan = null;
   function showWidth(block) {
     const lines = block ? linesOf(source.value) : [], a = lines[block?.first], b = lines[block?.last];
@@ -459,6 +461,8 @@ export async function mount(element, options = {}) {
     const box = widthSpan ? imageBoxAt(source.value, ...widthSpan) : null;
     widthBox.disabled = !box;
     widthBox.value = box?.w ?? "";
+    altBox.disabled = !box;
+    altBox.value = box?.rest ?? "";
     if (!box) widthSpan = null;
   }
   widthBox.addEventListener("change", () => {
@@ -466,6 +470,7 @@ export async function mount(element, options = {}) {
     const w = Number(widthBox.value);
     apply(setImageBox(source.value, ...widthSpan, { w: w >= 20 ? w : null }));
   });
+  altBox.addEventListener("change", () => { if (widthSpan) apply(setImageAlt(source.value, ...widthSpan, altBox.value)); });
   format.addEventListener("mousedown", (e) => { if (e.target.closest("button, [role=listbox]")) e.preventDefault(); });   // the words stay selected, and the style list is not redrawn under the press
   // Caret in the source box and no block picked: the bar formats the selected Markdown.
   const syncBar = () => { if (picked) return; FORMATS.forEach((k) => { const b = q(`[data-format="${k}"]`); b.disabled = document.activeElement !== source; tipFor(b); }); };

@@ -30,6 +30,12 @@ export function setImageBox(text, from, to, box) {
   return text.slice(0, a) + writeAlt(m[1], box) + text.slice(b);
 }
 
+/** The text with the first picture's alt words replaced; its size and place stay. */
+export function setImageAlt(text, from, to, words) {
+  const rest = String(words).replace(/[[\]\r\n]+/g, " ").replace(KEY, "$1").trim().replace(/\s+/g, " ");
+  return setImageBox(text, from, to, { rest });
+}
+
 /** The first image's box between from and to, or null. */
 export function imageBoxAt(text, from, to) {
   const m = IMG.exec(text.slice(from, to));

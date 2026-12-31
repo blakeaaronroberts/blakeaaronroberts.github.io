@@ -130,6 +130,7 @@ export const S = {
   revealOn: "Bullets appear one at a time.",
   revealOff: "Bullets appear together.",
   pictureWidth: "Picture width",
+  altText: "Alt text",
   importBib: "Import .bib",
   libTitle: "Library",
   libEmpty: "No saved figures yet.",

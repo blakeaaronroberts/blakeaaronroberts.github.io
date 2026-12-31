@@ -393,6 +393,9 @@ Bullets appear together.
 ### `S.pictureWidth`
 Picture width
 
+### `S.altText`
+Alt text
+
 ### `S.importBib`
 Import .bib
 
