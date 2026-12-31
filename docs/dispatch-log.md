@@ -1699,3 +1699,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-editor | review fixes 2,5 | SLIDES2 S2i | sonnet/low
 2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent aa0143323ee502e2f)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent ae989b573d7ebd666)
+2026-12-31 | builder-logic | strings onboarding | STR1.6-7 | sonnet/low
+2026-12-31 | builder-editor | strings onboarding | STR1.9-11 | sonnet/low
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent a6669831b8d8b0201)
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent af376ca6efed834f7)
