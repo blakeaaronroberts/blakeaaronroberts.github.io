@@ -1709,3 +1709,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-editor | strings onboarding | STR1.11-12 | sonnet/low
 2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent afd1683c01d45f0fd)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent af29f7409b5e40a9c)
+2026-12-31 | builder-editor | strings onboarding | STR1.13-14 | sonnet/low
+2026-12-31 | builder-logic | n/a | n/a | n/a | stopped (agent abd91aff3f14fbc4b)
+2026-12-31 | builder-sim | strings onboarding | STR1.15 | sonnet/low
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent ae7f0e7c8f1dc917d)
