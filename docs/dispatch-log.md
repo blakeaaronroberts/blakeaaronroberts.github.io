@@ -1686,3 +1686,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent ab706fcd259d565e2)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent aff30b77da7ca2154)
 2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent a57339cb081924bb3)
+2026-12-31 | builder-slides | alt text, library figures in (a)/(b) | SLIDES2 S2g | sonnet/low
+2026-12-31 | builder-editor | browser checks for SHELL2.6-2.10 | SHELL2 | sonnet/low
+2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent a9d7d6d769b9a5742)
+2026-12-31 | builder-editor | browser checks for TM5 | TM5 | sonnet/low
