@@ -1725,3 +1725,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a1657895036f06c44)
 2026-12-31 | builder-toys | n/a | n/a | n/a | stopped (agent ae6c42095f5c98ba2)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a1657895036f06c44)
+2026-12-31 | builder-editor | rename script-made string keys; css-split test | STR1 | sonnet/low
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a9d90fff8457ac310)
+2026-12-31 | builder-editor | 17 failing headless scenarios (fx1, timingCanvas, timingRenameUndo) | TM5 | sonnet/low
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a527dc2e4f711dbd7)
+2026-12-31 | builder-editor | Ctrl+Y on empty timing diagram; full scenario run | TM5 | sonnet/low
