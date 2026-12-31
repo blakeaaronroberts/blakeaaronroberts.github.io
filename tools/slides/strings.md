@@ -441,6 +441,9 @@ Newer version
 ### `S.libUpdate`
 Update
 
+### `S.libRenamed`
+The deck already has a different {name}, so the library copy is {as}.
+
 ### `S.libOverwrite`
 {name} was edited in this deck. Replace it with the library copy?
 

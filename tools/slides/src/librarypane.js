@@ -34,6 +34,18 @@ export const edited = (record, deck) => {
   return have !== undefined && have !== contentOf(record) && deck.taken.get(`copy:${record.kind}:${record.name}`) !== digest(have);
 };
 
+/** The first of name, name_2, ... under which every record is free, the same, or the deck's own copy from the library. */
+function freeName(deck, records) {
+  const fits = (r, name) => {
+    const have = heldAt(deck, r.kind, name);
+    return have === undefined || have === contentOf(r) || (name === r.name && deck.taken.has(`${r.kind}:${name}`));
+  };
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? records[0].name : `${records[0].name}_${n}`;
+    if (records.every((r) => fits(r, name))) return name;
+  }
+}
+
 /** Put a record's source into the deck's maps. */
 export function copyIn(record, deck) {
   if (record.kind === "svg") deck.images.set(fileOf(record.name), contentOf(record));
@@ -65,26 +77,27 @@ export function installLibrary({ box, library, key, deck, say, insert, figure, c
   /** Copy a record into the deck: { picture } or { figure, view } to write, or null (said why). */
   async function take(record) {
     const { name, kind } = record;
-    const has = holds(record, deck);
-    let out;
-    if (kind === "svg") {
-      if (!has) copyIn(record, deck);
-      out = { picture: fileOf(name), alt: name };
-    } else if (kind === "circuit") {
-      if (!has) copyIn(record, deck);
-      out = { figure: name, view: "circuit" };
-    } else {
-      // A timing diagram is drawn with its circuit: without one, its picture is inserted.
-      const circuit = deck.attached.has(name) ? null : await library.get("circuit", name);
-      if (circuit) copyIn(circuit, deck);
-      if (deck.attached.has(name)) { if (!has) copyIn(record, deck); out = { figure: name, view: "timing" }; }
-      else if (record.svg) return take({ ...record, kind: "svg" });
-      else { say(fill(S.libNoCircuit, { name })); return null; }
+    // A timing diagram is drawn with its circuit: without one, its picture is inserted.
+    const circuit = kind === "wavedrom" ? await library.get("circuit", name) : null;
+    if (kind === "wavedrom" && !circuit && !deck.attached.has(name)) {
+      if (record.svg) return take({ ...record, kind: "svg" });
+      say(fill(S.libNoCircuit, { name }));
+      return null;
     }
+    const records = circuit ? [record, circuit] : [record];
+    const as = freeName(deck, records);
+    for (const r of records) {
+      const copy = { ...r, name: as };
+      if (heldAt(deck, r.kind, as) !== undefined) continue;
+      copyIn(copy, deck);
+      // A renamed copy is the deck's own: no library figure of that name stands behind it.
+      if (as !== name) { deck.taken.delete(`${r.kind}:${as}`); deck.taken.delete(`copy:${r.kind}:${as}`); }
+    }
+    if (as !== name) say(fill(S.libRenamed, { name, as }));
     keep();
-    changed(name);
+    changed(as);
     refresh();
-    return out;
+    return kind === "svg" ? { picture: fileOf(as), alt: as } : { figure: as, view: kind === "circuit" ? "circuit" : "timing" };
   }
   async function place(record) {
     const got = await take(record);
