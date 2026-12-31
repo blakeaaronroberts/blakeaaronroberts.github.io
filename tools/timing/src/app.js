@@ -122,7 +122,8 @@ export function mount(root, {
     png: async () => pngBlob(timingOutputSvg()),
   };
   // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
-  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats });
+  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats, embed: !siteLinks,
+    slides: () => ({ name: stem(), kind: "wavedrom", source: tidy(toWaveDrom(value)), svg: svgText() }) });
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
