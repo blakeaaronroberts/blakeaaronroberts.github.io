@@ -23,6 +23,8 @@ Step 4 built on str1-4: doc-generator and requirements onboarded. Left in code: 
 
 Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its page (positional, rounding, fixed point, IEEE 754) wait for step 7.
 
+Step 10 built on str10: Timing Diagram strings in tools/timing/strings.md, text unchanged; ux2t3 test now expects STR.label. Left in code: parse and thrown errors, key names, exported text, tool meta name.
+
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
 - Documents in top-level `strings/`.
