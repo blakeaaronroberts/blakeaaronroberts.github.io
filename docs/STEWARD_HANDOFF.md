@@ -180,8 +180,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | REVFIX-L | REVIEW-0730 items 3-4. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
 | REVFIX-E | REVIEW-0730 items 1-2. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
 | SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f. | S2a merged, live 2026-12-30; S2b next. New strings unapproved. [Detail](batches/SLIDES2.md) | 2026-12-30 |
-| BDARROW | Block Diagram open-arrow bugs left from the merge 2 review; builder-editor. | Review stop: bdarrow ac97123b. System view name crossing fixed (check 61). Finding 10 open (shared/design/read.js, out of scope). No new strings. | 2026-12-30 |
-| CHECKRUN | Full browser run on main after UXFB1a and S2a; local-runner, edits nothing. | In progress. | 2026-12-30 |
+| BDARROW | Block Diagram open-arrow names in the system view. | Merged, pushed, live 2026-12-30. | 2026-12-30 |
+| CHECKRUN | Full browser run on main. | Done 2026-12-30: 57 pass, 0 fail, 29 skipped. | 2026-12-30 |
 | UXFB1a | Shell: slim icon strip, content-fit panes, slimmer top bar. | Merged, pushed, live 2026-12-30; Blake verifies live. [Detail](batches/UXFB1.md) | 2026-12-30 |
 | CW1 | Conway: a panable, wrapping world with floating navigation and no native scrollbars. | CW1.4 merged; deployment requested. Strings unapproved: see batch file. [Detail](batches/CW1.md) | 2026-12-03 |
 | E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | Plan approved 2026-12-03 (D1-D5 as recommended); E2.1 tokens merged; E2.2 merged, look approved; E2.3 (frame.js, --ui-top, compact toy navbar) merged; E2.3b redone, merged and pushed (61d37f6; look unchecked). [Detail](batches/E2.md) | 2026-12-02 |
