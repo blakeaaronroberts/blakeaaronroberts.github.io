@@ -39,6 +39,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const pct = (a, b) => `${Math.round((a / b) * 1e5) / 1e3}%`;
 const menuKey = (v) => (/^[xzhlud]$/.test(v) ? v.toUpperCase() : v);
 
+/** A part that hides while it has the focus drops it to the page, out of reach of the pane's keys: move it first. */
+export function keepKeys(active, hiding, to) {
+  if (active && hiding.some((el) => el?.contains(active))) to?.focus({ preventScroll: true });
+}
+
 export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], driven = () => [], renameNode = null, linked = null, typesetNames = null, onStep = null }) {
   const life = lifetime();   // the document listener below; destroy() gives it back
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
@@ -121,6 +126,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   function update() {
     const v = value(), g = geometry();
     const lanes = g && v.signal.length ? editableLanes(v) : [];
+    if (!g || !v.signal.length) keepKeys(document.activeElement, [grid, strip, arrowStripEl], addBtn);
     grid.hidden = !g || !v.signal.length;
     if (grid.hidden) { rows.innerHTML = ""; gripsEl.innerHTML = ""; grips = []; syncNames(); grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); syncArrows(); return syncButtons(); }
     const n = charCount(v);
