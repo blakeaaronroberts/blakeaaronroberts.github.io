@@ -18,6 +18,8 @@
 @media (max-width: 767.98px) { .slides-work { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 18rem 18rem; } .slides-preview { grid-column: 1; grid-row: 2; } .slides-source-wrap { grid-column: 1; grid-row: 3; } }
 .slides-figures { background: var(--role-raised); border-radius: var(--ui-r-md); padding: .4rem .6rem; }
 .slides-figures[hidden] { display: none; }
+.slides-newer { border: 1px solid var(--role-accent, currentColor); border-radius: var(--ui-r-md); padding: 0 .3rem; font-size: .75rem; }
+.slides-newer[hidden] { display: none; }
 .slides-figures-title { font-size: .9rem; margin: 0 0 .3rem; }
 .slides-figure-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
 .slides-figures .fe-btn { padding: 0 .6rem; font-size: .8rem; cursor: pointer; }

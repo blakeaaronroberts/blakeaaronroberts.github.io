@@ -17,6 +17,8 @@ import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
+import { openLibrary } from "../../shared/src/library.js";
+import { installLibrary } from "./librarypane.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { themeEdit } from "./themes.js";
 import { addBox } from "./boxes.js";
@@ -66,7 +68,7 @@ const SPEC = {
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}${AUTHOR_BUTTONS.map(([id, name]) => button(`data-author="${id}"`, name)).join("")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}${attach(esc(S.importBib), "data-bib", ".bib", "")}</div>` },
-    { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" data-figures hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
+    { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" data-figures hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-library"><h2 class="slides-figures-title">${S.libTitle}</h2><p data-lib-empty>${S.libEmpty}</p><ul class="slides-figure-list"></ul></div>` },
     { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
   groups: TOOLBAR,
@@ -198,6 +200,14 @@ export async function mount(element, options = {}) {
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
   let figs = null, layouts = [], blocked = 0, notice = "";
+  const taken = new Map(), deckMaps = { attached, waves, images, taken };   // S2d: `taken` is the library hash of what the deck took
+  const lib = installLibrary({
+    box: q(".slides-library"), library: openLibrary({ own: off }), key: own(options.storage?.draft ?? DRAFT), deck: deckMaps,
+    say: (m) => { status.textContent = m; },
+    insert: (t) => applyToBox(insertAt(source.selectionStart ?? source.value.length, t)),
+    figure: (name, view) => applyToBox(insertFigure(source.value, source.selectionStart ?? source.value.length, refOfForm({ source: name, view, output: "", frame: "", code: false }), { caption: false })),
+    changed: (name) => { invalidate(drawn, name); update(); },
+  });
   let pack = null, last = null;
 
   async function drawCircuit(name) {
@@ -290,7 +300,7 @@ export async function mount(element, options = {}) {
     figBox.hidden = !items.length;
     figList.replaceChildren(...items.map(({ ref, key, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
-      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <label class="slides-check" data-as-code><input type="checkbox"> ${S.showAsCode}</label> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
+      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <label class="slides-check" data-as-code><input type="checkbox"> ${S.showAsCode}</label> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button> <button type="button" class="btn fe-btn" data-lib-save>${S.libSave}</button>`;
       li.querySelector("[data-svg]").hidden = li.querySelector("[data-png]").hidden = !svg;
       const codable = ["timing", "circuit"].includes(ref.show.view), box = li.querySelector("[data-as-code]");
       box.hidden = !codable; box.querySelector("input").checked = ref.as === "code";
@@ -298,6 +308,12 @@ export async function mount(element, options = {}) {
       li.querySelector("[data-edit]").hidden = !hasSource(ref.source);
       li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
       li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
+      li.querySelector("[data-lib-save]").hidden = !hasSource(ref.source);
+      li.querySelector("[data-lib-save]").addEventListener("click", async () => {
+        const circuit = await circuitText(ref.source), wave = waves.get(ref.source), shot = drawn.get(key)?.svg ?? "";
+        await lib.save(ref.source, "circuit", circuit, ref.show.view === "circuit" ? shot : "");
+        if (ref.show.view === "timing" && wave !== undefined) await lib.save(ref.source, "wavedrom", wave, shot);
+      });
       // Formats are read from the drawing at click time, so they follow the figure as drawn now.
       mountOutputActions(li, { label: stem, formats: figureFormats(ref, stem, () => drawn.get(key)?.svg ?? null, rasterOf) });
       li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
@@ -512,6 +528,7 @@ export async function mount(element, options = {}) {
     const into = kindOfJson(content) === "wavedrom" ? waves : attached;
     for (const key of namesOf(name)) into.set(key, content);
     invalidate(drawn, name);   // M2.6: only the blocks that name this source are drawn again
+    lib.keep(); lib.refresh();
   }
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
@@ -525,6 +542,7 @@ export async function mount(element, options = {}) {
         if (removed) { notice = `Removed location and camera data from ${file.name}.`; status.textContent = notice; }
       } catch (e) { status.textContent = fill(S.notAdded, { name: file.name, error: e.message }); return; }
     } else images.set(file.name, await dataUrl(file, type));
+    lib.keep();
     if (insert) {
       const at = source.selectionStart ?? source.value.length;
       source.setRangeText(`![${file.name.replace(/\.[^.]+$/, "")}](${file.name})`, at, source.selectionEnd ?? at, "end");
@@ -749,11 +767,12 @@ export async function mount(element, options = {}) {
   async function useDeck(d, from) {
     closeEditor();
     canvas.abandon(); canvas.select(null); history.clear();
-    attached.clear(); waves.clear(); images.clear(); drawn.clear();
+    attached.clear(); waves.clear(); images.clear(); drawn.clear(); taken.clear();
     for (const [n, t] of d.circuits) for (const k of namesOf(n)) attached.set(k, t);
     for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
     for (const [n, u] of d.images) images.set(n, u);
     project = d.project ?? null;
+    lib.keep(); lib.refresh();
     setBib(d.bib ?? "");
     source.value = committed = d.markdown; store.set(source.value);
     historyState();
@@ -809,6 +828,7 @@ export async function mount(element, options = {}) {
   function setSource(name, kind, content) {
     for (const k of namesOf(name)) (kind === "wavedrom" ? waves : attached).set(k, content);
     invalidate(drawn, name);
+    lib.keep();
     clearTimeout(pushTimer); pushTimer = setTimeout(update, 250);
   }
   /** Mounted with the circuit to open, so the Workbench's start dialog never shows; later sources go in by load(). */
@@ -914,6 +934,10 @@ export async function mount(element, options = {}) {
   placeFileCommands(element);
   panes.railShow();
   historyState();
+  // S2d: the attached files and pictures of the draft come back; a host's own text brings its own.
+  if (options.initial?.text === undefined) await lib.restore();
+  lib.refresh();
+  q(".slides-library").addEventListener("pointerenter", () => lib.refresh());   // another tab may have saved a figure
   await update();
 
   return { print, present, openEditor, closeEditor, deckState, exportText, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
