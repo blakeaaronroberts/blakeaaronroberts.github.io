@@ -40,3 +40,5 @@ Step 9 built on str1e 9d76df6a: FSM editor strings in tools/fsm-editor/strings.m
 
 Steps 11, 12 built on str11 (ae3acdd7, c3fa6dd6), text unchanged. Left in code: project-name prompt, ids, data attributes, LaTeX, thrown errors; other schematic src files literals are in the strings.json allow list (step 13). Script-extracted, so some slot names in strings.md are odd (e.g. {e6}) and some keys hold data-like text.
 Steps 6 and 7 built on str1l: analyzer and shared logic (`tools/shared/src/logic/strings.md`) onboarded. Left in code: engine errors, generated Markdown/LaTeX/CSV/Verilog text (two literals on the shared allow list).
+
+Toys step built on strtoys2: Still Point, Playbench, Resonance Studio, History, Orbit Loom strings in assets/js/toys/<toy>/, text unchanged; scripts moved there. Left: Conway (inline script), Aftercurrent (assets/js/aftercurrent*.js), static labels in toy qmd markup, thrown noise-color error, Orbit equation notation.
