@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { mergedChecks } from "./checks-merged.js";
+import { tm5Checks } from "./checks-tm5.js";
 import { PAGES, open, ready, tab } from "./lib.js";
 
 const ADDER = "?open=examples/full-adder-levels.json";
@@ -1032,3 +1033,4 @@ export const checks = {
   }],
 };
 Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));
+Object.assign(checks, tm5Checks({ one, wait, rail }));

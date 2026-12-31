@@ -151,7 +151,7 @@ flowchart LR
 ```
 
 - Every edit is a pure function on the value (`model.js`); undo is the shared `history.js`; every edit is one Undo step and a
-  load clears the history.
+  load clears the history (except Use this source in the Workbench dock, which is one Undo step).
 - **Size is a layout input** (`fit.js`): steps and lanes are re-spaced to the window, text keeps its size, lines keep their
   weight. Steps narrow to 40% of natural width and lanes to 60% of height; below that the view scrolls.
 - **Calculated cells.** A cell filled from the schematic's frames or from "Calculate timing" is marked calculated
