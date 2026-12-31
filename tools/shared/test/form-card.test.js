@@ -20,3 +20,9 @@ Deno.test("DOCSTYLE: one shared sticky chip panel, static on narrow layouts", ()
   assert(/\.ui-chips\.is-sticky \{[^}]*position: sticky/.test(css), "sticky");
   assert(/\[data-fit="narrow"\] \.ui-chips\.is-sticky \{[^}]*position: static/.test(css), "narrow static");
 });
+
+Deno.test("DGFIX: no background shorthand on selects, so the arrow image survives (base and hover)", () => {
+  const rule = (text, start) => { const i = text.indexOf(start); assert(i >= 0, start); return text.slice(i, text.indexOf("}", i)); };
+  for (const r of [rule(css, ".ui-form .ui-select, "), rule(rd("../ui.css"), ".ui-field:hover, .ui-input:hover, .ui-select:hover")])
+    assert(!/[\s{;]background\s*:/.test(r) && /background-color\s*:/.test(r), r);
+});

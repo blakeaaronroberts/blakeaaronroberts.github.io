@@ -25,7 +25,7 @@
 .ui-form .ui-input:hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
 .ui-form .ui-input:focus { background: var(--role-raised); outline: 2px solid var(--role-focus); outline-offset: 0; }
 .ui-form .ui-input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 var(--role-problem); }
-.ui-form .ui-select, .ui-form .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); min-height: var(--ui-h); }
+.ui-form .ui-select, .ui-form .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background-color: var(--role-sunken); min-height: var(--ui-h); }
 
 /* chip panel: a surface bar, a small-caps head on its own line, word chips below; groups spaced, no dividers */
 .ui-chips { display: flex; flex-wrap: wrap; gap: var(--ui-s2); align-items: center; padding: var(--ui-s3); background: var(--role-surface); border-radius: var(--ui-r-lg); }
