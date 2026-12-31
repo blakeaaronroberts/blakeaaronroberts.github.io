@@ -10,6 +10,7 @@ import { formsOf } from "../../../shared/src/logic/forms.js";
 import { portLabels } from "../../../shared/src/portlabels.js";
 import { readMachine } from "../../../shared/src/logic/machine.js";
 import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
+import { S, fill, plural } from "./strings.js";
 
 /**
  * L1.4, L5.5: opened files that are all `function/0.1` (one per file, or an array in a file) as one `output = expression`
@@ -34,18 +35,16 @@ export function linesOfFunctionFiles(texts) {
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
 
-const STORAGE = { d_flipflop: "D flip-flop", d_flipflop_sr: "D flip-flop with set and reset", jk_flipflop: "JK flip-flop", t_flipflop: "T flip-flop" };
-
 /** The plain message for a circuit that stores state (WB1.1), or null when the analysis has no such reason. */
 export function sequentialMessage(r, mode = null) {
   const why = r?.verdict?.reasons?.find((x) => x.kind === "sequential");
   if (!why) return null;
   const type = r.circuit?.elements?.find((e) => e.id === why.element)?.type;
-  const named = type ? (STORAGE[type] ?? type.replace(/_/g, " ")) : "storage element";
-  const what = `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named})`;
+  const named = type ? (S.storage[type] ?? type.replace(/_/g, " ")) : S.storageElement;
+  const what = fill(S.storesState, { element: why.element ?? S.anElement, article: /^[aeiou]/i.test(named) ? "an" : "a", named });
   // EMB1.7: in a domain Workbench `mode` is set (the mode the Workbench passes, as figures.js reads it): a next step, not "has no truth table".
-  if (mode === "combinational") return "This circuit stores state. Switch to Sequential to see its state and outputs.";
-  const stores = mode ? `${what}.` : `${what}, so it has no truth table.`;
+  if (mode === "combinational") return S.switchSequential;
+  const stores = mode ? `${what}.` : fill(S.noTruthTable, { what });
   return r.machine?.refusal ? `${stores} ${r.machine.refusal}` : stores;
 }
 
@@ -54,8 +53,8 @@ export function machineOnlyMessage(r, mode = null) {
   const stores = sequentialMessage(r, mode);
   if (stores) return stores;
   if (mode === "combinational") return null;   // EMB1.7: the State machine part is not drawn in Combinational
-  if (mode) return "Add a flip-flop in the Schematic to start a state machine.";
-  return "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table.";
+  if (mode) return S.addFlipFlop;
+  return S.noState;
 }
 
 /** What the text is: a circuit (JSON) or lines of `output = expression`. */
@@ -69,12 +68,12 @@ const TABLE_LINE = /^([^=(]+?)\s*\(([^)]*)\)\s*=\s*([01Xx\-\s]+)$/;
 /** Read a table line's inputs and digits: { variables, table } or { error }. */
 function readTable(inputs, digits, cap) {
   const variables = inputs.split(/[\s,]+/).filter(Boolean), table = digits.replace(/\s/g, "").replace(/x/gi, "-");
-  if (!variables.length) return { error: "list the inputs in brackets, for example  Y(A, B) = 01X0 ." };
+  if (!variables.length) return { error: S.listInputs };
   const bad = variables.find((v) => !isVariableName(v));
-  if (bad) return { error: `"${bad}" is not an input name: use a letter, then digits if you like (A, B, X1).` };
-  if (new Set(variables).size !== variables.length) return { error: "two inputs have the same name." };
-  if (variables.length > cap) return { error: `${variables.length} inputs is too many: this tool takes at most ${cap}.` };
-  if (table.length !== 1 << variables.length) return { error: `${variables.length} input${variables.length === 1 ? " needs" : "s need"} ${1 << variables.length} table digits; there are ${table.length}.` };
+  if (bad) return { error: fill(S.badInput, { name: bad }) };
+  if (new Set(variables).size !== variables.length) return { error: S.sameName };
+  if (variables.length > cap) return { error: fill(S.tooManyInputs, { n: variables.length, max: cap }) };
+  if (table.length !== 1 << variables.length) return { error: plural(S.tableDigits, variables.length, { digits: 1 << variables.length, length: table.length }) };
   return { variables, table };
 }
 
@@ -110,10 +109,10 @@ const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.
 
 function fromCircuit(text, cap, start) {
   let circuit;
-  try { circuit = JSON.parse(text); } catch (e) { return { mode: "circuit", error: `This is not valid JSON: ${e.message}` }; }
-  if (!circuit || typeof circuit !== "object" || !Array.isArray(circuit.elements)) return { mode: "circuit", error: "This is JSON, but not a circuit (it needs an \"elements\" list)." };
+  try { circuit = JSON.parse(text); } catch (e) { return { mode: "circuit", error: fill(S.badJson, { message: e.message }) }; }
+  if (!circuit || typeof circuit !== "object" || !Array.isArray(circuit.elements)) return { mode: "circuit", error: S.notCircuit };
   let r;
-  try { r = circuitToFunctions(circuit); } catch (e) { return { mode: "circuit", error: `The circuit could not be analyzed: ${e.message}` }; }
+  try { r = circuitToFunctions(circuit); } catch (e) { return { mode: "circuit", error: fill(S.failed, { message: e.message }) }; }
   const reasons = reasonsText(r.verdict.reasons);
   const undecided = reasons.some((x) => x.kind === "not_simulated");
   const sequential = reasons.some((x) => x.kind === "sequential");
@@ -146,18 +145,18 @@ function fromExpressions(text, cap) {
     const t = TABLE_LINE.exec(line);
     if (t && OUTPUT_NAME.test(t[1])) {
       const read = readTable(t[2], t[3], cap);
-      if (read.error) return { mode: "expressions", error: `Line ${i + 1}: ${read.error}` };
+      if (read.error) return { mode: "expressions", error: fill(S.line, { n: i + 1 }) + read.error };
       parsed.push({ name: t[1], ...read });
       continue;
     }
     const m = /^([^=]+?)\s*=\s*(.+)$/.exec(line);
-    if (!m) return { mode: "expressions", error: `Line ${i + 1}: write each line as  name = expression  (for example  Y = A'B + C).` };
+    if (!m) return { mode: "expressions", error: fill(S.line, { n: i + 1 }) + S.writeLine };
     const name = m[1].trim();
-    if (!OUTPUT_NAME.test(name)) return { mode: "expressions", error: `Line ${i + 1}: "${name}" is not an output name (letters, digits and _, optionally with [n]).` };
-    try { parsed.push({ name, text: m[2], expr: parse(m[2]) }); } catch (e) { return { mode: "expressions", error: `Line ${i + 1}: ${e.message}` }; }
+    if (!OUTPUT_NAME.test(name)) return { mode: "expressions", error: fill(S.line, { n: i + 1 }) + fill(S.badOutput, { name }) };
+    try { parsed.push({ name, text: m[2], expr: parse(m[2]) }); } catch (e) { return { mode: "expressions", error: fill(S.line, { n: i + 1 }) + e.message }; }
   }
   const variables = [...new Set(parsed.flatMap((p) => p.variables ?? variablesOf(p.expr)))].sort(compareNames);
-  if (variables.length > cap) return { mode: "expressions", error: `These expressions use ${variables.length} inputs; this tool takes at most ${cap}.` };
+  if (variables.length > cap) return { mode: "expressions", error: fill(S.usesInputs, { n: variables.length, max: cap }) };
   const functions = parsed.map((p) => fromTable({ id: p.name, output: p.name, variables, table: p.table ? tableOver(p.table, p.variables, variables) : truthTable(p.expr, variables), expression: p.text }));
   return {
     mode: "expressions", title: "", cap,
