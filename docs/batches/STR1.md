@@ -33,3 +33,5 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 - Decision (Blake, 2026-12-13): preset outline titles and hints in Doc Generator also become editable strings (follow-up step).
 
 - Decision (Blake, 2026-12-13): strings documents move next to their modules (tools/<module>/strings.md) so builders stay inside their role paths; the role-path guard is unchanged.
+
+Steps 6 and 7 built on str1l: analyzer and shared logic (`tools/shared/src/logic/strings.md`) onboarded. Left in code: engine errors, generated Markdown/LaTeX/CSV/Verilog text (two literals on the shared allow list).
