@@ -565,6 +565,39 @@ export const checks = {
     t.ok(shown === "200" && /w:320/.test(await md()), `slides: width box showed "${shown}", deck is ${JSON.stringify(await md())}`);
     t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
   }],
+  54: ["Slides: a deck figure is saved to the library, attached files and pictures stay after a reload, and a changed library figure is updated only on request (SLIDES2 S2d)", async (t) => {
+    const BOX = "textarea.slides-source", page = await open(t.browser, `${t.base}tools/slides/`);
+    const md = () => page.inputValue(BOX), lib = ".slides-library";
+    const show = async (id) => { const b = page.locator(`${rail(id)}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); } };
+    const circuit = fs.readFileSync(new URL("../../tools/schematic-editor/examples/full-adder.json", import.meta.url));
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+    await page.fill(BOX, "# One"); await wait(page, 900);
+    await show("insert");
+    await page.setInputFiles("[data-circuit]", { name: "mine.json", mimeType: "application/json", buffer: circuit }); await wait(page, 500);
+    await page.setInputFiles("[data-images]", { name: "dot.png", mimeType: "image/png", buffer: png }); await wait(page, 500);
+    await page.fill(BOX, "# One\n\n```figure\nsource: mine\nshow: circuit\n```\n\n![A](dot.png)"); await wait(page, 4000);
+    await show("figures");
+    await page.click("[data-figures] [data-lib-save]"); await wait(page, 1500);
+    t.ok((await page.locator(`${lib} li`).count()) === 1, "slides: the saved figure is listed in the library");
+    await page.reload(); await ready(page); await wait(page, 4000);
+    const frame = await (await page.$("iframe.slides-preview")).contentFrame();
+    const drawn = await frame.locator('img[src^="data:image/svg+xml"]').count(), dots = await frame.locator('img[src^="data:image/png"]').count();
+    t.ok(drawn >= 1 && dots >= 1, `slides: after a reload ${drawn} circuit and ${dots} picture drawn`);
+    await show("figures");
+    t.ok(!(await page.locator(`${lib} [data-lib-update]:visible`).count()), "slides: no badge for an unchanged figure");
+    await page.evaluate(async (base) => {
+      const { openLibrary } = await import(`${base}tools/shared/src/library.js`), l = openLibrary(), r = await l.get("circuit", "mine");
+      await l.put({ ...r, source: `${r.source}\n` });
+    }, t.base);
+    await page.hover(lib); await wait(page, 700);
+    const before = await md();
+    t.ok((await page.locator(`${lib} [data-newer]:visible`).count()) === 1, "slides: a newer library figure shows its badge");
+    await page.click(`${lib} [data-lib-update]`); await wait(page, 1500);
+    t.ok(!(await page.locator(`${lib} [data-newer]:visible`).count()) && (await md()) === before, "slides: Update clears the badge and leaves the text");
+    await page.fill(BOX, "# Two"); await wait(page, 900); await page.click(`${lib} [data-lib-insert]`); await wait(page, 1500);
+    t.ok(/```figure\nsource: mine/.test(await md()), `slides: Insert writes a figure block: ${JSON.stringify(await md())}`);
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
+  }],
   38: ["Block Diagram: an open arrow's interface follows its free end's name; at an outside block it can be made", (t) => diagrams(t, async (d, id) => {
     const type = async (field, text) => { const f = d.page.locator(`[data-field="${field}"]:visible`).first(); await f.fill(text); await f.press("Enter"); await wait(d.page); };
     const act = async (action) => { await d.page.locator(`[data-action="${action}"]:visible`).first().click(); await wait(d.page); };
