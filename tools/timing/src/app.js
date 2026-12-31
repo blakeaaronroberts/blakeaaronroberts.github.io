@@ -428,7 +428,7 @@ export function mount(root, {
     }
     if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name), calculated: nd.driven }); commit(v, "Added every node."); }
     if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
-    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
+    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); (docked ? commit : load)(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
     if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), `${stem()}.json`); say(`Saved WaveDrom source as ${stem()}.json.`); }
