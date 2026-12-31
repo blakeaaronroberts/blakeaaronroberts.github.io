@@ -231,10 +231,11 @@ function problems(e) {
 
 /* ---- Marp deck ---------------------------------------------------------- */
 /* Same length as the input, with code, comments and styles blanked out. */
+const blank = (m) => m.replace(/[^\n]/g, "\0");
+const FENCE = /^( {0,3}|\s*[-*+] +)(`{3,}|~{3,})[^\n]*\n[^]*?(?:^\s*\2[`~]*[ \t]*$|(?![^]))/gm;
 function mask(src) {
-  const blank = (m) => m.replace(/[^\n]/g, "\0");
   return src
-    .replace(/^( {0,3}|\s*[-*+] +)(`{3,}|~{3,})[^\n]*\n[^]*?(?:^\s*\2[`~]*[ \t]*$|(?![^]))/gm, blank)
+    .replace(FENCE, blank)
     .replace(/<!--[^]*?-->|<style\b[^]*?<\/style>|<script\b[^]*?<\/script>/gi, blank)
     .replace(/(`+)(?!`)[^\0]*?[^`\0]\1(?!`)/g, blank);
 }
@@ -269,7 +270,7 @@ function build(deck, bibText) {
 
   /* 1. Take the old reference slides and old link lines out. */
   const m0 = mask(src), starts = slideStarts(src).concat(src.length + 1);
-  const isRef = (s) => /<!--[^]*?_class:[^\n]*\breferences\b[^]*?-->/.test(s);
+  const isRef = (s) => /<!--[^]*?_class:[^\n]*\breferences\b[^]*?-->/.test(s.replace(FENCE, blank).replace(/(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g, blank));
   /* A generated link points a reference slide from a cited key; any other #n link is the user's own. */
   const cited = new Set([...m0.matchAll(CITE)].filter((c) => c[4] !== undefined).map((c) => c[4].toLowerCase()));
   const generated = (d) => /^#\d+$/.test(d[2]) && (lower.has(d[1].toLowerCase()) || cited.has(d[1].toLowerCase()));
