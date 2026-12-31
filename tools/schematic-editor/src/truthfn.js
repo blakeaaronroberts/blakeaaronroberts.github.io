@@ -9,13 +9,13 @@ import { shareVariables } from "../../shared/src/logic/build.js";
 export function functionsFromRows(rows, inputs) {
   const [head, ...body] = rows, outs = head.length - inputs;
   if (inputs < 1 || outs < 1) return { error: TRUTH.theTableNeedsAtLeast };
-  if (body.length !== 2 ** inputs) return { error: fill(TRUTH.inputsNeedRowsTheTable, { inputs, inputs2: 2 ** inputs, count: body.length }) };
+  if (body.length !== 2 ** inputs) return { error: fill(TRUTH.inputsNeedRowsTheTable, { inputs, rows: 2 ** inputs, count: body.length }) };
   const tables = head.slice(inputs).map(() => "");
   for (const [k, row] of body.entries()) {
     for (let i = 0; i < inputs; i++) if (row[i] !== String((k >> (inputs - 1 - i)) & 1)) return { error: fill(TRUTH.rowIsOutOfOrder, { row: k + 1 }) };
     for (let j = 0; j < outs; j++) {
       const v = String(row[inputs + j] ?? "").toUpperCase();
-      if (!/^[01X-]$/.test(v)) return { error: fill(TRUTH.rowIsNot01, { row: k + 1, value: head[inputs + j], value2: row[inputs + j] ?? "" }) };
+      if (!/^[01X-]$/.test(v)) return { error: fill(TRUTH.rowIsNot01, { row: k + 1, column: head[inputs + j], value: row[inputs + j] ?? "" }) };
       tables[j] += v === "X" ? "-" : v;
     }
   }

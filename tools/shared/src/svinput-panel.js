@@ -46,7 +46,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
   const problems = el("ol", { className: "svin-problems" });
   const loadButton = button(SVINPUT.loadModule, () => run());
 
-  const note = el("p", { className: "svin-hint", textContent: noteText ?? fill(SVINPUT.theImportRunsInThis, { MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }) });
+  const note = el("p", { className: "svin-hint", textContent: noteText ?? fill(SVINPUT.importRunsLocally, { MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }) });
   const root = el("div", { className: "svin" }, note,
     el("div", { className: "svin-bar" }, openButton, fileInput, whichLabel, el("label", {}, SVINPUT.topModule, topSelect)),
     text, el("div", { className: "svin-bar" }, loadButton), engine, stored, status, problems);
@@ -87,7 +87,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     if (e.kind === "download") {
       const whole = e.totalAll > 0 && e.doneAll >= e.totalAll;
       progress.value = e.totalAll ? e.doneAll / e.totalAll : 0;
-      engineText.textContent = whole ? SVINPUT.preparingTheSynthesisEngine : fill(SVINPUT.downloadingTheSynthesisEngineOf, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
+      engineText.textContent = whole ? SVINPUT.preparingTheSynthesisEngine : fill(SVINPUT.downloadingEngine, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
     } else if (e.kind === "cache") {
       stored.hidden = false;
       if (e.state === "hit") { progress.removeAttribute("value"); engineText.textContent = SVINPUT.preparingTheSynthesisEngine; }
@@ -102,7 +102,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     return new Promise((resolve) => {
       engine.hidden = false;
       progress.value = 0;
-      engineText.textContent = fill(SVINPUT.theSynthesisEngineIsMB, { e6: Math.round(bytes / 1e6) });
+      engineText.textContent = fill(SVINPUT.enginePrompt, { size: Math.round(bytes / 1e6) });
       yes.hidden = no.hidden = false;
       const answer = (ok) => { yes.hidden = no.hidden = true; yes.onclick = no.onclick = null; resolve(ok); };
       yes.onclick = () => answer(true);
@@ -141,10 +141,10 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     if (r.kind === "refused" || r.kind === "import") onRefused(r);   // the host takes down what it showed for an earlier module
     if (r.kind === "cancel") say(SVINPUT.theImportWasCancelled);
     else if (r.kind === "input") { problems.replaceChildren(); say(r.problems[0].message, true); }
-    else if (r.kind === "engine") say(fill(SVINPUT.theSynthesisEngineCouldNot, { message: reasonOf(r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message))) }), true);
-    else if (r.kind === "top") { fillTops(r.tops, null); say(SVINPUT.moreThanOneModuleCould, true); }
-    else if (r.sequential) say(SVINPUT.refusedThisIsASequential, true);
-    else if (r.kind === "refused") say(SVINPUT.refusedThisModuleIsNot, true);
+    else if (r.kind === "engine") say(fill(SVINPUT.engineLoadFailed, { message: reasonOf(r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message))) }), true);
+    else if (r.kind === "top") { fillTops(r.tops, null); say(SVINPUT.chooseTopModule, true); }
+    else if (r.sequential) say(SVINPUT.refusedSequential, true);
+    else if (r.kind === "refused") say(SVINPUT.refusedNotCombinational, true);
     else say(fill(SVINPUT.nothingWasLoaded, { count: plural(r.problems.length, "problem") }), true);
   }
 
@@ -152,7 +152,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     const list = [...chosen];
     if (!list.length) return;
     const big = list.find((f) => f.size > MAX_INPUT_BYTES);
-    if (big) { say(fill(SVINPUT.isTooLargeKBAnd, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
+    if (big) { say(fill(SVINPUT.tooLarge, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
     files = await Promise.all(list.map(async (f) => ({ name: f.name, text: await f.text() })));
     current = 0;
     text.value = files[0].text;

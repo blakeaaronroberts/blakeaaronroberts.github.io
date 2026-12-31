@@ -6,7 +6,7 @@ export async function sendToTiming(text, { mountTiming, show, say }) {
   if (typeof text !== "string" || !text.trim()) { say(SENDTIMING.noTraceToSendRun, true); return false; }
   try {
     const timing = await mountTiming();
-    if (!timing) { say(SENDTIMING.theTimingDiagramIsNot, true); return false; }
+    if (!timing) { say(SENDTIMING.timingDiagramUnavailable, true); return false; }
     timing.load("trace", text);
   } catch (e) { say(fill(SENDTIMING.couldNotSendToTiming, { message: e.message }), true); return false; }
   show("timing");

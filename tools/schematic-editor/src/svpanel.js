@@ -80,7 +80,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     el.file.value = "";
     if (!chosen.length) return;
     const big = chosen.find((f) => f.size > MAX_INPUT_BYTES);
-    if (big) { say(fill(SVPANEL.isTooLargeKBAnd, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
+    if (big) { say(fill(SVPANEL.tooLarge, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
     state.files = await Promise.all(chosen.map(async (f) => ({ name: f.name, text: await f.text() })));
     state.current = 0;
     el.text.value = state.files[0].text;
@@ -118,7 +118,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     if (e.kind === "download") {
       const whole = e.totalAll > 0 && e.doneAll >= e.totalAll;
       el.progress.value = e.totalAll ? e.doneAll / e.totalAll : 0;
-      el.engineText.textContent = whole ? SVPANEL.preparingTheSynthesisEngine : fill(SVPANEL.downloadingTheSynthesisEngineOf, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
+      el.engineText.textContent = whole ? SVPANEL.preparingTheSynthesisEngine : fill(SVPANEL.downloadingEngine, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
     } else if (e.kind === "cache") {
       el.stored.hidden = false;   // the engine is kept in this browser (F22.1c-3)
       if (e.state === "hit") { el.progress.removeAttribute("value"); el.engineText.textContent = SVPANEL.preparingTheSynthesisEngine; }   // from the cache: nothing downloads
@@ -133,7 +133,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     return new Promise((resolve) => {
       el.engine.hidden = false;
       el.progress.value = 0;
-      el.engineText.textContent = fill(SVPANEL.theSynthesisEngineIsMB, { e6: Math.round(bytes / 1e6) });
+      el.engineText.textContent = fill(SVPANEL.enginePrompt, { size: Math.round(bytes / 1e6) });
       el.askYes.hidden = el.askNo.hidden = false;
       const answer = (yes) => { el.askYes.hidden = el.askNo.hidden = true; el.askYes.onclick = el.askNo.onclick = null; resolve(yes); };
       el.askYes.onclick = () => answer(true);
@@ -163,17 +163,17 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
       const cancelled = r.problems.find((p) => p.construct === "cancel");
       const engineProblem = r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message));
       if (cancelled) say(SVPANEL.theImportWasCancelled);
-      else if (engineProblem) say(fill(SVPANEL.theSynthesisEngineCouldNot, { engineProblem: reasonOf(engineProblem) }), true);
-      else if (tops.length) { fillTops(tops, null); say(SVPANEL.moreThanOneModuleCould, true); }
-      else say(fill(SVPANEL.problemNothingWasImported, { count: r.problems.length, count2: r.problems.length === 1 ? "" : "s" }), true);
+      else if (engineProblem) say(fill(SVPANEL.engineLoadFailed, { engineProblem: reasonOf(engineProblem) }), true);
+      else if (tops.length) { fillTops(tops, null); say(SVPANEL.chooseTopModule, true); }
+      else say(fill(SVPANEL.problemsNothingImported, { count: r.problems.length, plural: r.problems.length === 1 ? "" : "s" }), true);
       return;
     }
     state.result = r.circuit;
     const modules = Object.keys(r.circuit.modules ?? {});
     fillTops([r.circuit.id, ...modules].filter((n, i, a) => n && a.indexOf(n) === i), top ?? null);
     showProblems(r.problems);
-    say(fill(SVPANEL.importedElements, { id: r.circuit.id, count: r.circuit.elements.length, count2: modules.length ? `, ${modules.length} module${modules.length === 1 ? "" : "s"}` : "" }));
-    el.confirm.textContent = SVPANEL.replaceTheFigureWithThis;
+    say(fill(SVPANEL.importedElements, { id: r.circuit.id, count: r.circuit.elements.length, modulesNote: modules.length ? `, ${modules.length} module${modules.length === 1 ? "" : "s"}` : "" }));
+    el.confirm.textContent = SVPANEL.confirmReplaceFigure;
     el.confirm.hidden = false;
     el.replace.hidden = false;
   }
@@ -183,7 +183,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     try {
       replace(JSON.stringify(state.result, null, 2) + "\n");
       dialog.close();
-    } catch (e) { say(fill(SVPANEL.theFigureCouldNotBe, { message: e.message }), true); }
+    } catch (e) { say(fill(SVPANEL.couldNotReplaceFigure, { message: e.message }), true); }
   }
 
   return {

@@ -19,7 +19,7 @@ export function formSpec({ label, main = "", inputs = "", results = "", cells = 
   const groups = [];   // SHELL3: Undo, Redo and Open are the rail's (rail-controls.js); `openable` turns Open on there
   const file = (exportable ? cmd("exportWindow", FORM.export, "export", "Ctrl+Enter") : "");
   if (file) groups.push({ label: "File", html: file, end: true });
-  groups.push({ label: FORM.help, html: `<button type="button" class="${BUTTON}" data-cmd="help" data-tip="${FORMHTML.keys2}" aria-label="${FORMHTML.keys}">?</button>`, end: true });
+  groups.push({ label: FORM.help, html: `<button type="button" class="${BUTTON}" data-cmd="help" data-tip="${FORMHTML.keysTip}" aria-label="${FORMHTML.keys}">?</button>`, end: true });
   return {
     label, groups, viewport: "custom", openable,
     panes: [

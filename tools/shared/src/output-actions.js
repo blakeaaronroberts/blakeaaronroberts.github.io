@@ -107,7 +107,7 @@ function formatSwitch(doc) {
     el.dataset.copyChoice = kind;
     el.textContent = text;
     el.setAttribute("aria-label", fill(OUTPUT.copyAs, { text, label: OUTPUT_FORMATS[kind].label }));   // the name holds the text shown
-    el.setAttribute("data-tip", fill(OUTPUT.copyAs2, { label: OUTPUT_FORMATS[kind].label }));
+    el.setAttribute("data-tip", fill(OUTPUT.copyAsLabel, { label: OUTPUT_FORMATS[kind].label }));
     el.style.cssText = "border:0;border-radius:0;padding:0 5px;min-height:24px;font:inherit;font-size:.7rem;line-height:1;cursor:pointer";
     group.append(el);
     return el;

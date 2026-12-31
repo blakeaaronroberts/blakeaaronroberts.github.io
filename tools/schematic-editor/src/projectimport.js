@@ -49,7 +49,7 @@ const READERS = {
   },
   simulator: { title: IMPORT.simulatorSetup, read(text) { object(text, IMPORT.theScenario); return "scenario"; } },
   settings: { title: IMPORT.layoutAndViewSettings, read(text) { object(text, IMPORT.theSettings); return IMPORT.viewSettings; } },
-  layout: { title: IMPORT.paneLayout2, read(text) { object(text, IMPORT.theLayout); return IMPORT.paneLayout; } },
+  layout: { title: IMPORT.paneLayoutName, read(text) { object(text, IMPORT.theLayout); return IMPORT.paneLayout; } },
   diagram: {
     title: IMPORT.blockDiagram,
     read(text) {
@@ -159,7 +159,7 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits,
     else if (p.status === "ready" && !known.has(p.path)) {
       const reason = NOT_READ_YET.has(p.role) ? IMPORT.notOpenedByTheWorkbench : IMPORT.notAFileThisTool;
       out.parts.push({ part: p.role, title: p.role === "deck" ? IMPORT.slidesDeck : p.path, path: p.path, label: "", status: "skipped", reason, replaces: false, text: "" });
-      out.problems.push({ level: "part", code: "part-unused", message: fill(IMPORT.skipped2, { path: p.path, reason }), path: p.path });
+      out.problems.push({ level: "part", code: "part-unused", message: fill(IMPORT.skippedPath, { path: p.path, reason }), path: p.path });
     } else if (p.status === "skipped") {
       out.parts.push({ part: p.role ?? "unknown", title: p.path, path: p.path, label: "", status: "skipped", reason: p.reason, replaces: false, text: "" });
     }
@@ -203,7 +203,7 @@ export function applyProject({ review, take, store, keysFor, now, currentId, liv
   }
   if (failed !== null) {
     for (const [k, v] of old) { try { if (v === null || v === undefined) store.remove(k); else store.set(k, v); } catch { /* the key stays as the failed write left it */ } }
-    return { ok: false, written: [], savedPrevious: false, error: fill(IMPORT.couldNotStoreInThis, { failed: READERS[failed]?.title.toLowerCase() ?? failed }) };
+    return { ok: false, written: [], savedPrevious: false, error: fill(IMPORT.couldNotStore, { failed: READERS[failed]?.title.toLowerCase() ?? failed }) };
   }
   return { ok: true, written: chosen.map((p) => p.part), savedPrevious };
 }

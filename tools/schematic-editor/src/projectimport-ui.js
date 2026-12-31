@@ -38,7 +38,7 @@ export function createProjectImport({ root, buttonClass, review, apply, done, pi
     const cancel = button(IMPORTUI.cancel, { class: "fe-import-cancel" });
     again.addEventListener("click", () => { close(); pick(); });
     cancel.addEventListener("click", close);
-    show([title(), el("p", { class: "fe-import-file", text: fill(IMPORTUI.wasNotOpenedNothingWas, { name }) }), list, el("div", { class: "fe-export-options fe-export-end" }, again, cancel)], ".fe-import-cancel");
+    show([title(), el("p", { class: "fe-import-file", text: fill(IMPORTUI.notOpened, { name }) }), list, el("div", { class: "fe-export-options fe-export-end" }, again, cancel)], ".fe-import-cancel");
   }
 
   function choose(r, fileName) {
@@ -73,7 +73,7 @@ export function createProjectImport({ root, buttonClass, review, apply, done, pi
     const kids = [title(), el("p", { class: "fe-import-file", text: r.name ?? fileName })];
     if (r.note) kids.push(el("p", { class: "fe-import-note", role: "status", text: r.note }));
     kids.push(el("ul", { class: "fe-import-parts" }, ...rows));
-    if (replaces.length) kids.push(el("p", { class: "fe-import-replaces", text: fill(IMPORTUI.replacesTheEarlierCircuitIs, { list: replaces.join(", ") }) }));
+    if (replaces.length) kids.push(el("p", { class: "fe-import-replaces", text: fill(IMPORTUI.replacesList, { list: replaces.join(", ") }) }));
     kids.push(el("div", { class: "fe-export-options fe-export-end" }, cancel, go));
     sync();
     show(kids, replaces.length ? ".fe-import-cancel" : ".fe-import-go");

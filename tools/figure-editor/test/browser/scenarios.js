@@ -1431,7 +1431,7 @@ scenarios.timingCanvas = async (ctx) => {
         return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg:not(.td-overlay)").length,
           inSvg: !!svg.querySelector(".td-canvas, [role=gridcell]"), edit: !!document.querySelector('[data-view="edit"]'), undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && !shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab is retired; nothing to undo after a load (${JSON.stringify(shape)})`]);
+      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && !shape.edit && shape.undo === "false", `${tag}: one grid over the drawing, outside its SVG; the Edit tab is retired; Use this source is an Undo step (${JSON.stringify(shape)})`]);
 
       // A click cycles the clicked step only.
       let at = await cell(page, 0, 3);
@@ -1454,7 +1454,7 @@ scenarios.timingCanvas = async (ctx) => {
       const undoAt = await page.eval(`(() => { const r = document.querySelector('[data-do="undo"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
       await page.click(undoAt[0], undoAt[1]);
       await page.sleep(200);
-      res.push([await page.eval(waves) === "0....... 0..1...." && await page.eval(`document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") === "true"`), `${tag}: the Undo button undoes the click; nothing is left to undo (${await page.eval(waves)})`]);
+      res.push([await page.eval(waves) === "0....... 0..1...." && await page.eval(`document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") === "false"`), `${tag}: the Undo button undoes the click; only Use this source is left to undo (${await page.eval(waves)})`]);
       await page.eval(`document.querySelector(".td-canvas").focus()`);
       await page.key("y", "KeyY", 89, ctrl);
       await page.sleep(200);
@@ -1491,7 +1491,7 @@ scenarios.timingCanvas = async (ctx) => {
         const ws = [...document.querySelectorAll(".td-canvas [role=gridcell]")].map((c) => c.getBoundingClientRect().width);
         return { min: Math.min(...ws), pageFits: document.documentElement.scrollWidth <= innerWidth, undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([wide.min > 0 && wide.pageFits && wide.undo === "true", `${tag}: 40 steps fit the window (any size above 0), the page does not scroll sideways, a load clears the history (${JSON.stringify(wide)})`]);
+      res.push([wide.min > 0 && wide.pageFits && wide.undo === "false", `${tag}: 40 steps fit the window (any size above 0), the page does not scroll sideways, Use this source stays undoable (${JSON.stringify(wide)})`]);
       at = await cell(page, 1, 35);
       await page.click(at[0], at[1]);
       await page.sleep(200);
@@ -4024,8 +4024,9 @@ scenarios.fx1 = async (ctx) => {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(ready);
     await page.sleep(1200);
-    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; document.querySelector('.fe-cat[data-cat="logic"]').open = true; })()`);   // WBFX2: one pane at a time, so open only Elements
+    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; document.querySelectorAll(".fe-cat").forEach((c) => { c.open = true; }); })()`);   // WBFX2: one pane at a time, so open only Elements, with every category
     await page.sleep(500);
+    const x = await page.eval(`(() => { const r = document.querySelector(".fe-left").getBoundingClientRect(); return Math.round(r.left + 100); })()`);   // the pane docks on the right (BUG53)
     const top = () => page.eval(`document.querySelector(".fe-left").scrollTop`);
     const max = await page.eval(`(() => { const l = document.querySelector(".fe-left"); return l.scrollHeight - l.clientHeight; })()`);
     res.push([max > 400, `the Elements column is taller than its pane (${max}px to scroll)`]);
@@ -4033,11 +4034,11 @@ scenarios.fx1 = async (ctx) => {
     for (const [what, y] of [["a tile", 300], ["a category or pane header", 142]]) {
       await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
       let last = 0, moved = true;
-      for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last && last < max - 2) moved = false; last = t; }   // a column that ends early stops moving at its end
+      for (let i = 0; i < 6; i++) { await page.wheel(x, y, 100); await page.sleep(120); const t = await top(); if (t <= last && last < max - 2) moved = false; last = t; }   // a column that ends early stops moving at its end
       res.push([moved && last >= Math.min(500, max - 2), `wheel over ${what} scrolls the column past the headers (scrollTop ${last})`]);
     }
     await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
-    await page.touch(100, 400, -300); await page.sleep(500);
+    await page.touch(x, 400, -300); await page.sleep(500);
     res.push([await top() > 100, `touch-drag over the list scrolls it (scrollTop ${await top()})`]);
     await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
 
@@ -4211,8 +4212,10 @@ scenarios.timingRenameUndo = async (ctx) => {
     res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `one Redo restores both: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await ctrl("z", "KeyZ", 90);
     await ctrl("z", "KeyZ", 90);
-    res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `a second Undo has nothing more to revert: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
-    await ctrl("y", "KeyY", 89);
+    res.push([await page.eval(lanes) === "" && await page.eval(labels) === "", `a second Undo reverts Use this source, not the net label: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    // The diagram is empty here, so its grid is hidden and takes no keys: the Redo button, twice (Use this source, then the rename).
+    for (let i = 0; i < 2; i++) { await page.eval(`document.querySelector('[data-do="redo"]').click()`); await page.sleep(400); }
+    res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `two Redos restore the source and the rename: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await page.eval(`document.querySelector('[data-tab="figure"]').click()`);   // the editor's Undo is pressed on the schematic tab
     await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);

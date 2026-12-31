@@ -6,7 +6,7 @@
 Custom (regions moved by hand)
 
 ### `MSG.dividerBetweenAnd`
-Divider between {shownNow} and {shownNow2}
+Divider between {first} and {second}
 
 ### `MSG.node`
 Node\s
@@ -38,8 +38,8 @@ Label changed.
 ### `MSG.blockChanged`
 Block changed.
 
-### `MSG.blockChangedTheSize`
-Block changed. The size was raised to {w} by {h} modules: the pins need the room.
+### `MSG.blockEnlargedForPins`
+Block changed. The size was raised to {width} by {height} modules: the pins need the room.
 
 ### `MSG.portChanged`
 Port changed.
@@ -47,10 +47,10 @@ Port changed.
 ### `MSG.aLabelNeedsSome`
 A label needs some text; delete it to remove it.
 
-### `MSG.solderDotAddedThe`
+### `MSG.solderDotAdded`
 Solder dot added: the junction is connected.
 
-### `MSG.solderDotRemovedThe`
+### `MSG.solderDotRemoved`
 Solder dot removed: the crossing paths are separate.
 
 ### `MSG.netLabelPlacementChanged`
@@ -60,7 +60,7 @@ Net label placement changed.
 Level tag placement changed.
 
 ### `MSG.netLabelSet`
-Net label {v} set.
+Net label {label} set.
 
 ### `MSG.netLabelCleared`
 Net label cleared.
@@ -92,20 +92,20 @@ Not mirrored: {refused}. The symbol pack does not mark {them} mirrorable.
 ### `MSG.wiresThatNoLonger`
 \sWires that no longer cross lost their solder dot.
 
-### `MSG.selectAModuleS`
+### `MSG.selectModuleToOpen`
 Select a module's block to open it.
 
 ### `MSG.couldNotOpen`
 Could not open {id}: {message}.
 
-### `MSG.openedTheInsideOf`
-Opened {id}: the inside of module {name}. Back returns to {id2}.
+### `MSG.openedModuleInside`
+Opened {id}: the inside of module {name}. Back returns to {parent}.
 
 ### `MSG.couldNotGoBack`
 Could not go back: {message}.
 
-### `MSG.thePinsOfNow`
-\sThe pins of {count} now match the module's ports ({id}).
+### `MSG.pinsNowMatchPorts`
+\sThe pins of {blocks} now match the module's ports ({ids}).
 
 ### `MSG.backToModuleChanged`
 Back to {back}. Module {name} changed; one Undo takes back every change made inside it.{pins}
@@ -122,7 +122,7 @@ A module cannot contain itself.
 ### `MSG.selectOneOrMore`
 Select one or more wires or elements first.
 
-### `MSG.thisThemeHasNo`
+### `MSG.themeLacksLevelColour`
 This theme has no colour for level {level}.
 
 ### `MSG.levelSetOn`
@@ -140,13 +140,13 @@ Level for {name}
 ### `MSG.unset`
 Unset
 
-### `MSG.addAPortOr`
+### `MSG.addPortOrWireForLevel`
 Add a port or wire to set its level.
 
 ### `MSG.couldNotTypesetNode`
 Could not typeset node names: {message}
 
-### `MSG.theNodeIsNo`
+### `MSG.nodeNoLongerAvailable`
 The node is no longer available.
 
 ### `MSG.inCycle`
@@ -155,7 +155,7 @@ The node is no longer available.
 ### `MSG.partsSnapToHalf`
 Parts snap to half a module.
 
-### `MSG.partsSnapToA`
+### `MSG.partsSnapToWhole`
 Parts snap to a whole module.
 
 ### `MSG.placedArrowKeysMove`
@@ -164,7 +164,7 @@ Placed {id}. Arrow keys move it; R rotates.
 ### `MSG.placingClickToPlace`
 Placing {type}: click to place (Shift keeps placing), R rotates, Esc cancels.
 
-### `MSG.diagonalLegsOn45`
+### `MSG.hintDiagonalOnShort`
 diagonal legs on: 45-degree steps, Alt for any angle; D turns them off
 
 ### `MSG.horizontalAndVerticalD`
@@ -179,7 +179,7 @@ Added wire {id}.
 ### `MSG.aWireNeedsSome`
 A wire needs some length.
 
-### `MSG.couldNotAddThe`
+### `MSG.couldNotAddWire`
 Could not add the wire: {message}
 
 ### `MSG.onNet`
@@ -215,28 +215,28 @@ The Elements pane belongs to the Schematic view.
 ### `MSG.elementsChooseAPart`
 Elements: choose a part to place it.
 
-### `MSG.diagonalLegsAreOn`
+### `MSG.hintDiagonalIsOn`
 diagonal legs are on (D turns them off)
 
-### `MSG.legsAreHorizontalAnd`
+### `MSG.hintDiagonalIsOff`
 legs are horizontal and vertical (D turns diagonal legs on)
 
 ### `MSG.wireClickAPin`
-Wire: click a pin, junction, wire or empty grid point to start; {legsAreHorizontalAnd}.
+Wire: click a pin, junction, wire or empty grid point to start; {legs}.
 
-### `MSG.diagonalLegsOnThe`
+### `MSG.diagonalLegsTurnedOn`
 Diagonal legs on: the wire tool draws straight legs at 45-degree steps (Alt for any angle). D turns them off.
 
-### `MSG.diagonalLegsOffEvery`
+### `MSG.diagonalLegsTurnedOff`
 Diagonal legs off: every leg is horizontal or vertical.
 
 ### `MSG.portClickAPoint`
 Port: click a point, a pin tip or a wire end.
 
-### `MSG.labelClickWhereThe`
+### `MSG.labelToolHint`
 Label: click where the label goes.
 
-### `MSG.solderDotClickThe`
+### `MSG.solderDotToolHint`
 Solder dot: click the crossing to connect its wires.
 
 ### `MSG.rotated`
@@ -245,22 +245,22 @@ Rotated {elements}.
 ### `MSG.linkSwitchesSelectExactly`
 Link switches: select exactly two switches.
 
-### `MSG.mechanicalLinkBetweenAnd`
+### `MSG.mechanicalLinkRemoved`
 Mechanical link between {a} and {b} removed.
 
-### `MSG.andAreMechanicallyLinked`
+### `MSG.mechanicalLinkAdded`
 {a} and {b} are mechanically linked.
 
 ### `MSG.deleted`
 Deleted {n}.
 
-### `MSG.copiedAnd`
-Copied {count} and {count2}.
+### `MSG.copiedSelection`
+Copied {elements} and {wires}.
 
 ### `MSG.pasted`
 Pasted.
 
-### `MSG.newTheFigureAnd`
+### `MSG.newFigureStarted`
 New: the figure and the timing diagram are cleared (Undo brings the figure back).
 
 ### `MSG.savedJson`
@@ -269,10 +269,10 @@ Saved {id}.json.
 ### `MSG.notExported`
 Not exported: {message}
 
-### `MSG.andMore`
+### `MSG.andMoreProblems`
 \s(and {more} more)
 
-### `MSG.notExported2`
+### `MSG.notExportedProblems`
 Not exported: {problems}{more}.
 
 ### `MSG.exportedStepsItNeeds`
@@ -287,22 +287,22 @@ Choose SVG or PNG.
 ### `MSG.zipExportIsPart`
 ZIP export is part of the Workbench.
 
-### `MSG.thereIsRoomFor`
+### `MSG.roomForOneModule`
 There is room for one module at this width.
 
 ### `MSG.noCyclesYet`
 No cycles yet.
 
-### `MSG.dividersBackToThe`
+### `MSG.dividersReset`
 Dividers back to the layout's defaults.
 
 ### `MSG.levelColoursAreBack`
 Level colours are back to the theme's defaults.
 
-### `MSG.capturedCycleFromThe`
+### `MSG.cycleCaptured`
 Captured "{name}" (cycle {selectedFrame}) from the current levels.
 
-### `MSG.cycleNowHoldsThe`
+### `MSG.cycleUpdated`
 Cycle "{name}" now holds the current levels.
 
 ### `MSG.nameOfThisCycle`
@@ -314,7 +314,7 @@ Renamed to "{name}".
 ### `MSG.cycleDeleted`
 Cycle deleted.
 
-### `MSG.thereAreNoCycles`
+### `MSG.noCyclesToExport`
 There are no cycles yet.
 
 ### `MSG.timingDiagrams`
@@ -323,10 +323,10 @@ timing diagrams
 ### `MSG.exportedAs`
 Exported {count} {what} as {format}.
 
-### `MSG.thereAreNoCycles2`
+### `MSG.noCyclesCapture`
 There are no cycles yet: set the levels and press Capture cycle.
 
-### `MSG.exportedAndPngCycles`
+### `MSG.exportedCyclesOneSlide`
 Exported {id} and .png: {count} cycles on one slide, SVG and PNG.
 
 ### `MSG.backToThePack`
@@ -344,7 +344,7 @@ timing diagram
 ### `MSG.truthTableOf`
 Truth table of {id}.
 
-### `MSG.kMapOfIn`
+### `MSG.kMapOfOutput`
 K-map of ${output}$ in {id}.
 
 ### `MSG.slideOf`
@@ -356,7 +356,7 @@ SystemVerilog
 ### `MSG.kMapLatexOf`
 K-map LaTeX of {output}
 
-### `MSG.andMore2`
+### `MSG.andMoreCount`
 \s(and {count} more)
 
 ### `MSG.testbench`
@@ -383,13 +383,13 @@ CSV table
 ### `MSG.aKMapShows`
 A K-map shows 2 to 4 inputs; this design has {n}.
 
-### `MSG.theSlideSectionIs`
+### `MSG.slideSectionMissing`
 The Slide section is not on this page.
 
 ### `MSG.circuit`
 Circuit
 
-### `MSG.timingDiagram2`
+### `MSG.timingDiagramName`
 Timing diagram
 
 ### `MSG.truthTable`
@@ -458,28 +458,28 @@ Not carried: {notes}.
 ### `MSG.writingTheProject`
 Writing the project...
 
-### `MSG.notIncluded2`
+### `MSG.notIncludedSuffix`
 ; not included: {skipped}
 
 ### `MSG.wroteFiles`
-Wrote {fileName}, {count} files{count2}.
+Wrote {fileName}, {count} files{skippedNote}.
 
 ### `MSG.writingTheDeck`
 Writing the deck...
 
-### `MSG.notCarried2`
+### `MSG.notCarriedSuffix`
 ; not carried: {notes}
 
 ### `MSG.wroteSlide`
-Wrote {fileName}, {slides} slide{slides2}{count}.
+Wrote {fileName}, {slides} slide{plural}{notesNote}.
 
-### `MSG.exported2`
+### `MSG.exportedList`
 Exported {written}.
 
 ### `MSG.includegraphics`
 \\includegraphics{{png}}
 
-### `MSG.selectACycleIn`
+### `MSG.selectCycleFirst`
 Select a cycle in the list first.
 
 ### `MSG.showingCycle0Set`
@@ -488,7 +488,7 @@ Showing Cycle 0: set initial levels on the canvas.
 ### `MSG.showingCycleItsLevels`
 Showing cycle "{name}": its levels are on the canvas.
 
-### `MSG.updatedTimingStepFrom`
+### `MSG.updatedTimingStep`
 Updated timing step {step} from the schematic logic levels.
 
 ### `MSG.noMatchingTimingSignals`
@@ -497,10 +497,10 @@ No matching timing signals to update.
 ### `MSG.thereIsNoTiming`
 There is no timing diagram yet.
 
-### `MSG.noWirePortOr`
+### `MSG.unmatchedSignalNames`
 \sNo wire, port or element named: {unmatched} (name a wire with its Net label).
 
-### `MSG.cycle0AndTiming`
+### `MSG.timingSynced`
 Cycle 0 and {steps} timing steps are now synced. Drives: {matched}.{count}
 
 ### `MSG.openTheTimingEditor`
@@ -512,7 +512,7 @@ Enable calculated logic levels before calculating timing.
 ### `MSG.addTimingSignalsBefore`
 Add timing signals before calculating.
 
-### `MSG.cannotCalculateWithWith`
+### `MSG.cannotCalculateClock`
 Cannot calculate with {name}: with period {period}, phase {phase} and delay {delay} its level changes inside a step, and a cycle holds one level per step.
 
 ### `MSG.cannotCalculateACalculated`
@@ -527,13 +527,13 @@ Feedback did not settle in {count}; those outputs are X.
 ### `MSG.calculationStopped`
 Calculation stopped: {message}
 
-### `MSG.calculatedTimingSteps`
+### `MSG.calculatedStepsWithProblem`
 Calculated {count} timing steps. {problem}
 
-### `MSG.calculatedTimingSteps2`
+### `MSG.calculatedSteps`
 Calculated {count} timing steps.
 
-### `MSG.goBackToThe`
+### `MSG.topLevelToEditSignalLabel`
 Go back to the top level to edit a signal's label.
 
 ### `MSG.labelOfSet`
@@ -542,7 +542,7 @@ Label of {name} set.
 ### `MSG.labelOfCleared`
 Label of {name} cleared.
 
-### `MSG.goBackToThe2`
+### `MSG.topLevelToRenameNet`
 Go back to the top level to rename a net.
 
 ### `MSG.renamedTheNetTo`
@@ -584,88 +584,88 @@ Could not typeset table names: {message}
 ### `MSG.expectedGot`
 {name}: expected {expected}, got {actual}
 
-### `MSG.case2`
+### `MSG.caseDetail`
 Case {case} ({value}): {detail}
 
-### `MSG.ofCasesMatchThe`
+### `MSG.casesMatched`
 {passed} of {count} cases match the circuit.{unresolved}
 
-### `MSG.loadedThisProjectS`
+### `MSG.loadedSavedCopy`
 Loaded this project's saved copy.
 
-### `MSG.couldNotLoadThe`
+### `MSG.couldNotLoadSavedCopy`
 Could not load the saved copy: {message}
 
 ### `MSG.casesReadyToEdit`
 {count} cases ready to edit.
 
-### `MSG.generatedCasesEditThe`
+### `MSG.generatedCasesCheck`
 Generated {count} cases. Edit the table, then check it against the circuit.
 
 ### `MSG.generatedInputCases`
 Generated {count} input cases.
 
-### `MSG.ofTruthTableCases`
+### `MSG.truthTableCasesMatched`
 {passed} of {count} truth-table cases match the circuit.{unresolved}
 
-### `MSG.enterAValidTruth`
+### `MSG.enterTruthTableToSave`
 Enter a valid truth table before saving a copy.
 
-### `MSG.savedTheTableAnd`
+### `MSG.savedTableAndLatex`
 Saved the table and LaTeX with this project in this browser.
 
 ### `MSG.savedATruthTable`
 Saved a truth-table copy with this project.
 
-### `MSG.enterAValidTruth2`
+### `MSG.enterTruthTableToExport`
 Enter a valid truth table before exporting a copy.
 
 ### `MSG.exportedTruthTableTex`
 Exported {id}-truth-table.tex.
 
-### `MSG.goBackToThe3`
+### `MSG.topLevelToChangeFunction`
 Go back to the top level to change the function.
 
-### `MSG.theFunctionFollowsThe`
+### `MSG.functionFollowsCircuit`
 The function follows the circuit.
 
-### `MSG.builtTheCircuitFrom`
+### `MSG.builtCircuitFromFunction`
 Built the circuit from the function.
 
-### `MSG.couldNotOpenThe`
+### `MSG.couldNotOpenBlockDiagram`
 Could not open the Block Diagram section: {message}
 
-### `MSG.couldNotOpenThe2`
+### `MSG.couldNotOpenInterface`
 Could not open the Interface section: {message}
 
-### `MSG.couldNotOpenThe3`
+### `MSG.couldNotOpenFsm`
 Could not open the FSM section: {message}
 
-### `MSG.couldNotOpenThe4`
+### `MSG.couldNotOpenSimulator`
 Could not open the Simulator section: {message}
 
-### `MSG.couldNotOpenThis`
+### `MSG.couldNotOpenTab`
 Could not open this tab: {message}
 
 ### `MSG.couldNotUpdate`
 Could not update {key}: {message}
 
-### `MSG.couldNotPassThe`
+### `MSG.couldNotPassCircuit`
 Could not pass the circuit on: {message}
 
 ### `MSG.thisTabHasNothing`
 This tab has nothing to export.
 
-### `MSG.theFunctionFollowsThe2`
+### `MSG.functionFollowsCircuitSuffix`
 \sThe function follows the circuit.
 
 ### `MSG.importedUndoCtrlZ`
-Imported {id}. Undo (Ctrl+Z) brings the figure back.{theFunctionFollowsThe2}
+Imported {id}. Undo (Ctrl+Z) brings the figure back.{functionNote}
 
-### `MSG.couldNotOpenThe5`
+### `MSG.couldNotOpenSystemVerilog`
 Could not open the SystemVerilog section: {message}
 
-### `MSG.couldNotOpenThe6`
+### `MSG.couldNotOpenFunction`
 Could not open the Function section: {message}
 
 ### `MSG.cycle0InitialLevels`
@@ -677,10 +677,10 @@ Cycle {selectedFrame} of {count}: {name}
 ### `MSG.canvas`
 Canvas: {value}.
 
-### `MSG.svgAndPngExports`
+### `MSG.svgPngExportsUseTheme`
 SVG and PNG exports will use the dark theme.
 
-### `MSG.svgAndPngExports2`
+### `MSG.svgPngExportsUseLight`
 SVG and PNG exports will use the default light theme.
 
 ### `MSG.includeTheBackdropIn`
@@ -704,13 +704,13 @@ Backdrop position changed.
 ### `MSG.couldNotLoadBackdrop`
 Could not load backdrop: {message}
 
-### `MSG.couldNotOpenIt`
-Could not open {name}: it is {e6} MB, over the {e62} MB limit. The figure on the canvas is unchanged.
+### `MSG.fileTooLarge`
+Could not open {name}: it is {size} MB, over the {limit} MB limit. The figure on the canvas is unchanged.
 
 ### `MSG.openedFromTheCircuit`
 Opened {id} from the circuit inside {name}.
 
-### `MSG.couldNotOpenThe7`
+### `MSG.couldNotOpenFile`
 Could not open {name}: {message}. The figure on the canvas is unchanged.
 
 ### `MSG.openedProjectSwitchedTo`
@@ -719,11 +719,11 @@ Opened project {name}: {written}. Switched to {domain}.
 ### `MSG.openedTheProjectBut`
 Opened the project, but {message}.
 
-### `MSG.theEarlierCircuitIs`
+### `MSG.earlierCircuitInRestore`
 \sThe earlier circuit is in Restore.
 
 ### `MSG.openedProject`
-Opened project {name}: {written}.{theEarlierCircuitIs}
+Opened project {name}: {written}.{restoreNote}
 
 ### `MSG.nameIsNowFiles`
 Name is now {name}. Files are named {stem}_….
@@ -749,19 +749,19 @@ Placed {id}.
 ### `MSG.dragTheWireEnd`
 Drag the wire end to a pin, port, wire or grid point.
 
-### `MSG.dragToResizeThe`
+### `MSG.dragToResizeBlock`
 Drag to resize the block in whole modules. One drag is one undo step.
 
-### `MSG.selectedDragSidewaysTo`
+### `MSG.wireRunSelected`
 selected. Drag sideways to move this run; Delete removes it.
 
-### `MSG.unconnectedNodeSelectedDrag`
+### `MSG.nodeSelectedDragHint`
 Unconnected node selected. Drag sideways to move this run; Delete removes it.
 
 ### `MSG.selectedDragToMove`
 selected. Drag to move it; Delete removes it.
 
-### `MSG.unconnectedNodeSelectedDrag2`
+### `MSG.nodeSelectedMoveDelete`
 Unconnected node selected. Drag to move it; Delete removes it.
 
 ### `MSG.movedAWireEnd`
@@ -782,13 +782,13 @@ Wire cancelled.
 ### `MSG.openedFrom`
 Opened {id} from {pathname}.
 
-### `MSG.couldNotOpenThe8`
+### `MSG.couldNotOpenLink`
 Could not open the link: {message}
 
 ### `MSG.restoredTheAutosavedFigure`
 Restored the autosaved figure.
 
-### `MSG.theAutosavedFigureCould`
+### `MSG.autosaveUnreadable`
 The autosaved figure could not be read ({message}). It is left alone until your next edit replaces it.
 
 ### `MSG.openDropAJson`
@@ -796,28 +796,28 @@ Open: drop a .json or .svg file, or choose one.
 
 ## KEYHELP
 
-### `KEYHELP.wireToolClickTo`
+### `KEYHELP.wireToolHelp`
 Wire tool: click to add corners; every leg is horizontal or vertical. Click a pin, junction or wire to finish; Enter ends the wire where it is; Backspace removes a corner
 
-### `KEYHELP.diagonalLegsOnOr`
+### `KEYHELP.diagonalLegsToggle`
 Diagonal legs on or off (off at the start): while on, the wire tool draws each leg straight at 45-degree steps (Alt for any angle)
 
 ### `KEYHELP.openTheElementsPane`
 Open the Elements pane
 
-### `KEYHELP.portToolClickA`
+### `KEYHELP.portToolHelp`
 Port tool: click a point, a pin tip or a wire end to put an input or output port there
 
-### `KEYHELP.labelToolClickA`
+### `KEYHELP.labelToolHelp`
 Label tool: click a point, then type the label (TeX such as $A_0$) in the panel and press Enter
 
 ### `KEYHELP.rotateTheSelectedParts`
 Rotate the selected parts 90° counter-clockwise (or the part being placed)
 
-### `KEYHELP.mirrorTheSelectedParts`
+### `KEYHELP.mirrorLeftRight`
 Mirror the selected parts left to right, for elements the symbol pack marks mirrorable
 
-### `KEYHELP.mirrorTheSelectedParts2`
+### `KEYHELP.mirrorTopBottom`
 Mirror the selected parts top to bottom (the same elements)
 
 ### `KEYHELP.deleteBackspace`
@@ -865,13 +865,13 @@ Choose what to export; Tab walks the contents, options, files and buttons; Space
 ### `KEYHELP.arrowKeys`
 Arrow keys
 
-### `KEYHELP.moveTheSelectionA`
+### `KEYHELP.moveSelectionSteps`
 Move the selection (a grid step for parts, as the Grid control sets it; half a module for wires and labels); pan when nothing is selected
 
 ### `KEYHELP.clickAWire`
 Click a wire
 
-### `KEYHELP.selectItItIs`
+### `KEYHELP.selectWireHint`
 Select it (it is highlighted); Delete or Backspace removes it, Ctrl+Z brings it back
 
 ### `KEYHELP.dragAWire`
@@ -892,7 +892,7 @@ Drag on empty canvas
 ### `KEYHELP.boxSelect`
 Box select
 
-### `KEYHELP.mouseWheelAnd`
+### `KEYHELP.mouseWheelKeys`
 Mouse wheel, + and −
 
 ### `KEYHELP.zoom`
@@ -913,7 +913,7 @@ Esc
 ### `KEYHELP.cancelWhatYouAre`
 Cancel what you are doing, go back to Select, or clear the selection
 
-### `KEYHELP.showOrHideThis`
+### `KEYHELP.showHideKeyList`
 Show or hide this list
 
 ### `KEYHELP.nextModule`
@@ -925,7 +925,7 @@ Previous module
 ### `KEYHELP.splitTheWorkspace`
 Split the workspace
 
-### `KEYHELP.showOrHideThe`
+### `KEYHELP.showHideSidePane`
 Show or hide the side pane
 
 ## PAGE
@@ -933,7 +933,7 @@ Show or hide the side pane
 ### `PAGE.loadingTheSymbolPack`
 Loading the symbol pack…
 
-### `PAGE.couldNotLoadThe`
+### `PAGE.couldNotLoadSymbols`
 Could not load the symbol pack: {message}
 
 ### `PAGE.elements`
@@ -945,7 +945,7 @@ Calculate
 ### `PAGE.calculateLogicLevels`
 Calculate logic levels
 
-### `PAGE.turnThisOffTo`
+### `PAGE.calculateOffHint`
 Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.
 
 ### `PAGE.results`
@@ -960,7 +960,7 @@ Scale (%)
 ### `PAGE.labelSizePt`
 Label size (pt)
 
-### `PAGE.levelTags01`
+### `PAGE.levelTagsToggle`
 Level tags (0, 1, X, Z)
 
 ### `PAGE.levelTagSizePt`
@@ -1002,19 +1002,19 @@ Level {value}, light canvas
 ### `PAGE.levelDarkCanvas`
 Level {value}, dark canvas
 
-### `PAGE.levelBackToThe`
+### `PAGE.levelColourReset`
 Level {value} back to the theme default
 
 ### `PAGE.backToTheTheme`
 Back to the theme default
 
-### `PAGE.resetAllToThe`
+### `PAGE.resetAllColours`
 Reset all to the defaults
 
-### `PAGE.coloursAreSavedWith`
+### `PAGE.coloursSavedNote`
 Colours are saved with the figure; defaults follow the theme.
 
-### `PAGE.canvas2`
+### `PAGE.canvasButton`
 Canvas {name}
 
 ### `PAGE.levelColours`
@@ -1065,19 +1065,19 @@ Add a region
 ### `PAGE.showTheSlideInstead`
 Show the slide (instead of the canvas)
 
-### `PAGE.slideSize2`
+### `PAGE.slideSizeButton`
 Slide size {name}
 
 ### `PAGE.headerAndFooterHeights`
 Header and footer heights (cm)
 
-### `PAGE.layout2`
+### `PAGE.layoutButton`
 Layout {name}
 
 ### `PAGE.panes`
 Panes
 
-### `PAGE.arrangement2`
+### `PAGE.arrangementButton`
 Arrangement {name}
 
 ### `PAGE.tableColumns`
@@ -1089,7 +1089,7 @@ K-maps for
 ### `PAGE.dividers`
 Dividers
 
-### `PAGE.resetDividersToThe`
+### `PAGE.resetDividers`
 Reset dividers to the layout's defaults
 
 ### `PAGE.markTheSelectedCycle`
@@ -1098,7 +1098,7 @@ Mark the selected cycle's step on the timing diagram
 ### `PAGE.colourTheTimingDiagram`
 Colour the timing diagram like the nets (by level)
 
-### `PAGE.timing2`
+### `PAGE.timingHeading`
 Timing
 
 ### `PAGE.nodeLevels`
@@ -1140,10 +1140,10 @@ Move down
 ### `PAGE.delete`
 Delete
 
-### `PAGE.exportEachCycleAs`
+### `PAGE.exportEachCycleHeading`
 Export each cycle as
 
-### `PAGE.schematic2`
+### `PAGE.schematicHeading`
 Schematic
 
 ### `PAGE.timingDiagram`
@@ -1158,7 +1158,7 @@ Export all on one slide
 ### `PAGE.editTheSelectedCycle`
 Edit the selected cycle
 
-### `PAGE.exportEachCycleAs2`
+### `PAGE.exportEachCycleAsFormat`
 Export each cycle as {name}
 
 ### `PAGE.backdrop`
@@ -1236,7 +1236,7 @@ Open, save and export
 ### `PAGE.selection`
 Selection
 
-### `PAGE.tour00`
+### `PAGE.tourStepCounter`
 Tour 0/0
 
 ### `PAGE.replayTheTour`
@@ -1250,10 +1250,10 @@ No cycles
 
 ## PALETTE
 
-### `PALETTE.aBlockWithThese`
+### `PALETTE.blockWithThesePins`
 {name}: a block with these pins; size, shape, pins and labels can all be changed
 
-### `PALETTE.aBlockForThis`
+### `PALETTE.blockForModule`
 {name}: a block for this module. Double-click a placed block to open it.
 
 ### `PALETTE.aModuleCannotContain`
@@ -1309,13 +1309,13 @@ File size: {widthCm} × {heightCm} cm{realSize}
 ### `PANEL.nothingToExportYet`
 Nothing to export yet.
 
-### `PANEL.privateThemeLoadedIt`
+### `PANEL.privateThemeNote`
 Private theme loaded. It is kept in this browser only and is never saved in a figure or sent anywhere.
 
 ### `PANEL.withTheDarkCanvas`
 , with the dark canvas mapping
 
-### `PANEL.defaultThemeFromThe`
+### `PANEL.defaultThemeNote`
 Default theme ({theme}) from the symbol pack{withTheDarkCanvas}.
 
 ### `PANEL.variableMathItalic`
@@ -1387,7 +1387,7 @@ Top
 ### `PANEL.bottom`
 Bottom
 
-### `PANEL.pinsOnThe`
+### `PANEL.pinsOnSide`
 Pins on the {side}
 
 ### `PANEL.pinLabels`
@@ -1429,7 +1429,7 @@ Mirror
 ### `PANEL.label`
 Label
 
-### `PANEL.labelTexSuchAs`
+### `PANEL.labelFieldTex`
 Label (TeX, such as $R_1$)
 
 ### `PANEL.style`
@@ -1438,7 +1438,7 @@ Style
 ### `PANEL.openBlock`
 Open block
 
-### `PANEL.openTheBlockTo`
+### `PANEL.openBlockHint`
 Open the block to see the module inside (or double-click it)
 
 ### `PANEL.instanceOfModule`
@@ -1459,7 +1459,7 @@ Id (also the net's name)
 ### `PANEL.direction`
 Direction
 
-### `PANEL.labelTexSuchAs2`
+### `PANEL.labelInputTex`
 Label (TeX, such as $A_0$)
 
 ### `PANEL.side`
@@ -1468,14 +1468,14 @@ Side
 ### `PANEL.labelSide`
 Label side
 
-### `PANEL.at2`
+### `PANEL.atPosition`
 at
 
 ### `PANEL.textTexSuchAs`
 Text (TeX, such as $A_0$)
 
-### `PANEL.andSelected`
-{count}, {count2}, {count3} and {count4} selected
+### `PANEL.selectionCounts`
+{elements}, {wires}, {ports} and {labels} selected
 
 ### `PANEL.wire`
 Wire
@@ -1552,7 +1552,7 @@ Link switches
 ### `PANEL.removeTheDashedMechanical`
 Remove the dashed mechanical link between the two
 
-### `PANEL.joinTheTwoWith`
+### `PANEL.linkSwitchesHint`
 Join the two with a dashed mechanical link (ganged)
 
 ## SLIDE
@@ -1566,7 +1566,7 @@ Light
 ### `SLIDE.levelColourSet`
 Level {level}: {mode} colour set.
 
-### `SLIDE.levelIsBackOn`
+### `SLIDE.levelBackToDefault`
 Level {level} is back on the theme default.
 
 ### `SLIDE.addedARegionDrag`
@@ -1578,10 +1578,10 @@ Kind
 ### `SLIDE.levelsShown`
 Levels shown
 
-### `SLIDE.levelsAsOnThe`
+### `SLIDE.levelsAsOnCanvas`
 Levels: as on the canvas
 
-### `SLIDE.levels`
+### `SLIDE.levelsCount`
 Levels: {count} {name}
 
 ### `SLIDE.svg`
@@ -1611,13 +1611,13 @@ Region resized.
 ### `SLIDE.regionMoved`
 Region moved.
 
-### `SLIDE.layout2`
+### `SLIDE.layoutNamed`
 Layout: {name}.
 
 ### `SLIDE.pickALayoutFirst`
 Pick a layout first: dividers belong to a layout.
 
-### `SLIDE.slideSizeChangedThe`
+### `SLIDE.slideSizeChanged`
 Slide size changed; the layout was fitted again.
 
 ### `SLIDE.header`
@@ -1658,7 +1658,7 @@ No cycles
 ### `BARS.cycle`
 Cycle {selected}/{count}
 
-### `BARS.noCycles2`
+### `BARS.noCyclesLower`
 no cycles
 
 ### `BARS.snap`
@@ -1787,14 +1787,14 @@ The circuit is unchanged: {why}
 
 ## LEVELCOLOUR
 
-### `LEVELCOLOUR.levelHasContrast1With`
+### `LEVELCOLOUR.lowContrast`
 Level {row} has contrast {value}:1 with the background; at least {MIN_CONTRAST}:1 is needed to see a line.
 
-### `LEVELCOLOUR.levelsAndLookAlike`
-Levels {value} and {value2} look alike.
+### `LEVELCOLOUR.levelsLookAlike`
+Levels {levelA} and {levelB} look alike.
 
-### `LEVELCOLOUR.levelsAndAreHardTo`
-Levels {value} and {value2} are hard to tell apart with {list}.
+### `LEVELCOLOUR.levelsHardToTell`
+Levels {levelA} and {levelB} are hard to tell apart with {list}.
 
 ## FRAMES
 
@@ -1803,7 +1803,7 @@ Step {value}
 
 ## NAMES
 
-### `NAMES.isNotANetOf`
+### `NAMES.notANet`
 {old} is not a net of the circuit.
 
 ### `NAMES.hasNoWireToCarry`
@@ -1823,7 +1823,7 @@ Choose another file
 ### `IMPORTUI.cancel`
 Cancel
 
-### `IMPORTUI.wasNotOpenedNothingWas`
+### `IMPORTUI.notOpened`
 {name} was not opened. Nothing was changed.
 
 ### `IMPORTUI.replacesWhatIsOpen`
@@ -1841,7 +1841,7 @@ Replace current
 ### `IMPORTUI.nothingWasChanged`
 Nothing was changed.
 
-### `IMPORTUI.replacesTheEarlierCircuitIs`
+### `IMPORTUI.replacesList`
 Replaces: {list}. The earlier circuit is kept in Restore.
 
 ### `IMPORTUI.overTheSizeLimits`
@@ -1891,7 +1891,7 @@ pane layout
 ### `IMPORT.theLayout`
 the layout
 
-### `IMPORT.paneLayout2`
+### `IMPORT.paneLayoutName`
 Pane layout
 
 ### `IMPORT.blockDiagram`
@@ -1948,10 +1948,10 @@ not opened by the Workbench yet
 ### `IMPORT.slidesDeck`
 Slides deck
 
-### `IMPORT.skipped2`
+### `IMPORT.skippedPath`
 Skipped: {path} ({reason}).
 
-### `IMPORT.couldNotStoreInThis`
+### `IMPORT.couldNotStore`
 Could not store {failed} in this browser (storage may be unavailable or full). Nothing was changed.
 
 ## SENDTIMING
@@ -1959,7 +1959,7 @@ Could not store {failed} in this browser (storage may be unavailable or full). N
 ### `SENDTIMING.noTraceToSendRun`
 No trace to send: run the circuit first.
 
-### `SENDTIMING.theTimingDiagramIsNot`
+### `SENDTIMING.timingDiagramUnavailable`
 The Timing Diagram is not available here.
 
 ### `SENDTIMING.couldNotSendToTiming`
@@ -1973,7 +1973,7 @@ Could not update Timing: {message}
 ### `START.aFullAdderToStart`
 A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.
 
-### `START.pickAnElementOnThe`
+### `START.pickElementHint`
 Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.
 
 ## STARTUI
@@ -2010,13 +2010,13 @@ Top module
 ### `SVPANEL.synthesisEngineDownload`
 Synthesis engine download
 
-### `SVPANEL.isTooLargeKBAnd`
+### `SVPANEL.tooLarge`
 {name} is too large: {count} KB, and the limit is {MAX_INPUT_BYTES} KB in all.
 
 ### `SVPANEL.opened`
 Opened {list}.
 
-### `SVPANEL.downloadingTheSynthesisEngineOf`
+### `SVPANEL.downloadingEngine`
 Downloading the synthesis engine, {doneAll} of {totalAll} MB (once)
 
 ### `SVPANEL.preparingTheSynthesisEngine`
@@ -2025,8 +2025,8 @@ Preparing the synthesis engine
 ### `SVPANEL.synthesising`
 Synthesising
 
-### `SVPANEL.theSynthesisEngineIsMB`
-The synthesis engine is {e6} MB. Download it now?
+### `SVPANEL.enginePrompt`
+The synthesis engine is {size} MB. Download it now?
 
 ### `SVPANEL.importing`
 Importing…
@@ -2034,22 +2034,22 @@ Importing…
 ### `SVPANEL.theImportWasCancelled`
 The import was cancelled.
 
-### `SVPANEL.theSynthesisEngineCouldNot`
+### `SVPANEL.engineLoadFailed`
 The synthesis engine could not be loaded ({engineProblem}). Structural code still imports; code with always_comb or always_ff needs it. Try again.
 
-### `SVPANEL.moreThanOneModuleCould`
+### `SVPANEL.chooseTopModule`
 More than one module could be the top. Choose one, then import again.
 
-### `SVPANEL.problemNothingWasImported`
-{count} problem{count2}; nothing was imported.
+### `SVPANEL.problemsNothingImported`
+{count} problem{plural}; nothing was imported.
 
 ### `SVPANEL.importedElements`
-Imported {id}: {count} elements{count2}.
+Imported {id}: {count} elements{modulesNote}.
 
-### `SVPANEL.replaceTheFigureWithThis`
+### `SVPANEL.confirmReplaceFigure`
 Replace the figure with this circuit? The current figure is replaced; Undo (Ctrl+Z) brings it back.
 
-### `SVPANEL.theFigureCouldNotBe`
+### `SVPANEL.couldNotReplaceFigure`
 The figure could not be replaced: {message}
 
 ## SWEEP
@@ -2057,10 +2057,10 @@ The figure could not be replaced: {message}
 ### `SWEEP.thisCircuitStoresStateSwitch`
 This circuit stores state. Switch to Sequential to draw its state table.
 
-### `SWEEP.theCircuitCanStoreA`
+### `SWEEP.canStoreLevel`
 The circuit can store a level (a flip-flop, a latch or feedback).
 
-### `SWEEP.theCircuitCanStoreA2`
+### `SWEEP.canStoreNoTruthTable`
 The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.
 
 ### `SWEEP.chooseAtLeastOneInput`
@@ -2074,7 +2074,7 @@ A timing diagram holds at most 64 cases; choose {MAX_SWEEP_INPUTS} or fewer inpu
 ### `LANES.unconnected`
 Unconnected {id}
 
-### `LANES.unconnected2`
+### `LANES.unconnectedPrefix`
 Unconnected\s
 
 ## TOOLBAR
@@ -2093,10 +2093,10 @@ Keys
 ### `TOUR.youReSetPressAny`
 You’re set. Press ? any time for the keys.
 
-### `TOUR.tourSkippedReplayItFrom`
+### `TOUR.tourSkipped`
 Tour skipped. Replay it from the status bar.
 
-### `TOUR.pickAnElementOnThe`
+### `TOUR.pickElementOrDraw`
 Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.
 
 ### `TOUR.placeElements`
@@ -2117,10 +2117,10 @@ The same eight cycles, as signals over time. Open it here, in its own tab.
 ### `TOUR.timingDiagram`
 Timing Diagram
 
-### `TOUR.pickAnElementOnThe2`
+### `TOUR.pickElement`
 Pick an element on the left to place it.
 
-### `TOUR.pressWToDrawA`
+### `TOUR.pressWToDraw`
 Press W to draw a wire; click a pin, junction or wire to finish it. Press ? for the keys.
 
 ### `TOUR.drawWires`
@@ -2143,17 +2143,17 @@ Done
 The table needs at least one input column and one output column.
 
 ### `TRUTH.inputsNeedRowsTheTable`
-{inputs} inputs need {inputs2} rows; the table has {count}.
+{inputs} inputs need {rows} rows; the table has {count}.
 
 ### `TRUTH.rowIsOutOfOrder`
 Row {row} is out of order: the input columns count 0, 1, 2 ... in binary.
 
 ### `TRUTH.rowIsNot01`
-Row {row}, {value}: "{value2}" is not 0, 1 or X.
+Row {row}, {column}: "{value}" is not 0, 1 or X.
 
 ## CHECK
 
-### `CHECK.levelHasNoColourIn`
+### `CHECK.levelNoColour`
 {id}: level {level} has no colour in this theme, so it is drawn in the default colour
 
 ### `CHECK.soItIsNotDrawn`
@@ -2162,14 +2162,14 @@ Row {row}, {value}: "{value2}" is not 0, 1 or X.
 ### `CHECK.isNotInTheSymbol`
 {id}: "{type}" is not in the symbol pack, so it is not drawn
 
-### `CHECK.mirroredButThePackDoes`
+### `CHECK.notMirrorable`
 {id}: mirrored, but the pack does not mark {type} mirrorable (its text would print backwards)
 
-### `CHECK.endsOnWhichDoesNot`
+### `CHECK.endsOnMissing`
 {id}: ends on {value}, which does not exist
 
 ### `CHECK.runsThrough`
-{id} runs through {id2}
+{id} runs through {element}
 
 ## SVHTML
 
@@ -2293,13 +2293,13 @@ Fit
 ### `TOOLHTML.snap`
 Snap ½
 
-### `TOOLHTML.snapPartsToHalfA`
+### `TOOLHTML.snapHalfTip`
 Snap parts to half a module
 
-### `TOOLHTML.snap1`
+### `TOOLHTML.snapButton`
 Snap 1
 
-### `TOOLHTML.snapPartsToAWhole`
+### `TOOLHTML.snapWholeTip`
 Snap parts to a whole module
 
 ### `TOOLHTML.new`
@@ -2338,7 +2338,7 @@ Cycle
 ### `TOOLHTML.goToCycle`
 Go to cycle
 
-### `TOOLHTML.typeACycleNumberAnd`
+### `TOOLHTML.cycleNumberTip`
 Type a cycle number and press Enter
 
 ### `TOOLHTML.untitledFigure`

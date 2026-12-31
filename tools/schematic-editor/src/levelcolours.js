@@ -89,13 +89,13 @@ export function warnings(colours, background) {
   const keys = KEYS.filter((k) => colours[k]);
   for (const k of keys) {
     const c = contrast(colours[k], background);
-    if (c < MIN_CONTRAST) out.push(fill(LEVELCOLOUR.levelHasContrast1With, { row: names[k], value: c.toFixed(1), MIN_CONTRAST }));
+    if (c < MIN_CONTRAST) out.push(fill(LEVELCOLOUR.lowContrast, { row: names[k], value: c.toFixed(1), MIN_CONTRAST }));
   }
   for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
     const a = colours[keys[i]], b = colours[keys[j]];
-    if (difference(a, b) < MIN_DIFFERENCE) { out.push(fill(LEVELCOLOUR.levelsAndLookAlike, { value: names[keys[i]], value2: names[keys[j]] })); continue; }
+    if (difference(a, b) < MIN_DIFFERENCE) { out.push(fill(LEVELCOLOUR.levelsLookAlike, { levelA: names[keys[i]], levelB: names[keys[j]] })); continue; }
     const hard = Object.keys(CVD).filter((v) => difference(a, b, v) < MIN_DIFFERENCE);
-    if (hard.length) out.push(fill(LEVELCOLOUR.levelsAndAreHardTo, { value: names[keys[i]], value2: names[keys[j]], list: hard.join(", ") }));
+    if (hard.length) out.push(fill(LEVELCOLOUR.levelsHardToTell, { levelA: names[keys[i]], levelB: names[keys[j]], list: hard.join(", ") }));
   }
   return out;
 }

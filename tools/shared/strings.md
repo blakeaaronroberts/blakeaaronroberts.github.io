@@ -70,7 +70,7 @@ Undo, redo (Ctrl+Shift+Z also redoes)
 ### `EDITOR.copyCutPasteSelectAll`
 Copy, cut, paste, select all
 
-### `EDITOR.saveTheProjectAsA`
+### `EDITOR.saveProjectZip`
 Save the project as a .zip
 
 ### `EDITOR.openTheExportWindow`
@@ -85,7 +85,7 @@ Move the selection one grid step; pan when nothing is selected
 ### `EDITOR.arrowKeys`
 Arrow keys
 
-### `EDITOR.addToOrRemoveFrom`
+### `EDITOR.addRemoveSelection`
 Add to or remove from the selection
 
 ### `EDITOR.boxSelect`
@@ -97,7 +97,7 @@ Drag on empty canvas
 ### `EDITOR.zoom`
 Zoom
 
-### `EDITOR.mouseWheelAnd`
+### `EDITOR.mouseWheelKeys`
 Mouse wheel, + and −
 
 ### `EDITOR.pan`
@@ -106,7 +106,7 @@ Pan
 ### `EDITOR.spaceDragMiddleButtonDrag`
 Space+drag, middle button+drag
 
-### `EDITOR.fitTheDrawingInThe`
+### `EDITOR.fitDrawing`
 Fit the drawing in the window
 
 ### `EDITOR.cancelWhatYouAreDoing`
@@ -159,7 +159,7 @@ Project
 No files
 
 ### `EXPORTWIN.fileAbout`
-{count} file{count2}, about {total}
+{count} file{plural}, about {total}
 
 ### `EXPORTWIN.export`
 Export
@@ -188,8 +188,8 @@ Select all
 ### `EXPORTWIN.options`
 Options
 
-### `EXPORTWIN.files2`
-Files ({count}{count2})
+### `EXPORTWIN.filesCount`
+Files ({count}{sizeNote})
 
 ### `EXPORTWIN.workingOutTheFiles`
 Working out the files...
@@ -317,7 +317,7 @@ Copy format
 ### `OUTPUT.copyAs`
 {text}: copy as {label}
 
-### `OUTPUT.copyAs2`
+### `OUTPUT.copyAsLabel`
 Copy as {label}
 
 ### `OUTPUT.formats`
@@ -399,7 +399,7 @@ Kept in this browser so it downloads once. Clearing site data removes it.
 ### `SVINPUT.loadModule`
 Load module
 
-### `SVINPUT.theImportRunsInThis`
+### `SVINPUT.importRunsLocally`
 The import runs in this browser; nothing is uploaded. Code with always_comb loads a synthesis engine (18 MB, once) when you load it. Combinational modules only. The limit is {MAX_INPUT_BYTES} KB in all.
 
 ### `SVINPUT.topModule`
@@ -408,7 +408,7 @@ Top module\s
 ### `SVINPUT.selectThisLine`
 Select this line
 
-### `SVINPUT.downloadingTheSynthesisEngineOf`
+### `SVINPUT.downloadingEngine`
 Downloading the synthesis engine, {doneAll} of {totalAll} MB (once)
 
 ### `SVINPUT.preparingTheSynthesisEngine`
@@ -417,8 +417,8 @@ Preparing the synthesis engine
 ### `SVINPUT.synthesising`
 Synthesising
 
-### `SVINPUT.theSynthesisEngineIsMB`
-The synthesis engine is {e6} MB. Download it now?
+### `SVINPUT.enginePrompt`
+The synthesis engine is {size} MB. Download it now?
 
 ### `SVINPUT.importing`
 Importing…
@@ -429,22 +429,22 @@ Loaded module {top}.
 ### `SVINPUT.theImportWasCancelled`
 The import was cancelled.
 
-### `SVINPUT.theSynthesisEngineCouldNot`
+### `SVINPUT.engineLoadFailed`
 The synthesis engine could not be loaded ({message}). Structural code still loads; code with always_comb needs it. Try again.
 
-### `SVINPUT.moreThanOneModuleCould`
+### `SVINPUT.chooseTopModule`
 More than one module could be the top. Choose one, then load again.
 
-### `SVINPUT.refusedThisIsASequential`
+### `SVINPUT.refusedSequential`
 Refused: this is a sequential module. It has state, so it has no truth table; the analyzer takes combinational logic only.
 
-### `SVINPUT.refusedThisModuleIsNot`
+### `SVINPUT.refusedNotCombinational`
 Refused: this module is not combinational.
 
 ### `SVINPUT.nothingWasLoaded`
 {count}; nothing was loaded.
 
-### `SVINPUT.isTooLargeKBAnd`
+### `SVINPUT.tooLarge`
 {name} is too large: {count} KB, and the limit is {MAX_INPUT_BYTES} KB in all.
 
 ## EDITORHTML
@@ -460,7 +460,7 @@ Export
 ### `FORMHTML.keys`
 Keys
 
-### `FORMHTML.keys2`
+### `FORMHTML.keysTip`
 Keys (?)
 
 ## SHELLHTML

@@ -113,14 +113,14 @@ const none = SEL.none, total = SEL.total;
 
 /** The keys, in one place: the "?" panel shows this table. */
 export const KEYS = [
-  ["W", KEYHELP.wireToolClickTo],
-  ["D", KEYHELP.diagonalLegsOnOr],
+  ["W", KEYHELP.wireToolHelp],
+  ["D", KEYHELP.diagonalLegsToggle],
   ["E", KEYHELP.openTheElementsPane],
-  ["P", KEYHELP.portToolClickA],
-  ["T", KEYHELP.labelToolClickA],
+  ["P", KEYHELP.portToolHelp],
+  ["T", KEYHELP.labelToolHelp],
   ["R", KEYHELP.rotateTheSelectedParts],
-  ["M", KEYHELP.mirrorTheSelectedParts],
-  ["V", KEYHELP.mirrorTheSelectedParts2],
+  ["M", KEYHELP.mirrorLeftRight],
+  ["V", KEYHELP.mirrorTopBottom],
   [KEYHELP.deleteBackspace, KEYHELP.deleteTheSelection],
   ["0  1  X  Z", KEYHELP.setTheLogicLevel],
   [KEYHELP.selectedWire, KEYHELP.thePanelSetsArrowheads],
@@ -129,19 +129,19 @@ export const KEYS = [
   ["Ctrl+S", KEYHELP.saveTheFigureAs],
   [KEYHELP.ctrlEnter, KEYHELP.inTheExportWindow],
   [KEYHELP.exportWindowUpDown, KEYHELP.chooseWhatToExport],
-  [KEYHELP.arrowKeys, KEYHELP.moveTheSelectionA],
-  [KEYHELP.clickAWire, KEYHELP.selectItItIs],
+  [KEYHELP.arrowKeys, KEYHELP.moveSelectionSteps],
+  [KEYHELP.clickAWire, KEYHELP.selectWireHint],
   [KEYHELP.dragAWire, KEYHELP.slideTheRunUnder],
   [KEYHELP.shiftClick, KEYHELP.addToOrRemove],
   [KEYHELP.dragOnEmptyCanvas, KEYHELP.boxSelect],
-  [KEYHELP.mouseWheelAnd, KEYHELP.zoom],
+  [KEYHELP.mouseWheelKeys, KEYHELP.zoom],
   [KEYHELP.spaceDragMiddleButton, KEYHELP.pan],
   ["F", KEYHELP.fitTheCurrentView],
   [KEYHELP.esc, KEYHELP.cancelWhatYouAre],
-  ["?", KEYHELP.showOrHideThis],
+  ["?", KEYHELP.showHideKeyList],
 ];
 /** WB2.1: in the Workbench (a host with module tabs) the Keys list adds these; the shell (figure-editor/src/index.js) handles them. */
-export const MODULE_KEYS = [["Alt+PageDown", KEYHELP.nextModule], ["Alt+PageUp", KEYHELP.previousModule], ["Ctrl+\\", KEYHELP.splitTheWorkspace], ["Ctrl+B", KEYHELP.showOrHideThe]];
+export const MODULE_KEYS = [["Alt+PageDown", KEYHELP.nextModule], ["Alt+PageUp", KEYHELP.previousModule], ["Ctrl+\\", KEYHELP.splitTheWorkspace], ["Ctrl+B", KEYHELP.showHideSidePane]];
 
 
 export async function mount(root, options = {}) {
@@ -175,7 +175,7 @@ export async function mount(root, options = {}) {
     performance.mark?.("pack:ready");   // PERF2: the symbol pack is in memory (tti probe reads it)
   } catch (e) {
     skeleton.remove();
-    say0(`<p class="fe-status" role="alert">${fill(PAGE.couldNotLoadThe, { message: esc(e.message) })}</p>`);
+    say0(`<p class="fe-status" role="alert">${fill(PAGE.couldNotLoadSymbols, { message: esc(e.message) })}</p>`);
     return null;
   }
   skeleton.remove();
@@ -187,45 +187,45 @@ export async function mount(root, options = {}) {
   const paneDefs = [
     { title: PAGE.elements, cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
     { title: PAGE.calculate, cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">${PAGE.calculateLogicLevels}</span></label>
-        <p class="fe-hint">${PAGE.turnThisOffTo}</p>` },
+        <p class="fe-hint">${PAGE.calculateOffHint}</p>` },
     { title: PAGE.results, cls: "fe-pane fe-fn-results", views: ["function"], html: `<div class="fe-fn-export"></div>` },
     { title: PAGE.export, cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">${PAGE.scale} <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
         <label class="form-label">${PAGE.labelSizePt} <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">${PAGE.levelTags01}</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">${PAGE.levelTagsToggle}</span></label>
         <label class="form-label">${PAGE.levelTagSizePt} <input class="form-control form-control-sm" type="number" name="fe-tagpt" min="4" max="48" step="0.5"></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tagcolour"> <span class="form-check-label">${PAGE.matchTagColourTo}</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">${PAGE.showNetNames}</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">${PAGE.exportInDarkTheme}</span></label>
         <p class="fe-size" aria-live="polite"></p>` },
-    { title: PAGE.theme, cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">${fill(PAGE.canvas2, { name: uiSelectHtml({ label: PAGE.canvas, options: [["auto", PAGE.autoFollowsSystem], ["light", PAGE.light], ["dark", PAGE.dark]], attrs: { name: "fe-canvas" } }) })}</label>
+    { title: PAGE.theme, cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">${fill(PAGE.canvasButton, { name: uiSelectHtml({ label: PAGE.canvas, options: [["auto", PAGE.autoFollowsSystem], ["light", PAGE.light], ["dark", PAGE.dark]], attrs: { name: "fe-canvas" } }) })}</label>
         <p class="fe-theme-note"></p>
         <div class="fe-theme-buttons" role="group" aria-label="${PAGE.theme}">${btn("theme", PAGE.privateTheme)}${btn("themereset", PAGE.defaultTheme)}</div>
-        <fieldset class="fe-levelcolours"><legend class="label-mono" data-tip="${PAGE.coloursAreSavedWith}">${PAGE.levelColours}</legend>
+        <fieldset class="fe-levelcolours"><legend class="label-mono" data-tip="${PAGE.coloursSavedNote}">${PAGE.levelColours}</legend>
           <div class="fe-lc-head" aria-hidden="true"><span></span><span>${PAGE.light}</span><span>${PAGE.dark}</span><span></span></div>
-          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="${fill(PAGE.levelLightCanvas, { value: l.value })}"><input type="color" data-mode="dark" aria-label="${fill(PAGE.levelDarkCanvas, { value: l.value })}"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="${fill(PAGE.levelBackToThe, { value: l.value })}" data-tip="${PAGE.backToTheTheme}">↺</button></div>`).join("")}
+          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="${fill(PAGE.levelLightCanvas, { value: l.value })}"><input type="color" data-mode="dark" aria-label="${fill(PAGE.levelDarkCanvas, { value: l.value })}"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="${fill(PAGE.levelColourReset, { value: l.value })}" data-tip="${PAGE.backToTheTheme}">↺</button></div>`).join("")}
           <ul class="fe-lc-warnings" aria-live="polite"></ul>
-          <div class="fe-theme-buttons">${btn("levelsreset", PAGE.resetAllToThe)}</div>
+          <div class="fe-theme-buttons">${btn("levelsreset", PAGE.resetAllColours)}</div>
         </fieldset>` },
     { title: PAGE.slide, cls: "fe-pane fe-slide-pane", views: [], name: "fe-doc", tip: PAGE.configureSlideSizeLayout, html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">${PAGE.showTheSlideInstead}</span></label>
-        <label class="form-label">${fill(PAGE.slideSize2, { name: uiSelectHtml({ label: PAGE.slideSize, options: Object.entries(FORMATS).map(([k, v]) => [k, v.name]), attrs: { name: "fe-slide-format" } }) })}</label>
+        <label class="form-label">${fill(PAGE.slideSizeButton, { name: uiSelectHtml({ label: PAGE.slideSize, options: Object.entries(FORMATS).map(([k, v]) => [k, v.name]), attrs: { name: "fe-slide-format" } }) })}</label>
         <label class="form-label">${PAGE.headerAndFooterHeights} <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="${PAGE.headerHeightCm}"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="${PAGE.footerHeightCm}"></span></label>
-        <label class="form-label">${fill(PAGE.layout2, { name: uiSelectHtml({ label: PAGE.layout, options: layoutOptions(null), attrs: { name: "fe-slide-layout" } }) })}</label>
+        <label class="form-label">${fill(PAGE.layoutButton, { name: uiSelectHtml({ label: PAGE.layout, options: layoutOptions(null), attrs: { name: "fe-slide-layout" } }) })}</label>
         <fieldset class="fe-slide-mix"><legend class="label-mono">${PAGE.panes}</legend>${MIX_KINDS.map((k) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-mix-kind="${k}"> <span class="form-check-label">${MIX_NAMES[k]}</span></label>`).join("")}
-          <label class="form-label">${fill(PAGE.arrangement2, { name: uiSelectHtml({ label: PAGE.arrangement, attrs: { name: "fe-slide-arrangement" } }) })}</label></fieldset>
+          <label class="form-label">${fill(PAGE.arrangementButton, { name: uiSelectHtml({ label: PAGE.arrangement, attrs: { name: "fe-slide-arrangement" } }) })}</label></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">${PAGE.tableColumns}</legend><div></div></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">${PAGE.kMapsFor}</legend><div></div></fieldset>
-        <fieldset class="fe-splits"><legend class="label-mono">${PAGE.dividers}</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">${PAGE.resetDividersToThe}</button></fieldset>
+        <fieldset class="fe-splits"><legend class="label-mono">${PAGE.dividers}</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">${PAGE.resetDividers}</button></fieldset>
         <ul class="fe-slide-regions" aria-label="${PAGE.regions}"></ul>
         <div class="fe-theme-buttons" role="group" aria-label="${PAGE.addARegion}">${btn("addschematic", PAGE.schematic)}${btn("addtiming", PAGE.timing)}${btn("addtruth", PAGE.truthTable)}${btn("addkmap", PAGE.kMap)}${btn("addtext", PAGE.text)}</div>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">${PAGE.markTheSelectedCycle}</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">${PAGE.colourTheTimingDiagram}</span></label>` },
-    { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: PAGE.timing2, html: "" },
+    { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: PAGE.timingHeading, html: "" },
     { title: PAGE.nodeLevels, cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">${PAGE.levelsApplyToThe}</p><label class="form-label fe-nl-cycle-label">${fill(PAGE.cycle, { attrs: uiSelectHtml({ label: PAGE.cycleBeingEdited, attrs: { "data-nl-cycle": "" } }) })}</label>
         <div class="fe-node-level-list"></div>` },
     { title: PAGE.cycles, cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: PAGE.cycle0HoldsInitial, html: `<div class="fe-theme-buttons" role="group" aria-label="${PAGE.cycles}">${btn("framesfromtiming", PAGE.fillFromTimingDiagram)}${btn("framecapture", PAGE.captureCycle)}${btn("framerecapture", PAGE.updateSelected)}</div>
         <ol class="fe-frame-list" aria-label="${PAGE.cycles}"></ol>
         <div class="fe-theme-buttons" role="group" aria-label="${PAGE.editTheSelectedCycle}">${btn("framerename", PAGE.rename)}${btn("frameup", PAGE.moveUp)}${btn("framedown", PAGE.moveDown)}${btn("framedelete", PAGE.delete)}</div>
-        <label class="form-label">${fill(PAGE.exportEachCycleAs2, { name: uiSelectHtml({ label: PAGE.exportEachCycleAs, options: [["schematic", PAGE.schematic2], ["timing", PAGE.timingDiagram], ["slide", PAGE.slide]], value: "schematic", attrs: { name: "fe-frames-what" } }) })}</label>
+        <label class="form-label">${fill(PAGE.exportEachCycleAsFormat, { name: uiSelectHtml({ label: PAGE.exportEachCycleHeading, options: [["schematic", PAGE.schematicHeading], ["timing", PAGE.timingDiagram], ["slide", PAGE.slide]], value: "schematic", attrs: { name: "fe-frames-what" } }) })}</label>
         <div class="fe-theme-buttons" role="group" aria-label="${PAGE.exportCycles}">${btn("framesexport", PAGE.exportCycles)}${btn("framesslide", PAGE.exportAllOnOne)}</div>` },
     { title: PAGE.backdrop, cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", PAGE.chooseSvgOrPng)}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
@@ -270,7 +270,7 @@ export async function mount(root, options = {}) {
     props: { title: PAGE.selection, cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="${PAGE.selection}"></section>` },   // SHELL5: right-docked props pane
     sections: Object.entries(sectionHtml).filter(([name]) => options.host || name === "figure").map(([name, html]) => ({ name, html })),
     status: {
-      leading: btn("tour", PAGE.tour00, "", "", PAGE.replayTheTour).replace(BUTTON, "fe-tourbtn"),
+      leading: btn("tour", PAGE.tourStepCounter, "", "", PAGE.replayTheTour).replace(BUTTON, "fe-tourbtn"),
       cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: PAGE.snap }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: PAGE.noCycles }],
       keys: keyRows,
     },
@@ -452,7 +452,7 @@ export async function mount(root, options = {}) {
     divider.setAttribute("aria-orientation", side ? "vertical" : "horizontal");
     divider.setAttribute("aria-valuenow", String(Math.round(ratio)));
     const name = (k) => root.querySelector(`[data-tab="${k}"]`)?.textContent.trim() ?? k;
-    divider.setAttribute("aria-label", fill(MSG.dividerBetweenAnd, { shownNow: name(shownNow[0]), shownNow2: name(shownNow[1]) }));
+    divider.setAttribute("aria-label", fill(MSG.dividerBetweenAnd, { first: name(shownNow[0]), second: name(shownNow[1]) }));
   }
   setWorkspacePanes(savedPanes);
   // the Workbench changing width can change how a pair is laid out (side by side, stacked, one module)
@@ -584,14 +584,14 @@ export async function mount(root, options = {}) {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
       return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} data-tip="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(partName(t))}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
-    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${fill(PALETTE.aBlockWithThese, { name: esc(p.name) })}">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
+    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${fill(PALETTE.blockWithThesePins, { name: esc(p.name) })}">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
     paletteModules = moduleKey();
     // F22.2: the file's modules, each placed as a block (an instance); one that contains the module shown is not offered
     const inside = insideModule(), names = Object.keys(doc.modules ?? {});
     const moduleTile = (name) => {
       const ok = canPlace(doc.modules, name, inside);
-      const tip = ok ? fill(PALETTE.aBlockForThis, { name }) : name === inside ? PALETTE.aModuleCannotContain : fill(PALETTE.containsSoItCannot, { name, inside });
+      const tip = ok ? fill(PALETTE.blockForModule, { name }) : name === inside ? PALETTE.aModuleCannotContain : fill(PALETTE.containsSoItCannot, { name, inside });
       return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} data-tip="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
     };
     const sectionList = paletteSections(pack, paletteUsed);   // SE2: an accordion, every section closed until one is opened
@@ -706,8 +706,8 @@ export async function mount(root, options = {}) {
       $(".fe-size").textContent = lastDrawing.box ? fill(PANEL.fileSizeCm, { widthCm: widthCm.toFixed(2), heightCm: heightCm.toFixed(2), realSize: opt.scale === 1 ? PANEL.realSize : "" }) : PANEL.nothingToExportYet;
     }
     $(".fe-theme-note").textContent = privateRoles
-      ? PANEL.privateThemeLoadedIt
-      : fill(PANEL.defaultThemeFromThe, { theme: loaded.theme.theme, withTheDarkCanvas: root.dataset.canvas === "dark" ? PANEL.withTheDarkCanvas : "" });
+      ? PANEL.privateThemeNote
+      : fill(PANEL.defaultThemeNote, { theme: loaded.theme.theme, withTheDarkCanvas: root.dataset.canvas === "dark" ? PANEL.withTheDarkCanvas : "" });
   }
 
   // ---- the properties panel ---------------------------------------------------------------
@@ -738,7 +738,7 @@ export async function mount(root, options = {}) {
     return group(PANEL.block, choice(PANEL.shape, "blkShape", SHAPES.map((s) => [s, s])) +
         pair(field(PANEL.width, "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, PANEL.widthModules) + field(PANEL.height, "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, PANEL.heightModules))) +
       group(PANEL.blockText, field(PANEL.text, "blkLabel", "", PANEL.textInTheBlock) + styleFields("block", [`block:${el.id}`], values)) +
-      group(PANEL.pins, [[PANEL.left, "blkLeft"], [PANEL.right, "blkRight"], [PANEL.top, "blkTop"], [PANEL.bottom, "blkBottom"]].map(([side, name]) => field(side, name, PIN_TIP, fill(PANEL.pinsOnThe, { side: side.toLowerCase() }))).join("")) +
+      group(PANEL.pins, [[PANEL.left, "blkLeft"], [PANEL.right, "blkRight"], [PANEL.top, "blkTop"], [PANEL.bottom, "blkBottom"]].map(([side, name]) => field(side, name, PIN_TIP, fill(PANEL.pinsOnSide, { side: side.toLowerCase() }))).join("")) +
       (pins.length ? group(PANEL.pinLabels, styleFields("pins", pins.flatMap((n) => [`pin:${el.id}.${n}`, `pinname:${el.id}.${n}`]), values)) : "");
   };
 
@@ -764,7 +764,7 @@ export async function mount(root, options = {}) {
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
       html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span data-tip="${PANEL.position}">⌖ <b data-text="elPos"></b></span><span data-tip="${PANEL.rotation}">⟳ <b data-text="elRot"></b></span><span data-tip="${PANEL.mirror}">⇋ <b data-text="elMirror"></b></span></p>` +
-        group(PANEL.label, field(PANEL.text, "elLabel", "", PANEL.labelTexSuchAs) + choice(PANEL.style, "elFont", FONT_OPTS, "", FONT_TIP) + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
+        group(PANEL.label, field(PANEL.text, "elLabel", "", PANEL.labelFieldTex) + choice(PANEL.style, "elFont", FONT_OPTS, "", FONT_TIP) + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "n/a";
@@ -773,7 +773,7 @@ export async function mount(root, options = {}) {
         const g = el.type === BLOCK ? geometryOf(el.params) : null;
         const mod = instanceOf(el);
         if (mod) {   // F22.2: a module's block opens to show the module inside
-          html += `<p class="fe-module-of">${PANEL.instanceOfModule} <code data-text="elModule"></code></p>${doc.modules?.[mod] ? btn("openblock", PANEL.openBlock, "", "", PANEL.openTheBlockTo) : ""}`;
+          html += `<p class="fe-module-of">${PANEL.instanceOfModule} <code data-text="elModule"></code></p>${doc.modules?.[mod] ? btn("openblock", PANEL.openBlock, "", "", PANEL.openBlockHint) : ""}`;
           text.elModule = doc.modules?.[mod] ? mod : fill(PANEL.notInThisFile, { mod });
         }
         if (g) {
@@ -785,18 +785,18 @@ export async function mount(root, options = {}) {
     } else if (only(selection.ports)) {
       const p = doc.ports.find((x) => x.id === selection.ports[0]);
       key = `port:${p?.id}`;
-      html = `<p><strong>${PANEL.port}</strong> ${PANEL.at2} <span data-text="portPos"></span></p>${group(PANEL.port, field(PANEL.name, "portId", "", PANEL.idAlsoTheNet) + choice(PANEL.direction, "portDir", [["in", "input"], ["out", "output"]], "", PANEL.direction))}${group(PANEL.label, field(PANEL.text, "portLabel", "", PANEL.labelTexSuchAs2) + choice(PANEL.side, "portSide", SIDE_OPTS, "", PANEL.labelSide) + (p ? styleFields("port", [`port:${p.id}`], values) : ""))}`;
+      html = `<p><strong>${PANEL.port}</strong> ${PANEL.atPosition} <span data-text="portPos"></span></p>${group(PANEL.port, field(PANEL.name, "portId", "", PANEL.idAlsoTheNet) + choice(PANEL.direction, "portDir", [["in", "input"], ["out", "output"]], "", PANEL.direction))}${group(PANEL.label, field(PANEL.text, "portLabel", "", PANEL.labelInputTex) + choice(PANEL.side, "portSide", SIDE_OPTS, "", PANEL.labelSide) + (p ? styleFields("port", [`port:${p.id}`], values) : ""))}`;
       if (p) { text.portPos = `[${p.at.join(", ")}]`; Object.assign(values, { portId: p.id, portDir: p.dir, portLabel: p.label ?? "", portSide: p.side ?? "" }); }
     } else if (only(selection.labels)) {
       const l = doc.labels[selection.labels[0]];
       key = `label:${selection.labels[0]}`;
-      html = `<p><strong>${PANEL.label}</strong> ${PANEL.at2} <span data-text="labelPos"></span></p>${group(PANEL.label, field(PANEL.text, "labelText", "", PANEL.textTexSuchAs) + choice(PANEL.side, "labelSide", SIDE_OPTS) + (l ? styleFields("free", [`label:${selection.labels[0]}`], values) : ""))}`;
+      html = `<p><strong>${PANEL.label}</strong> ${PANEL.atPosition} <span data-text="labelPos"></span></p>${group(PANEL.label, field(PANEL.text, "labelText", "", PANEL.textTexSuchAs) + choice(PANEL.side, "labelSide", SIDE_OPTS) + (l ? styleFields("free", [`label:${selection.labels[0]}`], values) : ""))}`;
       if (l) { text.labelPos = `[${l.at.join(", ")}]`; Object.assign(values, { labelText: l.text, labelSide: l.side ?? "" }); }
     } else {
       key = `sel:${JSON.stringify(selection)}`;
       html = `<p data-text="summary"></p>`;
       text.summary = total(selection)
-        ? fill(PANEL.andSelected, { count: count(selection.elements.length, "element"), count2: count(selection.wires.length, "wire"), count3: count(selection.ports.length, "port"), count4: count(selection.labels.length, "label") })
+        ? fill(PANEL.selectionCounts, { elements: count(selection.elements.length, "element"), wires: count(selection.wires.length, "wire"), ports: count(selection.ports.length, "port"), labels: count(selection.labels.length, "label") })
         : `${count(doc.elements.length, "element")}, ${count(doc.wires.length, "wire")}, ${count(doc.ports.length, "port")}, ${count(doc.labels.length, "label")}`;
       if (selection.elements.length > 1 && total(selection) === selection.elements.length) {   // SCHSTYLE: one style for a group; mixed until they agree
         const { font, mixed } = D.labelFontsOf(doc, selection.elements);
@@ -859,7 +859,7 @@ export async function mount(root, options = {}) {
     }
     // The link action (Blake: no top-rail button): exactly two switches or push buttons, and nothing else selected.
     const linkPair = total(selection) === 2 ? D.linkPairState(doc, selection.elements) : null;
-    if (linkPair) html += group(PANEL.mechanicalLink, btn("link", linkPair.linked ? PANEL.unlinkSwitches : PANEL.linkSwitches, "", "", linkPair.linked ? PANEL.removeTheDashedMechanical : PANEL.joinTheTwoWith));
+    if (linkPair) html += group(PANEL.mechanicalLink, btn("link", linkPair.linked ? PANEL.unlinkSwitches : PANEL.linkSwitches, "", "", linkPair.linked ? PANEL.removeTheDashedMechanical : PANEL.linkSwitchesHint));
     return { key, html, text, values };
   }
 
@@ -903,7 +903,7 @@ export async function mount(root, options = {}) {
         const got = next.elements.find((x) => x.id === id).params;
         commit(next, MSG.blockChanged);
         const was = geometryOf(el.params).params;
-        if ((patch.w && got.w > patch.w) || (patch.h && got.h > patch.h) || (patch.pins && (got.w > was.w || got.h > was.h))) status(fill(MSG.blockChangedTheSize, { w: got.w, h: got.h }));
+        if ((patch.w && got.w > patch.w) || (patch.h && got.h > patch.h) || (patch.pins && (got.w > was.w || got.h > was.h))) status(fill(MSG.blockEnlargedForPins, { width: got.w, height: got.h }));
       } else if (name.startsWith("port")) {
         const id = selection.ports[0];
         const field = { portId: "id", portDir: "dir", portLabel: "label", portSide: "side" }[name];
@@ -915,14 +915,14 @@ export async function mount(root, options = {}) {
         commit(D.setLabel(doc, selection.labels[0], { [field]: v.trim() }), MSG.labelChanged);
       } else if (name === "junctionConnected") {
         const connected = v === "true";
-        commit(D.setJunctionConnected(doc, selectedJunction, connected), connected ? MSG.solderDotAddedThe : MSG.solderDotRemovedThe);
+        commit(D.setJunctionConnected(doc, selectedJunction, connected), connected ? MSG.solderDotAdded : MSG.solderDotRemoved);
       } else if (name === "wireNetSide" || name === "wireNetGap") {
         commit(setWireLabelStyle(doc, selection.wires, name === "wireNetSide" ? { side: v } : { gap: v }), MSG.netLabelPlacementChanged);
       } else if (name === "levelTagSide" || name === "levelTagGap") {
         const ids = [...selection.wires, ...selection.elements];
         commit(setLevelTagStyle(doc, ids, name === "levelTagSide" ? { side: v } : { gap: v }), MSG.levelTagPlacementChanged);
       } else if (name === "wireNet") {
-        commit(setWireLabels(doc, selection.wires, v.trim()), v.trim() ? fill(MSG.netLabelSet, { v: v.trim() }) : MSG.netLabelCleared);
+        commit(setWireLabels(doc, selection.wires, v.trim()), v.trim() ? fill(MSG.netLabelSet, { label: v.trim() }) : MSG.netLabelCleared);
       } else if (name === "level") {
         setLevel(v === "" ? null : v);
       } else if (name === "wireArrow") {
@@ -1070,7 +1070,7 @@ export async function mount(root, options = {}) {
   }
   function openBlock(id = selection.elements[0]) {
     const el = doc.elements.find((e) => e.id === id), name = instanceOf(el);
-    if (!name) { status(MSG.selectAModuleS, true); return; }
+    if (!name) { status(MSG.selectModuleToOpen, true); return; }
     let child;
     try { child = ensureFrameZero(resolveLogic(openModule(doc, name), pack)); }
     catch (e) { status(fill(MSG.couldNotOpen, { id, message: e.message }), true); return; }
@@ -1078,7 +1078,7 @@ export async function mount(root, options = {}) {
     levels.push({ doc, history: history.stash(), name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
     history.clear();   // Undo works inside the module; Back makes all of it one step above
     doc = child; selection = none(); selectedJunction = null; selectedFrame = 0;
-    afterLevel(fill(MSG.openedTheInsideOf, { id, name, id2: levels.at(-1).doc.id }));
+    afterLevel(fill(MSG.openedModuleInside, { id, name, parent: levels.at(-1).doc.id }));
     view.fit(lastDrawing?.box ?? null);
   }
   function closeBlock() {
@@ -1094,7 +1094,7 @@ export async function mount(root, options = {}) {
       history.push(entry.doc);
       doc = r.doc;
       selection = { ...none(), elements: doc.elements.some((e) => e.id === entry.instance) ? [entry.instance] : [] };
-      const pins = r.synced.length ? fill(MSG.thePinsOfNow, { count: count(r.synced.length, "block"), id: r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ") }) : "";
+      const pins = r.synced.length ? fill(MSG.pinsNowMatchPorts, { blocks: count(r.synced.length, "block"), ids: r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ") }) : "";
       changed(fill(MSG.backToModuleChanged, { back, name: entry.name, pins }), entry.doc);
       renderPalette();
     } else {
@@ -1123,7 +1123,7 @@ export async function mount(root, options = {}) {
 
   function setLevel(level) {
     if (!selection.wires.length && !selection.elements.length) { status(MSG.selectOneOrMore); return; }
-    if (level && !pack.levelColour(level)) { status(fill(MSG.thisThemeHasNo, { level })); return; }
+    if (level && !pack.levelColour(level)) { status(fill(MSG.themeLacksLevelColour, { level })); return; }
     const name = LEVELS.find((l) => l.value === level)?.name;
     const wires = D.levelWireIds(doc, selection.wires, pack);
     const n = wires.length + selection.elements.length;
@@ -1169,7 +1169,7 @@ export async function mount(root, options = {}) {
       const values = [...new Set([...row.wires.map((id) => doc.wires.find((w) => w.id === id)?.level), ...row.ports.map((id) => doc.groups?.port_levels?.[id])].filter(Boolean))];
       const value = values.length === 1 ? values[0] : "";
       return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span>${uiSelectHtml({ label: fill(MSG.levelFor, { name: row.name }), options: [["", MSG.unset], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]], value, attrs: { "data-node-level": i } })}</label>`;
-    }).join("") : `<p class="fe-hint">${MSG.addAPortOr}</p>`;
+    }).join("") : `<p class="fe-hint">${MSG.addPortOrWireForLevel}</p>`;
     hydrateSelects(list, document);
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
       try { return [el, shownTex(el.dataset.nodeName)]; } catch { return [el, null]; }
@@ -1187,7 +1187,7 @@ export async function mount(root, options = {}) {
     const select = event.target.closest("[data-node-level]");
     if (!select) return;
     const row = nodeLevelRows()[Number(select.dataset.nodeLevel)];
-    if (!row) return status(MSG.theNodeIsNo, true);
+    if (!row) return status(MSG.nodeNoLongerAvailable, true);
     const level = select.value || null;
     let next = setPortLevelsForWires(D.setLevel(doc, row.wires, level, [], pack), row.wires, level, row.ports);
     if (selectedFrame >= 0) next = recaptureFrame(next, selectedFrame, [...row.wires, ...row.ports]);
@@ -1199,7 +1199,7 @@ export async function mount(root, options = {}) {
   function setGrid(g) {
     opt.grid = g; saveOptions(); view.setGrid(g);
     ghost = null; updateUI();
-    status(g === 1 ? MSG.partsSnapToHalf : MSG.partsSnapToA);
+    status(g === 1 ? MSG.partsSnapToHalf : MSG.partsSnapToWhole);
   }
 
   function startPlacing(type, viaKeyboard, params = null) {
@@ -1253,7 +1253,7 @@ export async function mount(root, options = {}) {
     const t = wireTarget(p, e);
     if (!wiring) {
       wiring = { from: t, fromAt: t.at, via: [], routes: [] };
-      status(fill(MSG.wireClickToAdd, { horizontalAndVerticalD: diagonal ? MSG.diagonalLegsOn45 : MSG.horizontalAndVerticalD }));
+      status(fill(MSG.wireClickToAdd, { horizontalAndVerticalD: diagonal ? MSG.hintDiagonalOnShort : MSG.horizontalAndVerticalD }));
       updateRubber(p, e);
       return;
     }
@@ -1276,7 +1276,7 @@ export async function mount(root, options = {}) {
       if (r.id) commit(touch(r.doc), fill(MSG.addedWire, { id: r.id }));
       else status(MSG.aWireNeedsSome);
     } catch (e) {
-      status(fill(MSG.couldNotAddThe, { message: e.message }));
+      status(fill(MSG.couldNotAddWire, { message: e.message }));
     }
     wiring = null; rubber = null;
     render();
@@ -1371,7 +1371,7 @@ export async function mount(root, options = {}) {
     const hits = targets(p);
     const junction = hits.find((hit) => hit.kind === "junction" && junctionIsFourWay(hit.id));
     if (junction && !D.junctionConnected(doc, junction.id)) {
-      commit(D.setJunctionConnected(doc, junction.id, true), MSG.solderDotAddedThe);
+      commit(D.setJunctionConnected(doc, junction.id, true), MSG.solderDotAdded);
       return;
     }
     const at = snapStep(p);
@@ -1395,15 +1395,15 @@ export async function mount(root, options = {}) {
       pane.scrollIntoView?.({ block: "nearest" });
       status(MSG.elementsChooseAPart);
     },
-    wire: () => { setTool("wire"); status(fill(MSG.wireClickAPin, { legsAreHorizontalAnd: diagonal ? MSG.diagonalLegsAreOn : MSG.legsAreHorizontalAnd })); },
+    wire: () => { setTool("wire"); status(fill(MSG.wireClickAPin, { legs: diagonal ? MSG.hintDiagonalIsOn : MSG.hintDiagonalIsOff })); },
     diagonal: () => {
       diagonal = !diagonal;
-      status(diagonal ? MSG.diagonalLegsOnThe : MSG.diagonalLegsOffEvery);
+      status(diagonal ? MSG.diagonalLegsTurnedOn : MSG.diagonalLegsTurnedOff);
       if (wiring && pointer) updateRubber(pointer);
     },
     port: () => { setTool("port"); status(MSG.portClickAPoint); },
-    label: () => { setTool("label"); status(MSG.labelClickWhereThe); },
-    solder: () => { setTool("solder"); status(MSG.solderDotClickThe); },
+    label: () => { setTool("label"); status(MSG.labelToolHint); },
+    solder: () => { setTool("solder"); status(MSG.solderDotToolHint); },
     rotate() {
       if (placing) { placing.rotation = (placing.rotation + 90) % 360; if (ghost) ghost.rotation = placing.rotation; render(); return; }
       if (selection.elements.length) commit(touch(D.rotateElements(doc, pack, selection.elements), selection), fill(MSG.rotated, { elements: selection.elements.join(", ") }));
@@ -1415,8 +1415,8 @@ export async function mount(root, options = {}) {
       const [a, b] = selection.elements;
       if (selection.elements.length !== 2) { status(MSG.linkSwitchesSelectExactly, true); return; }
       const linked = (doc.groups?.mechanical_links ?? []).some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-      if (linked) { commit(D.unlinkSwitches(doc, a, b), fill(MSG.mechanicalLinkBetweenAnd, { a, b })); return; }
-      try { commit(D.linkSwitches(doc, pack, a, b), fill(MSG.andAreMechanicallyLinked, { a, b })); }
+      if (linked) { commit(D.unlinkSwitches(doc, a, b), fill(MSG.mechanicalLinkRemoved, { a, b })); return; }
+      try { commit(D.linkSwitches(doc, pack, a, b), fill(MSG.mechanicalLinkAdded, { a, b })); }
       catch (error) { status(error.message, true); }
     },
     delete() {
@@ -1432,7 +1432,7 @@ export async function mount(root, options = {}) {
       if (!total(selection)) return;
       clipboard = D.extractFragment(doc, pack, selection);
       pasteCount = 0;
-      status(fill(MSG.copiedAnd, { count: count(clipboard.elements.length, "element"), count2: count(clipboard.wires.length, "wire") }));
+      status(fill(MSG.copiedSelection, { elements: count(clipboard.elements.length, "element"), wires: count(clipboard.wires.length, "wire") }));
       updateUI();
     },
     paste() {
@@ -1460,7 +1460,7 @@ export async function mount(root, options = {}) {
       if (timingTool) timingTool.clear(); else { store.remove(TIMING_SOURCE); store.remove(TIMING_SEND); }
       exitToTop();
       selectedFrame = 0;
-      commit(D.newDoc(), MSG.newTheFigureAnd); selection = none(); loadWarnings = []; view.fit(null); render(); },
+      commit(D.newDoc(), MSG.newFigureStarted); selection = none(); loadWarnings = []; view.fit(null); render(); },
     open: () => fileInput.click(),
     /** F22.1b: paste or open SystemVerilog, import it in a Worker, replace the figure after a confirm (one Undo). */
     importsv: () => { if (PARTS.sv) { setView("sv"); return; } svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
@@ -1480,7 +1480,7 @@ export async function mount(root, options = {}) {
       try { r = kind === "tb" ? testbenchFile(topDoc(), pack) : moduleFile(topDoc(), pack); } catch (e) { return status(fill(MSG.notExported, { message: e.message }), true); }
       if (r.problems) {
         const more = r.problems.length - 1;
-        return status(fill(MSG.notExported2, { problems: problemText(r.problems[0]), more: more ? fill(MSG.andMore, { more }) : "" }), true);
+        return status(fill(MSG.notExportedProblems, { problems: problemText(r.problems[0]), more: more ? fill(MSG.andMoreProblems, { more }) : "" }), true);
       }
       download(r.text, r.name, "text/plain");
       status(kind === "tb" ? fill(MSG.exportedStepsItNeeds, { name: r.name, steps: r.steps, id: topDoc().id }) : fill(MSG.exported, { name: r.name }));
@@ -1544,7 +1544,7 @@ export async function mount(root, options = {}) {
     closesplit: () => setView(opt.view),
     openbeside(key) {
       if (!parts.tabs || !workspaceViews.includes(key) || key === opt.view) return;
-      if (editor.clientWidth && parts.tabs.orientationFor(editor.clientWidth, opt.splitChoice) === "single") { status(MSG.thereIsRoomFor, true); return; }
+      if (editor.clientWidth && parts.tabs.orientationFor(editor.clientWidth, opt.splitChoice) === "single") { status(MSG.roomForOneModule, true); return; }
       const r = shownNow.length === 2 ? parts.tabs.ratioOf(opt.workspacePanes, shownNow[0], shownNow[1]) : 50;
       setLayout({ [opt.view]: r, [key]: 100 - r });
     },
@@ -1560,7 +1560,7 @@ export async function mount(root, options = {}) {
     },
     frameprev: () => stepFrame(-1),
     framenext: () => stepFrame(1),
-    splitsreset() { const s = currentSlide(); if (s.layout in SLIDE_LAYOUTS) setSlide(withLayout(s, s.layout, { reset: true }), MSG.dividersBackToThe); },
+    splitsreset() { const s = currentSlide(); if (s.layout in SLIDE_LAYOUTS) setSlide(withLayout(s, s.layout, { reset: true }), MSG.dividersReset); },
     addschematic: () => addRegion("schematic"),
     addtiming: () => addRegion("timing"),
     addtext: () => addRegion("text"),
@@ -1572,12 +1572,12 @@ export async function mount(root, options = {}) {
       commit(captureFrame(doc), null);
       const frames = framesOf(doc);
       selectedFrame = frames.length - 1;
-      status(fill(MSG.capturedCycleFromThe, { name: shownName(frames[selectedFrame].name), selectedFrame }));
+      status(fill(MSG.cycleCaptured, { name: shownName(frames[selectedFrame].name), selectedFrame }));
       renderFrames();
     },
     framerecapture() {
       if (!frameSelected() || selectedFrame === 0) return;
-      commit(recaptureFrame(doc, selectedFrame), fill(MSG.cycleNowHoldsThe, { name: shownName(framesOf(doc)[selectedFrame].name) }));
+      commit(recaptureFrame(doc, selectedFrame), fill(MSG.cycleUpdated, { name: shownName(framesOf(doc)[selectedFrame].name) }));
     },
     framerename() {
       if (!frameSelected() || selectedFrame === 0) return;
@@ -1596,7 +1596,7 @@ export async function mount(root, options = {}) {
       if (!format) return exportWin.open({ mode: "frames" });
       if (format !== "svg" && format !== "png") return status(MSG.chooseSvgOrPng, true);
       const frames = framesOf(doc);
-      if (!frames.length) { status(MSG.thereAreNoCycles, true); return; }
+      if (!frames.length) { status(MSG.noCyclesToExport, true); return; }
       const what = framesWhat.value;
       try {
         const includeBackdrop = what !== "timing" && askBackdrop();
@@ -1620,12 +1620,12 @@ export async function mount(root, options = {}) {
     },
     async framesslide() {
       const frames = framesOf(doc);
-      if (!frames.length) { status(MSG.thereAreNoCycles2); return; }
+      if (!frames.length) { status(MSG.noCyclesCapture); return; }
       try {
         const text = await gridNow(frames, askBackdrop());
         download(text, exportName(doc.id, "frames_slide", "svg"), "image/svg+xml");
         download(await pngOf(text), exportName(doc.id, "frames_slide", "png"), "image/png");
-        status(fill(MSG.exportedAndPngCycles, { id: exportName(doc.id, "frames_slide", "svg"), count: frames.length }));
+        status(fill(MSG.exportedCyclesOneSlide, { id: exportName(doc.id, "frames_slide", "svg"), count: frames.length }));
       } catch (e) { status(e.message, true); }
     },
     help() { if (!moduleCommand("help")) shell.keys.toggle(); },
@@ -1672,7 +1672,7 @@ export async function mount(root, options = {}) {
     if (include.kmaps) for (const k of art.kmaps) {
       const f = `figures/kmap-${R.fileSafe(k.output)}`;
       add(`${f}.svg`, k.svg, "kmaps"); add(`${f}.png`, await pngPx(k.svg), "kmaps");
-      figures.push({ file: `${f}.png`, captionTex: fill(MSG.kMapOfIn, { output: art.design.tex[k.output], id: R.texEscape(id) }), width: "0.45\\linewidth" });
+      figures.push({ file: `${f}.png`, captionTex: fill(MSG.kMapOfOutput, { output: art.design.tex[k.output], id: R.texEscape(id) }), width: "0.45\\linewidth" });
     }
     if (include.slide && PARTS.slide) {
       const s = await cached("slide", () => slideNow());
@@ -1741,7 +1741,7 @@ export async function mount(root, options = {}) {
     if (item === "sv" || item === "tb") {
       let r;
       try { r = item === "tb" ? testbenchFile(d, pack) : moduleFile(d, pack); } catch (e) { return { error: e.message }; }
-      if (r.problems) return { error: `${problemText(r.problems[0])}${r.problems.length > 1 ? fill(MSG.andMore2, { count: r.problems.length - 1 }) : ""}` };
+      if (r.problems) return { error: `${problemText(r.problems[0])}${r.problems.length > 1 ? fill(MSG.andMoreCount, { count: r.problems.length - 1 }) : ""}` };
       return { files: [{ name: r.name, text: r.text }] };
     }
     const r = parts.func.exportFiles(item, D.serialize(designDoc(), pack), writtenFunction(), portNames());
@@ -1766,9 +1766,9 @@ export async function mount(root, options = {}) {
       describe(target) {
         if (target === "project") {
           const d = designDoc(), s = sweep(d, pack), n = portsOf(d).inputs.length, v = xc.values;
-          const why = { truth: s.rows ? "" : s.error, kmaps: !s.rows ? s.error : n < 2 || n > 4 ? fill(MSG.aKMapShows, { n }) : "", slide: PARTS.slide ? "" : MSG.theSlideSectionIs };
+          const why = { truth: s.rows ? "" : s.error, kmaps: !s.rows ? s.error : n < 2 || n > 4 ? fill(MSG.aKMapShows, { n }) : "", slide: PARTS.slide ? "" : MSG.slideSectionMissing };
           const stored = rememberedAuthor.load(store, AUTHOR_KEY);
-          const items = [["circuit", MSG.circuit], ["timing", MSG.timingDiagram2], ["truth", MSG.truthTable], ["kmaps", "K-maps"], ["slide", MSG.slide], ["code", MSG.systemverilog], ["data", MSG.data]]
+          const items = [["circuit", MSG.circuit], ["timing", MSG.timingDiagramName], ["truth", MSG.truthTable], ["kmaps", "K-maps"], ["slide", MSG.slide], ["code", MSG.systemverilog], ["data", MSG.data]]
             .map(([id, label]) => ({ id, label, checked: true, disabled: !!why[id], why: why[id] }));
           return { items, options: [
             { kind: "text", name: "title", label: MSG.title, value: v.title ?? d.id },
@@ -1782,7 +1782,7 @@ export async function mount(root, options = {}) {
           ] };
         }
         if (target === "figures") {
-          const n = framesOf(doc).length, what = opt.view === "timing" ? MSG.timingDiagram2 : opt.view === "slide" ? MSG.slide : MSG.schematic;
+          const n = framesOf(doc).length, what = opt.view === "timing" ? MSG.timingDiagramName : opt.view === "slide" ? MSG.slide : MSG.schematic;
           const items = exportMode === "frames" ? [] : [{ id: "view", label: fill(MSG.thisView, { what }), checked: true }];
           items.push({ id: "frames", label: fill(MSG.allCycles, { n }), checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : MSG.noCyclesYet });
           return { items, options: [{ kind: "radio", name: "format", label: MSG.format, value: xc.values.format ?? "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: MSG.png300Dpi }] }] };
@@ -1818,13 +1818,13 @@ export async function mount(root, options = {}) {
           rememberedAuthor.save(store, AUTHOR_KEY, choice.values.author, !!s.values.remember);
           const b = await builtProject(s);
           download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
-          return fill(MSG.wroteFiles, { fileName: b.fileName, count: b.zip.names.length, count2: b.skipped.length ? fill(MSG.notIncluded2, { skipped: b.skipped.join(", ") }) : "" });
+          return fill(MSG.wroteFiles, { fileName: b.fileName, count: b.zip.names.length, skippedNote: b.skipped.length ? fill(MSG.notIncludedSuffix, { skipped: b.skipped.join(", ") }) : "" });
         }
         if (target === "slides") {
           progress(MSG.writingTheDeck);
           const b = await builtDeck(s);
           download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
-          return fill(MSG.wroteSlide, { fileName: b.fileName, slides: b.slides, slides2: b.slides === 1 ? "" : "s", count: b.notes.length ? fill(MSG.notCarried2, { notes: b.notes.join("; ") }) : "" });
+          return fill(MSG.wroteSlide, { fileName: b.fileName, slides: b.slides, plural: b.slides === 1 ? "" : "s", notesNote: b.notes.length ? fill(MSG.notCarriedSuffix, { notes: b.notes.join("; ") }) : "" });
         }
         if (target === "figures") {
           const fmt = s.values.format ?? "svg";
@@ -1838,7 +1838,7 @@ export async function mount(root, options = {}) {
           if (r.error) throw new Error(`Not exported: ${r.error}.`);
           for (const f of r.files) { progress(f.name); download(f.text, f.name, "text/plain"); written.push(f.name); }
         }
-        return fill(MSG.exported2, { written: written.join(", ") });
+        return fill(MSG.exportedList, { written: written.join(", ") });
       },
     },
   });
@@ -1890,7 +1890,7 @@ export async function mount(root, options = {}) {
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
-  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status(MSG.selectACycleIn); return false; };
+  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status(MSG.selectCycleFirst); return false; };
   function moveSelected(by) {
     if (!frameSelected() || selectedFrame === 0) return;
     const n = framesOf(doc).length, j = selectedFrame + by;
@@ -1952,7 +1952,7 @@ export async function mount(root, options = {}) {
     if (!Number.isInteger(step) || step < 0) return;
     if (!timingTool) { pendingTimingSteps.add(step); return; }
     const result = timingTool.setSignalLevels(step, circuitLevelsForTiming());
-    if (result.updated) status(fill(MSG.updatedTimingStepFrom, { step: step + 1 }));
+    if (result.updated) status(fill(MSG.updatedTimingStep, { step: step + 1 }));
     else status(result.error ?? MSG.noMatchingTimingSignals, true);
   }
   function populateFromTiming({ auto = false, quiet = false, clearWhenEmpty = false } = {}) {
@@ -1981,7 +1981,7 @@ export async function mount(root, options = {}) {
     commit(next, null, { preserveLevels: true });
     renderFrames();
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
-    if (!quiet) status(fill(MSG.cycle0AndTiming, { steps: r.steps, matched: r.matched.join(", ") || "nothing", count: r.unmatched.length ? fill(MSG.noWirePortOr, { unmatched: r.unmatched.join(", ") }) : "" }), !!r.steps && !r.matched.length);
+    if (!quiet) status(fill(MSG.timingSynced, { steps: r.steps, matched: r.matched.join(", ") || "nothing", count: r.unmatched.length ? fill(MSG.unmatchedSignalNames, { unmatched: r.unmatched.join(", ") }) : "" }), !!r.steps && !r.matched.length);
   }
   function calculateTiming() {
     if (!timingTool) return status(MSG.openTheTimingEditor, true);
@@ -1992,7 +1992,7 @@ export async function mount(root, options = {}) {
     // (a fractional period or shift: each frame holds one level per step), and a calculated signal drawn with a period
     // or a shift (its calculated cells are its own wave characters).
     const inexact = signals.find((signal) => signal.exact === false);
-    if (inexact) return status(fill(MSG.cannotCalculateWithWith, { name: inexact.name, period: inexact.period, phase: inexact.phase || 0, delay: inexact.delay || 0 }), true);
+    if (inexact) return status(fill(MSG.cannotCalculateClock, { name: inexact.name, period: inexact.period, phase: inexact.phase || 0, delay: inexact.delay || 0 }), true);
     const nets = D.deriveNets(doc, pack);
     // Timing-pane cells set by hand on a driven signal are forces in their frames (F24): record them from the frames.
     const synced = handLevelsFromFrames(framesFromSignals(doc, nets, signals, pack).doc, pack, 1);
@@ -2027,7 +2027,7 @@ export async function mount(root, options = {}) {
       if (Object.keys(updates).length) timingTool.setCalculatedLevels(updates);
       renderFrames();
     }
-    status(problem ? fill(MSG.calculatedTimingSteps, { count: results.length, problem }) : fill(MSG.calculatedTimingSteps2, { count: results.length }), !!problem);
+    status(problem ? fill(MSG.calculatedStepsWithProblem, { count: results.length, problem }) : fill(MSG.calculatedSteps, { count: results.length }), !!problem);
   }
   function selectTimingFrame(step) {
     if (!Number.isInteger(step) || step < 0) return;
@@ -2067,12 +2067,12 @@ export async function mount(root, options = {}) {
   function namesKey() { return N.namesKey(designDoc()); }
   /** Save an edited label for a signal (empty: back to its port's label), as one undo step. */
   function setSignalLabel(name, text) {
-    if (levels.length) { status(MSG.goBackToThe, true); return; }
+    if (levels.length) { status(MSG.topLevelToEditSignalLabel, true); return; }
     commit(N.withSignalLabel(doc, name, text), text ? fill(MSG.labelOfSet, { name }) : fill(MSG.labelOfCleared, { name }));
   }
   /** FX2: a timing lane that is a circuit node was renamed: rename the net's label here (one undo step), so there is one name. */
   function renameNode(from, to) {
-    if (levels.length) return { error: MSG.goBackToThe2 };
+    if (levels.length) return { error: MSG.topLevelToRenameNet };
     const r = N.renameNet(doc, pack, from, to);
     if (r.error) return { error: r.error };
     commit(r.doc, fill(MSG.renamedTheNetTo, { from, to }));
@@ -2382,9 +2382,9 @@ export async function mount(root, options = {}) {
       const passed = result.checks.filter((item) => item.pass).length;
       const unresolved = result.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
       results.removeAttribute("data-error");
-      results.innerHTML = `<p>${fill(MSG.ofCasesMatchThe, { passed, count: result.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" })}</p><ol>${result.checks.map((item) => {
+      results.innerHTML = `<p>${fill(MSG.casesMatched, { passed, count: result.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" })}</p><ol>${result.checks.map((item) => {
         const detail = item.outputs.map((o) => ({ ...o, name: headingFor(o.name) })).map((output) => output.unresolved ? fill(MSG.unresolvedExpectedGotX, { name: output.name, expected: output.expected }) : output.pass ? fill(MSG.pass, { name: output.name }) : fill(MSG.expectedGot, { name: output.name, expected: output.expected, actual: output.actual })).join("; ");
-        return `<li data-pass="${item.pass}">${fill(MSG.case2, { case: item.case, value: Object.entries(item.inputs).map(([name, value]) => `${esc(headingFor(name))}=${value}`).join(", "), detail: esc(detail) })}</li>`;
+        return `<li data-pass="${item.pass}">${fill(MSG.caseDetail, { case: item.case, value: Object.entries(item.inputs).map(([name, value]) => `${esc(headingFor(name))}=${value}`).join(", "), detail: esc(detail) })}</li>`;
       }).join("")}</ol>`;
     };
     const displayError = (error) => {
@@ -2435,11 +2435,11 @@ export async function mount(root, options = {}) {
         refreshLatex();
         renderTableGrid();
         autoTable = false;
-        latexStatus.textContent = MSG.loadedThisProjectS;
+        latexStatus.textContent = MSG.loadedSavedCopy;
       } catch (error) {
         refreshTableHeader(true);
         refreshLatex();
-        latexStatus.textContent = fill(MSG.couldNotLoadThe, { message: error.message });
+        latexStatus.textContent = fill(MSG.couldNotLoadSavedCopy, { message: error.message });
         latexStatus.setAttribute("data-error", "");
       }
     };
@@ -2536,7 +2536,7 @@ export async function mount(root, options = {}) {
           refreshLatex();
           renderTableGrid();
           results.removeAttribute("data-error");
-          results.innerHTML = `<p>${fill(MSG.generatedCasesEditThe, { count: generated.frames.length })}</p>`;
+          results.innerHTML = `<p>${fill(MSG.generatedCasesCheck, { count: generated.frames.length })}</p>`;
           autoTable = true;
           applyResult(generated, fill(MSG.generatedInputCases, { count: generated.frames.length }), true);
         } else if (action === "check") {
@@ -2544,17 +2544,17 @@ export async function mount(root, options = {}) {
           showResults(checked);
           const passed = checked.checks.filter((item) => item.pass).length;
           const unresolved = checked.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
-          applyResult(checked, fill(MSG.ofTruthTableCases, { passed, count: checked.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" }), false);
+          applyResult(checked, fill(MSG.truthTableCasesMatched, { passed, count: checked.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" }), false);
         } else if (action === "save-copy") {
           const latex = refreshLatex();
-          if (!latex) throw new Error(latexStatus.textContent || MSG.enterAValidTruth);
+          if (!latex) throw new Error(latexStatus.textContent || MSG.enterTruthTableToSave);
           const copy = JSON.stringify({ schema: "figure-editor-truth-table/1", mode: tableMode.value, inputs: inputNames.value, outputs: outputNames.value, csv: tableInput.value, latex });
           if (!store.set(storageKey(), copy)) throw new Error("Could not save the truth table copy in this browser (storage may be unavailable or full).");
-          latexStatus.textContent = MSG.savedTheTableAnd;
+          latexStatus.textContent = MSG.savedTableAndLatex;
           status(MSG.savedATruthTable);
         } else if (action === "export-copy") {
           const latex = refreshLatex();
-          if (!latex) throw new Error(latexStatus.textContent || MSG.enterAValidTruth2);
+          if (!latex) throw new Error(latexStatus.textContent || MSG.enterTruthTableToExport);
           download(new Blob([latex], { type: "application/x-tex" }), exportName(doc.id, "truth_table", "tex"), "application/x-tex");
           latexStatus.textContent = fill(MSG.exportedTruthTableTex, { id: doc.id });
           status(fill(MSG.exportedTruthTableTex, { id: doc.id }));
@@ -2567,10 +2567,10 @@ export async function mount(root, options = {}) {
   const writtenFunction = () => topDoc().groups?.function ?? null;
   /** Save a written function with the figure (null: the function follows the circuit again), as one undo step. */
   function setWrittenFunction(list) {
-    if (levels.length) { status(MSG.goBackToThe3, true); followFunction(); return; }
+    if (levels.length) { status(MSG.topLevelToChangeFunction, true); followFunction(); return; }
     const groups = { ...doc.groups };
     if (list) groups.function = list; else delete groups.function;
-    commit({ ...doc, groups }, list ? "" : MSG.theFunctionFollowsThe, { preserveLevels: true });
+    commit({ ...doc, groups }, list ? "" : MSG.functionFollowsCircuit, { preserveLevels: true });
   }
   /** A circuit made by a section replaces this one as one undo step; the slide and a written function stay. */
   function replaceCircuit(next, written) {
@@ -2581,7 +2581,7 @@ export async function mount(root, options = {}) {
     fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
   }
   /** Replace the circuit with the one built from the function. */
-  function buildFromFunction(text, list, names, said = MSG.builtTheCircuitFrom) {
+  function buildFromFunction(text, list, names, said = MSG.builtCircuitFromFunction) {
     exitToTop();
     const next = D.parse(text).doc;
     // The new ports keep the labels the signals were shown with.
@@ -2611,12 +2611,12 @@ export async function mount(root, options = {}) {
   async function mountBlocks() {
     blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(blocksSection, { save: (f) => ifSection?.save(f), load: (f, t) => ifSection?.load(f, t) }); })();
     try { await blocksMounting; if (ifSection) syncDiagram(); }
-    catch (e) { blocksMounting = null; status(fill(MSG.couldNotOpenThe, { message: e.message }), true); }
+    catch (e) { blocksMounting = null; status(fill(MSG.couldNotOpenBlockDiagram, { message: e.message }), true); }
   }
   async function mountInterface() {   // SHELL1.11: the same storage key as the Block Diagram, so a fresh page starts from one document
     ifMounting ??= (async () => { ifSection = await parts.interface.mount($(".fe-ifsec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(ifSection, { save: (f) => blocksSection?.save(f), load: (f, t) => blocksSection?.load(f, t) }); })();
     try { await ifMounting; syncDiagram(); }
-    catch (e) { ifMounting = null; status(fill(MSG.couldNotOpenThe2, { message: e.message }), true); }
+    catch (e) { ifMounting = null; status(fill(MSG.couldNotOpenInterface, { message: e.message }), true); }
   }
   // BUG28b: the FSM tab follows the circuit until it is edited by hand (as the Function section does). A circuit that is not a
   // state machine leaves the FSM as it is, silently.
@@ -2662,7 +2662,7 @@ export async function mount(root, options = {}) {
   async function mountFsm() {
     fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); if (!destroyed) dock("fsm", [...$(".fe-fsmsec").querySelectorAll(".fe-pane")], true); })();   // BUG30: the FSM Editor rail panes go to the host rail, as the Block Diagram ones do
     try { await fsmMounting; }
-    catch (e) { fsmMounting = null; status(fill(MSG.couldNotOpenThe3, { message: e.message }), true); }
+    catch (e) { fsmMounting = null; status(fill(MSG.couldNotOpenFsm, { message: e.message }), true); }
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
@@ -2678,7 +2678,7 @@ export async function mount(root, options = {}) {
         if (!checked.error) { const r = await fetch(checked.url, { credentials: "omit", redirect: "error" }); if (r.ok) simSection.load("scenario", await r.text()); }
       }
     }
-    catch (e) { simMounting = null; status(fill(MSG.couldNotOpenThe4, { message: e.message }), true); }
+    catch (e) { simMounting = null; status(fill(MSG.couldNotOpenSimulator, { message: e.message }), true); }
   }
   // ---- SHELL2.14: the module tabs (parts.modules): each tool mounts whole in its section; its panes go to the flyout ----
   const moduleState = new Map();   // key -> { element, tool, panes, ready }
@@ -2708,7 +2708,7 @@ export async function mount(root, options = {}) {
     try { await at.ready; }
     catch (e) {
       at.element.remove(); moduleState.delete(key);
-      status(fill(MSG.couldNotOpenThis, { message: e.message }), true);
+      status(fill(MSG.couldNotOpenTab, { message: e.message }), true);
       return;
     }
     // BUG26: a module that wants the Workbench's circuit (and timing) gets it each time its tab is shown
@@ -2728,7 +2728,7 @@ export async function mount(root, options = {}) {
     const spec = modules.find((m) => m.key === key), at = moduleState.get(key);
     if (!spec?.feed || !at?.tool) return;
     try { await spec.feed(at.tool, { name: designDoc().id, circuit: D.serialize(designDoc(), pack), timing: (() => { try { return localStorage.getItem(TIMING_SOURCE); } catch { return null; } })() }); }
-    catch (e) { status(fill(MSG.couldNotPassThe, { message: e.message }), true); }
+    catch (e) { status(fill(MSG.couldNotPassCircuit, { message: e.message }), true); }
   }
   /** One Export and one Keys button: on a module tab they press the module's own. False elsewhere. */
   function moduleCommand(cmd) {
@@ -2752,12 +2752,12 @@ export async function mount(root, options = {}) {
           // A written function stays only if it is about the circuit that comes in; else the new one is followed.
           const written = writtenFunction(), stays = !!written && !!parts.func?.writtenFits(D.serialize(next, pack), written, N.displayNames(next, pack));
           replaceCircuit(next, stays ? written : null);
-          status(fill(MSG.importedUndoCtrlZ, { id: next.id, theFunctionFollowsThe2: written && !stays ? MSG.theFunctionFollowsThe2 : "" }));
+          status(fill(MSG.importedUndoCtrlZ, { id: next.id, functionNote: written && !stays ? MSG.functionFollowsCircuitSuffix : "" }));
         },
       });
     })();
     try { await svMounting; svSection.refresh(); }
-    catch (e) { svMounting = null; status(fill(MSG.couldNotOpenThe5, { message: e.message }), true); }
+    catch (e) { svMounting = null; status(fill(MSG.couldNotOpenSystemVerilog, { message: e.message }), true); }
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
@@ -2785,7 +2785,7 @@ export async function mount(root, options = {}) {
       });
     })();
     try { await funcMounting; funcSection.refresh(); if (PARTS.timing) { await mountTiming(); setupTruthTable(); } }
-    catch (e) { funcMounting = null; status(fill(MSG.couldNotOpenThe6, { message: e.message }), true); }
+    catch (e) { funcMounting = null; status(fill(MSG.couldNotOpenFunction, { message: e.message }), true); }
   }
   /**
    * The workspaces are sections of one stack (WB2.1: one per tab in the Workbench): the one in view takes the whole stack, the
@@ -2892,7 +2892,7 @@ export async function mount(root, options = {}) {
       const inp = e.target.closest("input"); if (!inp) return;
       commit(D.setStyleLevels(doc, withLevelColour(doc.style?.levels, row.dataset.level, inp.dataset.mode, inp.value)), fill(SLIDE.levelColourSet, { level: row.dataset.level, mode: inp.dataset.mode }));
     });
-    row.querySelector("button").addEventListener("click", () => commit(D.setStyleLevels(doc, Object.fromEntries(Object.entries(doc.style?.levels ?? {}).filter(([k]) => k !== row.dataset.level))), fill(SLIDE.levelIsBackOn, { level: row.dataset.level })));
+    row.querySelector("button").addEventListener("click", () => commit(D.setStyleLevels(doc, Object.fromEntries(Object.entries(doc.style?.levels ?? {}).filter(([k]) => k !== row.dataset.level))), fill(SLIDE.levelBackToDefault, { level: row.dataset.level })));
   }
 
   // ---- the slide (F19) ----
@@ -2950,7 +2950,7 @@ export async function mount(root, options = {}) {
       regionsEl.innerHTML = s.regions.map((r) => `<li class="fe-region" data-r="${esc(r.id)}">
         <input class="form-control form-control-sm" data-f="label" value="${esc(r.label)}" aria-label="${fill(SLIDE.labelOfRegion, { id: esc(r.id) })}">
         ${uiSelectHtml({ label: SLIDE.kind, options: Object.entries(KINDS), value: r.kind, attrs: { "data-f": "kind" } })}
-        ${r.kind === "schematic" ? uiSelectHtml({ label: SLIDE.levelsShown, options: [["", SLIDE.levelsAsOnThe], ...frames.map((f, i) => [String(i), fill(SLIDE.levels, { count: numbered(i, frames.length), name: shownName(f.name) })])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
+        ${r.kind === "schematic" ? uiSelectHtml({ label: SLIDE.levelsShown, options: [["", SLIDE.levelsAsOnCanvas], ...frames.map((f, i) => [String(i), fill(SLIDE.levelsCount, { count: numbered(i, frames.length), name: shownName(f.name) })])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
         <span class="fe-theme-buttons">${r.kind === "text" ? "" : `<button type="button" class="${BUTTON}" data-part="svg">${SLIDE.svg}</button><button type="button" class="${BUTTON}" data-part="png">${SLIDE.png}</button>`}<button type="button" class="${BUTTON}" data-part="del" aria-label="${fill(SLIDE.deleteRegion, { id: esc(r.id) })}">${SLIDE.delete}</button></span>
       </li>`).join("") || `<li class="fe-hint">${SLIDE.noRegionsPickA}</li>`;
       hydrateSelects(regionsEl, document);
@@ -2999,26 +2999,26 @@ export async function mount(root, options = {}) {
     slideView.addEventListener("pointermove", move);
     slideView.addEventListener("pointerup", up, { once: true });
   });
-  slideBar?.addEventListener("click", (e) => { const b = e.target.closest("[data-layout]"); if (b) setSlide(withLayout(currentSlide(), b.dataset.layout, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[b.dataset.layout].name })); });
+  slideBar?.addEventListener("click", (e) => { const b = e.target.closest("[data-layout]"); if (b) setSlide(withLayout(currentSlide(), b.dataset.layout, { reset: true }), fill(SLIDE.layoutNamed, { name: SLIDE_LAYOUTS[b.dataset.layout].name })); });
   for (const k of Object.keys(SPLITS)) $(`[name="fe-split-${k}"]`).addEventListener("change", (e) => {
     const s = currentSlide();
     if (!(s.layout in SLIDE_LAYOUTS)) return status(SLIDE.pickALayoutFirst);
     setSlide(withSplit(s, k, Number(e.target.value)), `${SPLITS[k].name} set.`);
   });
   slideEls.show.addEventListener("change", () => { opt.slideView = slideEls.show.checked; saveOptions(); syncSlide(); });
-  slideEls.format.addEventListener("change", () => setSlide(withLayout({ ...currentSlide(), format: slideEls.format.value }, currentSlide().layout === "custom" ? "over" : currentSlide().layout), SLIDE.slideSizeChangedThe));
+  slideEls.format.addEventListener("change", () => setSlide(withLayout({ ...currentSlide(), format: slideEls.format.value }, currentSlide().layout === "custom" ? "over" : currentSlide().layout), SLIDE.slideSizeChanged));
   for (const k of ["header", "footer"]) slideEls[k].addEventListener("change", () => {
     const s = { ...currentSlide(), [`${k}Cm`]: Number(slideEls[k].value) || 0 };
     setSlide(s.layout === "custom" ? s : withLayout(s, s.layout), fill(SLIDE.heightChanged, { footer: k === "header" ? SLIDE.header : SLIDE.footer }));
   });
-  slideEls.layout.addEventListener("change", () => setSlide(withLayout(currentSlide(), slideEls.layout.value, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[slideEls.layout.value].name })));
+  slideEls.layout.addEventListener("change", () => setSlide(withLayout(currentSlide(), slideEls.layout.value, { reset: true }), fill(SLIDE.layoutNamed, { name: SLIDE_LAYOUTS[slideEls.layout.value].name })));
   // W3: panes and arrangement pick one of the combination layouts; the output lists say what the table and K-maps show
   const mixChanged = () => {
     const kinds = [...root.querySelectorAll("[data-mix-kind]:checked")].map((b) => b.dataset.mixKind);
     if (!kinds.length) return syncSlide();
     const want = $('[name="fe-slide-arrangement"]').value, arr = mixArrangements(kinds).some(([k]) => k === want) ? want : "side";
     const id = mixId(kinds, arr);
-    setSlide(withLayout(currentSlide(), id, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[id].name }));
+    setSlide(withLayout(currentSlide(), id, { reset: true }), fill(SLIDE.layoutNamed, { name: SLIDE_LAYOUTS[id].name }));
   };
   for (const box of root.querySelectorAll("[data-mix-kind]")) box.addEventListener("change", mixChanged);
   $('[name="fe-slide-arrangement"]').addEventListener("change", mixChanged);
@@ -3082,7 +3082,7 @@ export async function mount(root, options = {}) {
   canvasInput.value = opt.canvas;
   canvasInput.addEventListener("change", () => { opt.canvas = canvasInput.value; saveOptions(); applyCanvas(); render(); status(fill(MSG.canvas, { value: canvasInput.options.find(([v]) => v === canvasInput.value)?.[1] })); });
   exportDarkInput.checked = opt.exportDark;
-  exportDarkInput.addEventListener("change", () => { opt.exportDark = exportDarkInput.checked; saveOptions(); status(opt.exportDark ? MSG.svgAndPngExports : MSG.svgAndPngExports2); });
+  exportDarkInput.addEventListener("change", () => { opt.exportDark = exportDarkInput.checked; saveOptions(); status(opt.exportDark ? MSG.svgPngExportsUseTheme : MSG.svgPngExportsUseLight); });
   for (const [n, k] of [["fe-tmarker", "timingMarker"], ["fe-tcolour", "timingColour"]]) {
     const box = $(`[name="${n}"]`); box.checked = !!opt[k];
     box.addEventListener("change", () => { opt[k] = box.checked; saveOptions(); render(); });
@@ -3149,7 +3149,7 @@ export async function mount(root, options = {}) {
   async function openFile(f) {
     const isSvg = /\.svg$/i.test(f.name) || f.type === "image/svg+xml";
     const limit = isSvg ? MAX_SVG_BYTES * 6 : MAX_SVG_BYTES * 5;
-    if (f.size > limit) { status(fill(MSG.couldNotOpenIt, { name: f.name, e6: (f.size / 1e6).toFixed(1), e62: limit / 1e6 }), true); return; }
+    if (f.size > limit) { status(fill(MSG.fileTooLarge, { name: f.name, size: (f.size / 1e6).toFixed(1), limit: limit / 1e6 }), true); return; }
     try {
       const text = await f.text();
       if (isSvg || /^\s*<(\?xml|svg)/.test(text)) {
@@ -3157,7 +3157,7 @@ export async function mount(root, options = {}) {
         if (circuit) { load(circuit); status(fill(MSG.openedFromTheCircuit, { id: doc.id, name: f.name })); }
         else importBackdrop(text, f.name);
       } else load(text);
-    } catch (e) { status(fill(MSG.couldNotOpenThe7, { name: f.name, message: e.message }), true); }
+    } catch (e) { status(fill(MSG.couldNotOpenFile, { name: f.name, message: e.message }), true); }
   }
   // ---- PX1.3: Open project (the Workbench). Review in a window, then stage the chosen parts; storage is all-or-nothing (projectimport.js).
   const projectImport = PARTS.zip ? (() => {
@@ -3204,7 +3204,7 @@ export async function mount(root, options = {}) {
             saveOptions();
           }
         } catch (e) { status(fill(MSG.openedTheProjectBut, { message: e.message }), true); return; }
-        status(fill(MSG.openedProject, { name: review.name ?? "", written: result.written.join(", "), theEarlierCircuitIs: result.savedPrevious ? MSG.theEarlierCircuitIs : "" }));
+        status(fill(MSG.openedProject, { name: review.name ?? "", written: result.written.join(", "), restoreNote: result.savedPrevious ? MSG.earlierCircuitInRestore : "" }));
         // NB2 (Blake, 2026-12-09): opening a project asks for its name, prefilled with the saved one; Cancel keeps the saved name.
         const asked = resolveName(window.prompt("Project name", review.name ?? figureName(doc.title)));
         if (asked && asked.name !== figureName(doc.title)) {
@@ -3309,7 +3309,7 @@ export async function mount(root, options = {}) {
       drag = { kind: "resize", id: handle.el.id, handle: handle.id, start: p, base: doc, el: handle.el };
       gest.begin("resize", doc, drag);
       svg.setPointerCapture(e.pointerId);
-      status(MSG.dragToResizeThe);
+      status(MSG.dragToResizeBlock);
       return;
     }
     const hits = targets(p);
@@ -3337,15 +3337,15 @@ export async function mount(root, options = {}) {
         drag = { kind: "segment", id: k, index, horizontal: c[index][1] === c[index + 1][1], start: p, base: doc, d: 0 };
         gest.begin("segment", doc, drag);
         const names = internalNodesForWires(selection.wires);
-        if (names.length) statusWithNodes(names, MSG.selectedDragSidewaysTo);
-        else status(MSG.unconnectedNodeSelectedDrag);
+        if (names.length) statusWithNodes(names, MSG.wireRunSelected);
+        else status(MSG.nodeSelectedDragHint);
       } else {
         drag = { kind: "move", start: p, base: doc, sel: structuredClone(selection), delta: [0, 0] };
         gest.begin("move", doc, drag);
         if (c) {
           const names = internalNodesForWires(selection.wires);
           if (names.length) statusWithNodes(names, MSG.selectedDragToMove);
-          else status(MSG.unconnectedNodeSelectedDrag2);
+          else status(MSG.nodeSelectedMoveDelete);
         }
       }
     } else {
@@ -3552,11 +3552,11 @@ export async function mount(root, options = {}) {
       load(await r.text(), false);
       opened = true;
       status(fill(MSG.openedFrom, { id: doc.id, pathname: url.pathname.split("/").pop() }));
-    } catch (e) { openError = fill(MSG.couldNotOpenThe8, { message: e.message }); status(openError, true); }
+    } catch (e) { openError = fill(MSG.couldNotOpenLink, { message: e.message }); status(openError, true); }
   }
   const saved = !opened && autosave.read();
   if (saved) {
-    try { load(saved, false); showSaveState("saved"); status(MSG.restoredTheAutosavedFigure); } catch (e) { status(fill(MSG.theAutosavedFigureCould, { message: e.message }), true); }
+    try { load(saved, false); showSaveState("saved"); status(MSG.restoredTheAutosavedFigure); } catch (e) { status(fill(MSG.autosaveUnreadable, { message: e.message }), true); }
   }
   // The example: load it, build its truth-table frames and seed the timing source when it is empty. True when it loaded.
   async function loadExample() {

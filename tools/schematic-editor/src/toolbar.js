@@ -26,12 +26,12 @@ export function toolbarGroups() {
     edit: `${btn("rotate", TOOLHTML.rotate, "R")}${btn("mirror", TOOLHTML.mirror, "M")}${btn("mirrorv", TOOLHTML.mirrorVertically, "V")}${btn("delete", TOOLHTML.delete, "Delete")}`,
     clipboard: `${btn("copy", TOOLHTML.copy, "Control+C")}${btn("paste", TOOLHTML.paste, "Control+V")}`,
     view: `${btn("zoomout", TOOLHTML.zoomOut, "-")}${btn("zoomin", TOOLHTML.zoomIn, "+")}${btn("fit", TOOLHTML.fit, "F")}`,
-    grid: `<span class="fe-seg">${btn("gridhalf", TOOLHTML.snap, "", ' aria-pressed="true"', TOOLHTML.snapPartsToHalfA)}${btn("gridfull", TOOLHTML.snap1, "", ' aria-pressed="false"', TOOLHTML.snapPartsToAWhole)}</span>`,
+    grid: `<span class="fe-seg">${btn("gridhalf", TOOLHTML.snap, "", ' aria-pressed="true"', TOOLHTML.snapHalfTip)}${btn("gridfull", TOOLHTML.snapButton, "", ' aria-pressed="false"', TOOLHTML.snapWholeTip)}</span>`,
     file: `${btn("new", TOOLHTML.new)}${btn("importsv", TOOLHTML.importSystemVerilog, "", "", TOOLHTML.importSystemVerilogPasteOrOpen)}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
     fileend: `${btn("openproject", TOOLHTML.openProject, "", "", TOOLHTML.openAProjectZIPWritten)}${btn("save", TOOLHTML.save, "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="${TOOLHTML.exportTheActiveViewAs}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>${TOOLHTML.export}</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
-    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", TOOLHTML.previousCycle)}<span class="fe-stepword" aria-hidden="true">${TOOLHTML.cycle}</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="${TOOLHTML.goToCycle}" data-tip="${TOOLHTML.typeACycleNumberAnd}"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", TOOLHTML.nextCycle)}</span>`,
+    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", TOOLHTML.previousCycle)}<span class="fe-stepword" aria-hidden="true">${TOOLHTML.cycle}</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="${TOOLHTML.goToCycle}" data-tip="${TOOLHTML.cycleNumberTip}"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", TOOLHTML.nextCycle)}</span>`,
     frameexport: btn("navframes", TOOLBAR.exportCycles, "", "", TOOLBAR.exportEachCycleInThe),
     help: btn("help", TOOLBAR.keys, "?"),
     // U1.5: the figure's name with its autosave state, over the left column
