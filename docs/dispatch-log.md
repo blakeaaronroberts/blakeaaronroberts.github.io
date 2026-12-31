@@ -1690,3 +1690,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-editor | browser checks for SHELL2.6-2.10 | SHELL2 | sonnet/low
 2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent a9d7d6d769b9a5742)
 2026-12-31 | builder-editor | browser checks for TM5 | TM5 | sonnet/low
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent a3e31bce4fde45831)
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a7f75dd4b194dffa6)
+2026-12-31 | reviewer-code | review of today merges | SLIDES2 | haiku/low
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a4da3f457126ac030)
+2026-12-31 | reviewer-code | n/a | n/a | n/a | stopped (agent a0ee29a1fe366abea)
