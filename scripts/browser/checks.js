@@ -966,5 +966,49 @@ export const checks = {
     t.ok((await tex()).includes("\\subparagraph{"), `${id}: level five is a subparagraph`);
     t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
   })],
+  91: ["Timing Diagram page: rail panes hold the look controls, no splitter, and a width typed there redraws and a text size survives a reload (SHELL2.9)", (t) => one(t, "timing-diagram", async (page, id) => {
+    await fillIn(page, id);
+    const bar = await read(page, () => [...__t.bar().querySelectorAll("[data-view], .td-frames")].map((e) => e.dataset.view ?? "frames"));
+    t.ok(["diagram", "source", "frames"].every((k) => bar.includes(k)), `${id}: the toolbar holds ${bar.join(", ")}`);
+    t.ok(await page.locator("[data-look-split]:visible").count() === 0, `${id}: no look splitter`);
+    const open = async (key) => { const b = page.locator(`${rail(key)}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); } };
+    for (const [key, sel] of [["appearance", '.fe-left [data-size="w"]'], ["slide", '.fe-left [data-do="fit-slide"]'], ["about", ".fe-left .td-credit"]]) { await open(key); t.ok(await page.locator(sel).first().isVisible(), `${id}: the ${key} pane shows ${sel}`); }
+    await open("appearance");
+    const width = () => page.evaluate(() => Math.round(Number(document.querySelector(".td-drawing svg").getAttribute("width"))));
+    const box = page.locator('.fe-left [data-size="w"]'); await box.fill("900"); await box.press("Tab"); await wait(page, 1200);
+    const made = await width(); t.ok(made === 900, `${id}: width 900 typed, drawing is ${made} wide`);
+    const name = page.locator('.fe-left [data-look="signalNameSize"]'); await name.fill("20"); await name.press("Tab"); await wait(page);
+    await page.reload(); await ready(page); await wait(page, 800);
+    const kept = await page.evaluate(() => document.querySelector('.fe-left [data-look="signalNameSize"]').value);
+    t.ok(kept === "20", `${id}: after a reload the signal name size is ${kept}`);   // width follows the window again; text sizes are kept
+    t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+  })],
+  92: ["Requirements page: Results pane, data-only Export, Open reads the JSON back, and Ctrl+Z undoes (SHELL2.10)", async (t) => {
+    const words = "The amplifier runs from a battery.";
+    const has = (page) => page.evaluate((w) => [...document.querySelectorAll("main *")].some((e) => !e.children.length && String(e.value ?? e.textContent).includes(w)), words);
+    let json;
+    await one(t, "requirements", async (page, id) => {
+      await fillIn(page, id);
+      t.ok(await page.locator(".fe-left .rq-results").isVisible(), `${id}: the Results pane is open on a first visit`);
+      await page.locator('.fe-toolbar [data-cmd="exportWindow"]:visible').first().click(); await page.waitForSelector(".fe-xw[open] .fe-xw-pick", { timeout: 20000 });
+      const files = await page.evaluate(() => [...document.querySelectorAll(".fe-xw-pick")].map((e) => e.textContent.trim()));
+      t.ok(files.length === 3 && !files.some((f) => /svg|png|pdf/i.test(f)), `${id}: Export lists ${files.join(" | ")}`);
+      for (const box of await page.locator('.fe-xw input[type="checkbox"][data-item]').all()) await box.setChecked(/json/i.test(await box.getAttribute("data-item")));
+      const [d] = await Promise.all([page.waitForEvent("download"), page.click(".fe-xw-go")]);
+      json = { name: d.suggestedFilename(), buffer: fs.readFileSync(await d.path()) };
+      t.ok(json.name.endsWith(".json") && json.buffer.toString().includes(words), `${id}: ${json.name} holds the sentence`);
+      await page.keyboard.press("Escape"); await wait(page);
+      await page.locator('.fe-toolbar [data-cmd="undo"]:visible, .fe-rail [data-cmd="undo"]:visible').first().click(); await wait(page);
+      t.ok(!(await has(page)), `${id}: Undo takes the sentence out`);
+      t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+    });
+    if (!json) return;
+    await one(t, "requirements", async (page, id) => {
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator('[data-cmd="open"]:visible').first().click()]);
+      await chooser.setFiles({ name: json.name, mimeType: "application/json", buffer: json.buffer }); await wait(page, 1200);
+      t.ok(await has(page), `${id}: Open reads the sentence back`);
+      t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+    });
+  }],
 };
 Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));
