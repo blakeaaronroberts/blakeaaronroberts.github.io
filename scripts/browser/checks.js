@@ -564,6 +564,18 @@ export const checks = {
     await page.keyboard.press("Control+Z"); await wait(page); const back = await flag.count(); t.ok(left === 0 && back === 1, `${id}: ${left} flags after Stay in state, ${back} after Ctrl+Z`);
   })],
   // BDARROW.
+  // DGFIX: a choice on the form pages shows its arrow, at rest and under the pointer.
+  90: ["Form pages: every dropdown shows its arrow, at rest and on hover", (t) => each(t, async (page, id) => {
+    await fillIn(page, id);
+    if (id === "requirements") for (const k of ["opener", "measure"]) await page.click(`[data-insert="${k}"]`);
+    const all = await page.locator(".ui-form .ui-select:visible").all(), bad = [];
+    const image = (e) => e.evaluate((n) => getComputedStyle(n).backgroundImage);
+    for (const e of all) {
+      const rest = await image(e); await e.hover();
+      if (!/gradient/.test(rest) || !/gradient/.test(await image(e))) bad.push((await e.textContent()).trim());
+    }
+    t.ok(all.length > 0 && !bad.length, `${id}: ${all.length} dropdowns, ${bad.length ? "no arrow on " + list(bad) : "all with an arrow"}`);
+  }, { pages: PAGES.filter(([id]) => ["doc-generator", "interface-definition", "md-to-latex", "requirements"].includes(id)) })],
   61: ["Block Diagram system view: no arrow runs through an open arrow's name", (t) => one(t, "block-diagram", async (page, id) => {
     const bad = await page.evaluate(async () => {
       const at = (f) => import(new URL(`src/${f}`, location.href.split(/[?#]/)[0]).href);
