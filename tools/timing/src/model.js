@@ -1,3 +1,4 @@
+import { STRINGS as STR } from "./strings.js";
 // The timing diagram as data, and every edit the step editor makes. DOM-free.
 //
 // The source keeps WaveDrom's format ({signal: [{name, wave, data, delay}], config}), so files stay readable by
@@ -293,11 +294,11 @@ export { isClock };
 
 /** Every wave character the editor offers, with what it means (WaveDrom's set). */
 export const WAVE = [
-  ["0", "low"], ["1", "high"], ["x", "unknown"], ["z", "high impedance"],
-  ["h", "high, sharp edges"], ["l", "low, sharp edges"], ["u", "weak pull-up"], ["d", "weak pull-down"],
-  ["=", "data"], ["3", "data, colour 3"], ["4", "data, colour 4"], ["5", "data, colour 5"], ["6", "data, colour 6"], ["7", "data, colour 7"], ["8", "data, colour 8"], ["9", "data, colour 9"],
-  ["p", "clock, rising first"], ["n", "clock, falling first"], ["P", "clock with rising-edge arrow"], ["N", "clock with falling-edge arrow"],
-  ["|", "gap (the step before continues)"], [".", "hold (the step before continues)"],
+  ["0", STR.low], ["1", STR.high], ["x", STR.unknown], ["z", STR.highImpedance],
+  ["h", STR.highSharpEdges], ["l", STR.lowSharpEdges], ["u", STR.weakPullUp], ["d", STR.weakPullDown],
+  ["=", STR.data2], ["3", STR.dataColour3], ["4", STR.dataColour4], ["5", STR.dataColour5], ["6", STR.dataColour6], ["7", STR.dataColour7], ["8", STR.dataColour8], ["9", STR.dataColour9],
+  ["p", STR.clockRisingFirst], ["n", STR.clockFallingFirst], ["P", STR.clockWithRisingEdgeArrow], ["N", STR.clockWithFallingEdgeArrow],
+  ["|", STR.gapTheStepBeforeContinues], [".", STR.holdTheStepBeforeContinues],
 ];
 Object.assign(LABEL, { h: "H", l: "L", u: "U", d: "D", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", n: "nclk", P: "clk↑", N: "clk↓", "|": "‖" });
 
@@ -340,7 +341,7 @@ export function nextLetter(v) {
 }
 
 /** Edge shapes WaveDrom draws: straight, curved, square, with heads at either end. */
-export const EDGE_OPS = [["->", "straight, arrow"], ["<->", "straight, both"], ["-", "straight, no head"], ["~>", "curve, arrow"], ["<~>", "curve, both"], ["~", "curve, no head"], ["-|>", "square (across, then up or down)"], ["|->", "square (up or down, then across)"], ["-|->", "square (across, up or down, across)"]];
+export const EDGE_OPS = [["->", STR.straightArrow], ["<->", STR.straightBoth], ["-", STR.straightNoHead], ["~>", STR.curveArrow], ["<~>", STR.curveBoth], ["~", STR.curveNoHead], ["-|>", STR.squareAcrossThenUpOr], ["|->", STR.squareUpOrDownThen], ["-|->", STR.squareAcrossUpOrDown]];
 const OP_DRAW = { "->": "->", "<->": "<->", "-": "-", "~>": "~>", "<~>": "<~>", "~": "~", "-|>": "-|>", "|->": "|->", "-|->": "-|->" };
 
 /** The arrows of a diagram, parsed from WaveDrom's `edge` strings. */
