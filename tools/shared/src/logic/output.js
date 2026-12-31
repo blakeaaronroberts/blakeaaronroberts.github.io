@@ -103,9 +103,14 @@ export function logicFormats(output, label, formats = {}) {
   };
 }
 
-/** The shared copy and export controls beside a logic output. */
-export const mountLogicOutput = (output, { label = "Output", formats } = {}) =>
-  mountOutputActions(output, { label, formats: logicFormats(output, label, formats) });
+/** "Save to slides" (SLIDES2 S2e): Slides cannot redraw logic outputs, so the SVG is stored, built at click time. */
+export const slidesRecord = (name, formats) => async () => ({ name, kind: "svg", svg: await formats.svg() });
+
+/** The shared copy and export controls beside a logic output. `slides`, a figure name, adds "Save to slides". */
+export function mountLogicOutput(output, { label = "Output", formats, slides } = {}) {
+  const all = logicFormats(output, label, formats);
+  return mountOutputActions(output, { label, formats: all, slides: slides && slidesRecord(slides, all) });
+}
 
 /** Add one control pair to every currently visible number-system step and answer. */
 export function mountStepOutputActions(root, label) {

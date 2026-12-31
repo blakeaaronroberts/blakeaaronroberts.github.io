@@ -136,7 +136,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     });
     results.append(figure);
     const id = state.outputs[out].name, name = shownName(names, id), texName = names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`);
-    mountLogicOutput(figure, { label: fill(S.mapLabel, { name }), formats: () => ({
+    mountLogicOutput(figure, { label: fill(S.mapLabel, { name }), slides: fill(S.mapLabel, { name }), formats: () => ({
       latex: kmapLatex(m, "circled", name, texName),
       markdown: `![${fill(S.markdownAlt, { name })}](${outputFileName(`${name} K-map`, "svg")})\n\n${texName} = ${m.expressionLatex}\n`,
     }) });
