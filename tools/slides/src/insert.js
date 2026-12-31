@@ -3,6 +3,7 @@
 // applies it to a string. A figure goes in as the `figure` block of shared/figure-ref.js; a layout as <!-- _layout: id -->.
 
 import { fencedFigure, figureBlocks, writeFigure } from "../../shared/src/figure-ref.js";
+import { usesClassLayouts } from "./author.js";
 
 /** The text after an edit. */
 export const applyEdit = (text, { from, to, insert }) => text.slice(0, from) + insert + text.slice(to);
@@ -158,10 +159,10 @@ function layoutEdit(text, offset, id) {
 }
 
 /** The caption of a figure, from its reference alone: "Fig. 2. K-map of S, full-adder." */
-export function captionOf(ref, n) {
+export function captionOf(ref, n, heading = false) {
   const { view, arg } = ref.show;
   const what = { circuit: "Circuit", timing: "Timing diagram", truth: "Truth table", kmap: `K-map of ${arg ?? ""}`.trim(), slide: "Slide view" }[view] ?? view;
-  return `Fig. ${n}. ${what}, ${ref.source}${Number.isInteger(ref.frame) ? `, frame ${ref.frame}` : ""}.`;
+  return `${heading ? "##### " : `Fig. ${n}. `}${what}, ${ref.source}${Number.isInteger(ref.frame) ? `, frame ${ref.frame}` : ""}.`;
 }
 
 /**
@@ -178,7 +179,7 @@ export function insertFigure(text, offset, ref, { caption = false } = {}) {
   const k = !text.trim() ? 0 : lines[n].text.trim() || kind[n] !== "" ? n + 1 : n;
   const at = k < lines.length ? lines[k].at : text.length;
   const number = figureBlocks(text).filter((b) => b.start < k).length + 1;
-  const block = (fencedFigure(ref) + (caption ? `\n\n${captionOf(ref, number)}` : "")).replace(/\n/g, eol);
+  const block = (fencedFigure(ref) + (caption ? `\n\n${captionOf(ref, number, usesClassLayouts(text))}` : "")).replace(/\n/g, eol);
   const before = text.slice(0, at), after = text.slice(at);
   const lead = !before ? "" : /(\r?\n){2}$/.test(before) ? "" : /\n$/.test(before) ? eol : eol + eol;
   const tail = !after ? eol : /^\r?\n/.test(after) ? eol : eol + eol;

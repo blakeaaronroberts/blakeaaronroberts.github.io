@@ -33,6 +33,8 @@ import { createHistory } from "../../shared/src/history.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { S } from "./strings.js";
+import { AUTHOR_BUTTONS, installAuthoring } from "./authorui.js";
+import { imageBoxAt, setImageBox } from "./imagebox.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { syncFloat } from "../../shared/src/editor/float-field.js";
 const VIEWS = [["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmap", "K-map"]];
@@ -52,7 +54,7 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, 
 const button = (attrs, label) => `<button type="button" class="${BUTTON}" ${attrs}>${esc(label)}</button>`;
 const attach = (label, data, accept, many = " multiple") => `<label class="slides-attach ${BUTTON}">${label} <input type="file" ${data} accept="${accept}"${many} hidden></label>`;
 const PICTURES = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", JSON_FILES = ".json,application/json";
-const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, bullet: S.styleBullet, number: S.styleNumber };
+const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, h4: S.styleH4, h5: S.styleH5, h6: S.styleH6, bullet: S.styleBullet, number: S.styleNumber };
 const SNIPPETS = { text: [S.addText, S.textSnippet], heading: [S.addHeading, S.headingSnippet], list: [S.addList, S.listSnippet], table: [S.addTable, S.tableSnippet], equation: [S.addEquation, S.equationSnippet] };
 
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
@@ -62,7 +64,7 @@ const SPEC = {
   label: S.appName, openable: true,   // SHELL3: Undo, Redo and Open are the rail's; Open runs "Open .md"
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
-    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}${AUTHOR_BUTTONS.map(([id, name]) => button(`data-author="${id}"`, name)).join("")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" data-figures hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
     { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
@@ -74,6 +76,7 @@ const SPEC = {
     <div class="slides-format" role="toolbar" aria-label="${S.formatBar}">
       ${[["bold", S.bold], ["italic", S.italic], ["code", S.code]].map(([id, name]) => button(`data-format="${id}" disabled`, name)).join("")}
       ${uiSelectHtml({ label: S.style, options: STYLES.map((id) => [id, STYLE_NAMES[id]]), value: STYLES[0], attrs: { "data-style": "", disabled: "" } })}
+      <label class="slides-width">${S.pictureWidth} <input class="ui-input" type="number" data-width min="20" step="10" disabled></label>
       ${[["up", S.blockUp], ["down", S.blockDown], ["source", S.blockSource], ["remove", S.blockDelete]].map(([id, name]) => button(`data-act="${id}" disabled`, name)).join("")}
     </div>
     <div class="slides-source-wrap"><pre class="code-entry slides-hl" aria-hidden="true"></pre><textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea></div>
@@ -423,11 +426,28 @@ export async function mount(element, options = {}) {
       picked = !!info;
       barButtons.forEach((b, i) => { b.disabled = !info || (i < FORMATS.length && !info.rich); tipFor(b); });
       styleSelect.disabled = !info?.rich;
+      showWidth(info?.block ?? null);
       if (!info) return;
       styleSelect.value = info.style;
       const l = linesOf(source.value)[info.block.last];
       caretTo(l.at + l.text.length);
     },
+  });
+  // S2b: the picked picture's width (Marp's w:).
+  const widthBox = q("[data-width]");
+  let widthSpan = null;
+  function showWidth(block) {
+    const lines = block ? linesOf(source.value) : [], a = lines[block?.first], b = lines[block?.last];
+    widthSpan = a && b ? [a.at, b.at + b.text.length] : null;
+    const box = widthSpan ? imageBoxAt(source.value, ...widthSpan) : null;
+    widthBox.disabled = !box;
+    widthBox.value = box?.w ?? "";
+    if (!box) widthSpan = null;
+  }
+  widthBox.addEventListener("change", () => {
+    if (!widthSpan) return;
+    const w = Number(widthBox.value);
+    apply(setImageBox(source.value, ...widthSpan, { w: w >= 20 ? w : null }));
   });
   format.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // the words stay selected
   // Caret in the source box and no block picked: the bar formats the selected Markdown.
@@ -468,6 +488,11 @@ export async function mount(element, options = {}) {
   for (const [id] of MODES) q(`button[data-mode="${id}"]`).addEventListener("click", () => setMode(id));
   setMode(modeStore.get(), false);
   const focusText = () => (mode === "slides" ? frame.contentWindow.focus?.() : source.focus());
+
+  installAuthoring({
+    root: element, text: () => source.value, index: () => nav.index, selected: () => canvas.selected, apply, goSlide, images, addImage, focusText: () => focusText(),
+    themes: () => deck.themes(), say: (m) => { status.textContent = m; },
+  });
 
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {

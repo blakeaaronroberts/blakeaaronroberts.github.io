@@ -315,6 +315,7 @@ export const VIEW_CSS = `@media screen {
   body.single div.marpit { height: 100%; position: relative; }
   body.single div.marpit > svg { visibility: hidden; position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
   body.single div.marpit > svg.current { visibility: visible; }
+  body.single [data-fragment-hidden] { visibility: hidden; }
 }`;
 
 /**
@@ -322,32 +323,45 @@ export const VIEW_CSS = `@media screen {
  * refers to nothing outside itself. Keys: arrows, PageUp/PageDown, space, Home, End, F (full screen), L (list or slide).
  * Returns { go, next, prev, refresh, mode, full, count, index }; onchange(index, count) runs when either changes.
  */
-export function installNav(doc, onchange = () => {}) {
+export function installNav(doc, onchange = () => {}, reveal = false) {
   const win = doc.defaultView;
-  let i = 0;
+  let i = 0, step = 0;
+  // Bullets written with "*" (Marp fragments) come one at a time: in the exported file, and in full screen.
+  const revealing = () => doc.body.classList.contains("single") && (reveal || !!doc.fullscreenElement);
+  const parts = (s) => [...(s?.querySelectorAll?.("[data-marpit-fragment]") ?? [])];
   const slides = () => [...doc.querySelectorAll("div.marpit > svg")];
   const show = () => {
     const all = slides();
     i = Math.max(0, Math.min(i, all.length - 1));
     all.forEach((s, n) => s.classList.toggle("current", n === i));
+    all.forEach((s, n) => parts(s).forEach((el) => el.toggleAttribute("data-fragment-hidden", n === i && revealing() && Number(el.getAttribute("data-marpit-fragment")) > step)));
     onchange(i, all.length);
   };
   const single = () => doc.body.classList.contains("single");
-  const go = (n) => { i = n; show(); if (!single()) slides()[i]?.scrollIntoView({ block: "nearest" }); };
+  const most = (s) => Math.max(0, ...parts(s).map((el) => Number(el.getAttribute("data-marpit-fragment"))));
+  const move = (d) => {
+    if (revealing() && (d > 0 ? step < most(slides()[i]) : step > 0)) { step += d; show(); return; }
+    const to = i + d;
+    if (to < 0 || to >= slides().length) return;
+    step = d < 0 ? most(slides()[to]) : 0;
+    i = to; show(); if (!single()) slides()[i]?.scrollIntoView({ block: "nearest" });
+  };
+  const go = (n) => { i = n; step = 0; show(); if (!single()) slides()[i]?.scrollIntoView({ block: "nearest" }); };
   const mode = (on) => { doc.body.classList.toggle("single", on); show(); };
   const full = () => { if (doc.fullscreenElement) doc.exitFullscreen(); else doc.documentElement.requestFullscreen?.(); };
   doc.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key, last = slides().length - 1;
     const to = { ArrowRight: i + 1, ArrowDown: i + 1, PageDown: i + 1, " ": i + 1, Enter: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, PageUp: i - 1, Backspace: i - 1, Home: 0, End: last }[k];
-    if (to !== undefined) { mode(true); go(to); e.preventDefault(); }
+    if (to !== undefined) { mode(true); if (to === i + 1 || to === i - 1) move(to - i); else go(to); e.preventDefault(); }
     else if (k === "f" || k === "F") { mode(true); full(); }
     else if (k === "l" || k === "L") mode(!single());
   });
-  doc.addEventListener("click", (e) => { if (single() && !e.target.closest("a")) go(i + (e.shiftKey ? -1 : 1)); });
+  doc.addEventListener("click", (e) => { if (single() && !e.target.closest("a")) move(e.shiftKey ? -1 : 1); });
   win.addEventListener("resize", show);
+  doc.addEventListener("fullscreenchange", () => { step = 0; show(); });
   show();
-  return { go, next: () => go(i + 1), prev: () => go(i - 1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
+  return { go, next: () => move(1), prev: () => move(-1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
 }
 
 /** The policy of the preview frame: no script, and pictures only from inside the deck. */
@@ -383,7 +397,7 @@ export function sha256b64(str) {
 export function exportHtml({ title = "Slides", html, css, roles = "" }) {
   html = sanitizeHtml(html);   // REV2b-S1: the file is sanitised here too, whatever the caller passed
   css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
-  const nav = `(${installNav.toString()})(document);`;   // the one script the file needs; only its hash may run
+  const nav = `(${installNav.toString()})(document, undefined, true);`;   // the one script the file needs; only its hash may run
   const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

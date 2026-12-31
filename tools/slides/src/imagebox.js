@@ -2,7 +2,7 @@
 // Size is Marp's own `![w:300 h:200](src)`. Place is `x:40 y:-12` (slide px) beside it; the deck turns x and y into a shift.
 
 const KEY = /(^|\s)(w|h|x|y):(-?\d+(?:\.\d+)?)(?:px)?(?=\s|$)/g;
-const IMG = /!\[([^\]\n]*)\]\(/;
+const IMG = /!\[([^\]\n]*)\][([]/;
 
 /** { w, h, x, y, rest } from an image's alt text; rest is the alt without those keywords. */
 export function readAlt(alt) {

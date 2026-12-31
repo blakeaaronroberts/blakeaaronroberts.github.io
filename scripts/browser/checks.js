@@ -519,6 +519,30 @@ export const checks = {
       await p.context().close();
     }
   }],
+  52: ["Slides: deck settings, table editor, code, columns and one-at-a-time bullets write the deck without typing syntax (SLIDES2 S2b)", async (t) => {
+    const BOX = "textarea.slides-source", page = await open(t.browser, `${t.base}tools/slides/`);
+    const md = () => page.inputValue(BOX), dlg = "[data-author-dialog]";
+    const go = async (id) => { await page.click(`[data-author="${id}"]`); await wait(page, 400); };
+    const ok = async () => { await page.click(`${dlg} button[type="submit"]`); await wait(page, 900); };
+    await page.fill(BOX, "# One\n\n- a\n- b"); await wait(page, 1200);
+    const pane = page.locator(`${rail("insert")}:visible`).first(); if ((await pane.getAttribute("aria-pressed")) !== "true") { await pane.click(); await wait(page, 600); }
+    await go("settings"); await page.fill(`${dlg} [data-f="footer"]`, "Week 10"); await page.check(`${dlg} [data-f="paginate"]`); await ok();
+    t.ok(/footer: "Week 10"/.test(await md()) && /paginate: true/.test(await md()), "slides: deck settings write the front matter");
+    await go("grid"); await page.fill(`${dlg} [data-cell="0,0"]`, "A"); await page.fill(`${dlg} [data-f="title"]`, "Truth"); await ok();
+    t.ok(/#### Truth\n\n\| A \|/.test(await md()), "slides: the table editor writes a titled table");
+    await go("code"); await page.fill(`${dlg} [data-f="code"]`, "assign y = a;"); await ok();
+    t.ok((await md()).includes("```sv\nassign y = a;\n```"), "slides: code is inserted with its language");
+    await go("columns"); t.ok(/_class: split/.test(await md()) && /<div>/.test(await md()), "slides: two columns");
+    await go("reveal"); t.ok((await md()).includes("* a\n* b"), "slides: bullets one at a time");
+    await page.keyboard.press("Control+Enter");
+    await page.waitForFunction(() => document.querySelectorAll(".fe-xw-pick").length > 0, null, { timeout: 20000 });
+    const [file] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.click(".fe-xw-go")]);
+    const out = await t.browser.newPage(); await out.goto("file:///" + (await file.path()).replace(/\\/g, "/")).catch(() => {});
+    await out.setContent(fs.readFileSync(await file.path(), "utf8")); await wait(out, 500);
+    const hidden = () => out.locator("[data-fragment-hidden]").count(), before = await hidden(); await out.keyboard.press("ArrowRight"); const after = await hidden();
+    t.ok(before >= 2 && after === before - 1, `slides: the exported file hides ${before} bullets, ${after} after one press`);
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await out.close(); await page.context().close();
+  }],
   38: ["Block Diagram: an open arrow's interface follows its free end's name; at an outside block it can be made", (t) => diagrams(t, async (d, id) => {
     const type = async (field, text) => { const f = d.page.locator(`[data-field="${field}"]:visible`).first(); await f.fill(text); await f.press("Enter"); await wait(d.page); };
     const act = async (action) => { await d.page.locator(`[data-action="${action}"]:visible`).first().click(); await wait(d.page); };
