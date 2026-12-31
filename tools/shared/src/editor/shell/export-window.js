@@ -2,6 +2,7 @@
 // What each target holds, which files it writes and how is the page's: it is passed in as a `provider` (see createExportWindow).
 // Text from outside (file names, reasons) is only ever set with textContent.
 
+import { fill, EXPORTWIN } from "../../strings.js";
 import { formatSize, summaryLine, fileTree, nextTarget, targetList } from "./export-helpers.js";
 
 const el = (tag, props = {}, ...kids) => {
@@ -24,21 +25,21 @@ const el = (tag, props = {}, ...kids) => {
  * @returns {{ open: (o: { mode?: "view" | "frames", target?: string }) => void, isOpen: boolean, dialog: HTMLDialogElement }}
  */
 export function createExportWindow({ root, buttonClass, status, provider }) {
-  const title = el("h2", { id: "fe-export-title", text: "Export" });
-  const closeX = el("button", { type: "button", class: `${buttonClass} fe-xw-x`, "aria-label": "Close" }, "✕");
-  const what = el("div", { class: "fe-xw-what", role: "tablist", "aria-orientation": "vertical", "aria-label": "What" });
+  const title = el("h2", { id: "fe-export-title", text: EXPORTWIN.export });
+  const closeX = el("button", { type: "button", class: `${buttonClass} fe-xw-x`, "aria-label": EXPORTWIN.close }, "✕");
+  const what = el("div", { class: "fe-xw-what", role: "tablist", "aria-orientation": "vertical", "aria-label": EXPORTWIN.what });
   const contents = el("div", { class: "fe-xw-contents" });
   const options = el("div", { class: "fe-xw-options" });
-  const panel = el("div", { class: "fe-xw-main", role: "tabpanel" }, el("h3", { class: "label-mono", text: "Contents" }), contents, options);
-  const summary = el("summary", { class: "fe-xw-summary", text: "Files" });
+  const panel = el("div", { class: "fe-xw-main", role: "tabpanel" }, el("h3", { class: "label-mono", text: EXPORTWIN.contents }), contents, options);
+  const summary = el("summary", { class: "fe-xw-summary", text: EXPORTWIN.files });
   const tree = el("ul", { class: "fe-xw-tree" });
   const thumb = el("img", { class: "fe-xw-thumb", alt: "", hidden: true });
   const filesNote = el("p", { class: "fe-xw-note", role: "status" });
   const files = el("details", { class: "fe-xw-files" }, summary, filesNote, tree, thumb);
   const total = el("p", { class: "fe-xw-total", role: "status" });
   const progress = el("p", { class: "fe-xw-progress" });
-  const cancel = el("button", { type: "button", class: `${buttonClass} fe-xw-cancel`, text: "Cancel" });
-  const go = el("button", { type: "button", class: `${buttonClass} fe-xw-go`, text: "Export" });
+  const cancel = el("button", { type: "button", class: `${buttonClass} fe-xw-cancel`, text: EXPORTWIN.cancel });
+  const go = el("button", { type: "button", class: `${buttonClass} fe-xw-go`, text: EXPORTWIN.export });
   const foot = el("div", { class: "fe-xw-foot" }, el("div", { class: "fe-xw-line" }, total, progress), cancel, go);
   const dialog = el("dialog", { class: "fe-export-dialog fe-xw", "aria-labelledby": "fe-export-title" },
     el("div", { class: "fe-xw-head" }, title, closeX),
@@ -70,7 +71,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
         el("label", { for: id }, el("span", { class: "fe-xw-label", text: it.label }), " ", el("span", { class: "fe-xw-size", "data-size": it.id }), it.why ? el("span", { class: "fe-hint fe-xw-why", text: it.why }) : null));
     });
     if (d.items.length) {
-      const all = el("button", { type: "button", class: `${buttonClass} fe-xw-all`, text: "Select all" }), none = el("button", { type: "button", class: `${buttonClass} fe-xw-none`, text: "Select none" });
+      const all = el("button", { type: "button", class: `${buttonClass} fe-xw-all`, text: EXPORTWIN.selectAll }), none = el("button", { type: "button", class: `${buttonClass} fe-xw-none`, text: EXPORTWIN.selectNone });
       const set = (on) => { for (const b of contents.querySelectorAll("[data-item]:not(:disabled)")) b.checked = on; syncGo(); refresh(); };
       all.addEventListener("click", () => set(true)); none.addEventListener("click", () => set(false));
       contents.append(el("div", { class: "fe-xw-bulk" }, all, none), el("ul", { class: "fe-xw-items" }, ...rows));
@@ -78,7 +79,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
     if (d.note) contents.append(el("p", { class: "fe-xw-note", text: d.note }));
     options.replaceChildren();
     const opts = d.options ?? [];
-    if (opts.length) options.append(el("h3", { class: "label-mono", text: "Options" }));
+    if (opts.length) options.append(el("h3", { class: "label-mono", text: EXPORTWIN.options }));
     for (const o of opts) {
       const id = `fe-xw-opt-${o.name}`;
       if (o.kind === "check") options.append(el("label", { class: "fe-xw-check", for: id }, el("input", { type: "checkbox", id, "data-option": o.name, checked: !!o.checked }), ` ${o.label}`));
@@ -101,7 +102,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
   function drawFiles(list, note) {
     listed = list;
     total.textContent = summaryLine(list);
-    summary.textContent = `Files (${list.length}${list.length ? `, ${formatSize(list.reduce((s, f) => s + (f.size || 0), 0))}` : ""})`;
+    summary.textContent = fill(EXPORTWIN.files2, { count: list.length, count2: list.length ? `, ${formatSize(list.reduce((s, f) => s + (f.size || 0), 0))}` : "" });
     filesNote.textContent = note ?? "";
     tree.replaceChildren(...fileTree(list).map((r) => r.dir
       ? el("li", { class: "fe-xw-dir", style: `--depth:${r.depth}` }, el("span", { text: `${r.name}/` }))
@@ -115,12 +116,12 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
   async function refresh() {
     const mine = ++token;
     syncGo();
-    total.textContent = "Working out the files...";
+    total.textContent = EXPORTWIN.workingOutTheFiles;
     try {
       const r = await provider.files(current, state());
       if (mine === token && dialog.open) drawFiles(r.files, r.note);
     } catch (e) {
-      if (mine === token && dialog.open) { drawFiles([], `Could not list the files (${e.message}).`); }
+      if (mine === token && dialog.open) { drawFiles([], fill(EXPORTWIN.couldNotListTheFiles, { message: e.message })); }
     }
   }
 
@@ -134,7 +135,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
 
   async function run() {
     if (busy || go.disabled) return;
-    busy = true; go.disabled = true; go.textContent = "Writing..."; progress.textContent = ""; progress.removeAttribute("role");
+    busy = true; go.disabled = true; go.textContent = EXPORTWIN.writing; progress.textContent = ""; progress.removeAttribute("role");
     try {
       const msg = await provider.run(current, state(), (m) => { progress.textContent = m; });
       busy = false;
@@ -143,7 +144,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
     } catch (e) {
       progress.textContent = e.message; progress.setAttribute("role", "alert");
       status(e.message, true);
-    } finally { busy = false; go.textContent = "Export"; syncGo(); }
+    } finally { busy = false; go.textContent = EXPORTWIN.export; syncGo(); }
   }
 
   function close() {
@@ -179,9 +180,9 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
       provider.begin(mode);
       targets = targetList({ ...provider.targets, frames: mode === "frames" });
       current = target && targets.some((t) => t.id === target) ? target : targets[0].id;
-      title.textContent = mode === "frames" ? "Export cycles" : "Export";
+      title.textContent = mode === "frames" ? EXPORTWIN.exportCycles : EXPORTWIN.export;
       opener = root.contains(document.activeElement) ? document.activeElement : null;
-      progress.textContent = ""; go.textContent = "Export";
+      progress.textContent = ""; go.textContent = EXPORTWIN.export;
       files.open = typeof matchMedia === "function" ? !matchMedia("(max-width: 640px)").matches : true;
       renderTargets(); renderPanel();
       dialog.showModal();

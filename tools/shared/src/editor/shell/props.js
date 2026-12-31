@@ -8,6 +8,7 @@
 //   the pane is the sheet's second tab ("Tools" and the pane's title), and Escape is left to the host, which closes the sheet.
 //   Keys: Ctrl+Alt+B toggles (not in a text field); Escape inside the pane closes it and focuses `returnTo`.
 //   Width: --fe-right-width on the editor, from the saved width or a drag; clamped by resizedWidth.
+import { SHELLUI, SHELLHTML } from "../../strings.js";
 import { BUTTON, esc } from "./html.js";
 import { RAIL_ICONS } from "./rail.js";
 import { addStripToggle } from "./strip.js";
@@ -38,7 +39,7 @@ export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, s
     const onStrip = editor.dataset.float === "sheet" && stripBtn;
     (onStrip ? stripBtn : typeof returnTo === "function" ? returnTo() : returnTo)?.focus?.();
   }
-  const title = rightEl.dataset.title || "Selection";
+  const title = rightEl.dataset.title || SHELLUI.selection;
   const stripBtn = strip ? addStripToggle(strip, title, RAIL_ICONS.selection, (e) => toggle(undefined, e.detail === 0)) : null;
   // The sheet's tab bar heads whichever of the two panes the sheet is showing.
   let bar = null;
@@ -51,7 +52,7 @@ export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, s
   };
   if (leftEl) {
     const tab = (id, name) => `<button type="button" class="${BUTTON} fe-sheet-tab" role="tab" data-sheet-tab="${id}">${esc(name)}</button>`;
-    leftEl.insertAdjacentHTML("afterbegin", `<div class="fe-sheet-tabs" role="tablist" aria-label="Sheet" hidden>${tab("controls", "Tools")}${tab("selection", title)}</div>`);
+    leftEl.insertAdjacentHTML("afterbegin", `<div class="fe-sheet-tabs" role="tablist" aria-label="${SHELLHTML.sheet}" hidden>${tab("controls", "Tools")}${tab("selection", title)}</div>`);
     bar = leftEl.querySelector(".fe-sheet-tabs");
     for (const b of bar.querySelectorAll("[data-sheet-tab]")) b.addEventListener("click", () => { setTab(b.dataset.sheetTab); b.focus?.(); });
     setTab("controls");

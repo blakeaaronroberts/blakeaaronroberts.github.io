@@ -1,7 +1,8 @@
 // SHELL1.1: the Export window's DOM-free helpers (sizes, summary line, file tree, target keys and list, remembered author), moved
 // from the schematic editor; its export-dialog.js re-exports them and keeps createExportWindow (DOM).
+import { fill, EXPORTWIN } from "../../strings.js";
 
-const TITLES = { project: "Project", figures: "Figures", hardware: "Hardware", data: "Data", slides: "Slides (Markdown)" };
+const TITLES = { project: EXPORTWIN.project, figures: EXPORTWIN.figures, hardware: EXPORTWIN.hardware, data: EXPORTWIN.data, slides: EXPORTWIN.slidesMarkdown };
 
 /** Export file names (NB1): "half_adder", "slide", "png", "region_a" -> "half_adder_slide_region_a.png". Schematic filenames.js re-exports it. */
 export function exportName(id, kind, ext, part = "") {
@@ -17,9 +18,9 @@ export function formatSize(n) {
 
 /** "14 files, about 310 kB". */
 export function summaryLine(files) {
-  if (!files.length) return "No files";
+  if (!files.length) return EXPORTWIN.noFiles;
   const total = files.reduce((s, f) => s + (f.size || 0), 0);
-  return `${files.length} file${files.length === 1 ? "" : "s"}, about ${formatSize(total)}`;
+  return fill(EXPORTWIN.fileAbout, { count: files.length, count2: files.length === 1 ? "" : "s", total: formatSize(total) });
 }
 
 /**

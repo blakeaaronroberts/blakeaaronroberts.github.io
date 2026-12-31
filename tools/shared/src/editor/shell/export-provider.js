@@ -8,6 +8,7 @@
 //     download(data, name, type)   writes a file; status(msg, error)
 //     env       { pngCm(svg) }: PNG of an SVG sized in cm (tests pass a stub; default svg-png.js)
 
+import { fill, PROVIDER } from "../../strings.js";
 import { exportName } from "./export-helpers.js";
 import { slideFrame } from "./slide-frame.js";
 import { pngOf } from "../../svg-png.js";
@@ -34,12 +35,12 @@ export function coreExportProvider({ exports, id, kind, download, env = {} }) {
     targets: { project: true, data: false, slides: false, hardware: false },
     begin() { built = new Map(); },
     describe(target) {
-      if (target === "project") return { items: [], note: "The diagram, its figure and any tables, as one ZIP.", options: [] };
+      if (target === "project") return { items: [], note: PROVIDER.theDiagramItsFigureAnd, options: [] };
       return {
-        items: [{ id: "figure", label: "Figure", checked: true }, { id: "slide", label: "Slide frame" }],
+        items: [{ id: "figure", label: PROVIDER.figure, checked: true }, { id: "slide", label: PROVIDER.slideFrame }],
         options: [
-          { kind: "radio", name: "format", label: "Format", value: "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: "PNG, 300 dpi" }] },
-          { kind: "radio", name: "slideSize", label: "Slide size", value: "16:9", choices: Object.keys(FORMATS).map((k) => ({ value: k, label: k })) },
+          { kind: "radio", name: "format", label: PROVIDER.format, value: "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: PROVIDER.png300Dpi }] },
+          { kind: "radio", name: "slideSize", label: PROVIDER.slideSize, value: "16:9", choices: Object.keys(FORMATS).map((k) => ({ value: k, label: k })) },
         ],
       };
     },
@@ -54,14 +55,14 @@ export function coreExportProvider({ exports, id, kind, download, env = {} }) {
     },
     async run(target, state, progress) {
       if (target === "project") {
-        progress("Writing the project...");
+        progress(PROVIDER.writingTheProject);
         const { bytes } = await once("project", () => exports.project()), name = `${id()}.zip`;
         download(bytes, name, "application/zip");
-        return `Wrote ${name}.`;
+        return fill(PROVIDER.wrote, { name });
       }
       const written = [];
       for (const f of figureFiles(state)) { progress(f.path); download(await f.make(), f.path, f.type); written.push(f.path); }
-      return written.length ? `Exported ${written.join(", ")}.` : null;
+      return written.length ? fill(PROVIDER.exported, { list: written.join(", ") }) : null;
     },
   };
 }

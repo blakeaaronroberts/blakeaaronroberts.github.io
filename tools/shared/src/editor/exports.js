@@ -16,6 +16,7 @@
 //   x.project(extra) a project ZIP { manifest, bytes }: spec.projectFiles(doc) plus any extra files
 //   x.mount(output, label)  mountOutputActions on `output`
 
+import { EXPORTS } from "../strings.js";
 import { mountOutputActions } from "../output-actions.js";
 import { pngOfPx } from "../svg-png.js";
 import { buildProject } from "../project.js";
@@ -39,6 +40,6 @@ export function createExports(spec = {}, { ready, doc, untypeset, name = () => "
       const files = [...(await spec.projectFiles?.(d, { cache }) ?? []), ...extra];
       return buildProject({ name: name(), tool, files });
     },
-    mount: (output, label = "Output", { embed } = {}) => mountOutputActions(output, { label, formats, slides, embed }),
+    mount: (output, label = EXPORTS.output, { embed } = {}) => mountOutputActions(output, { label, formats, slides, embed }),
   };
 }

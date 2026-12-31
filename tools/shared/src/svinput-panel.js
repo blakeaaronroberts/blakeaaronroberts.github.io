@@ -8,6 +8,7 @@
 // It reads, imports and checks (svinput.js); what to do with a combinational circuit is the host's. All text from the
 // person or the importer goes in with textContent, never as HTML.
 
+import { fill, SVINPUT } from "./strings.js";
 import { MAX_INPUT_BYTES, endWarmWorker, formatProblem } from "./svjob.js";
 import { lineRange, loadCombinational } from "./svinput.js";
 
@@ -27,27 +28,27 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
   let files = [{ name: "pasted.sv", text: "" }], current = 0, token = 0, abort = null, keys = [];
 
   const fileInput = el("input", { type: "file", accept: ".sv,.v,.svh,.vh,text/plain", multiple: true, hidden: true });
-  const openButton = button("Open .sv…", () => fileInput.click());
+  const openButton = button(SVINPUT.openSv, () => fileInput.click());
   const which = el("select", {});
-  const whichLabel = el("label", { hidden: true }, "File ", which);
+  const whichLabel = el("label", { hidden: true }, SVINPUT.file, which);
   const topSelect = el("select", {});
-  const text = el("textarea", { className: "code-entry svin-text", spellcheck: false, rows: 12, ariaLabel: "SystemVerilog source", placeholder: "Paste SystemVerilog here, or open a .sv file." });
+  const text = el("textarea", { className: "code-entry svin-text", spellcheck: false, rows: 12, ariaLabel: SVINPUT.systemverilogSource, placeholder: SVINPUT.pasteSystemVerilogHereOrOpen });
   text.setAttribute("autocapitalize", "off");
   text.setAttribute("wrap", "off");
   const status = el("p", { className: "svin-status" });
   status.setAttribute("role", "status");
-  const progress = el("progress", { max: 1, value: 0, ariaLabel: "Synthesis engine download" });
+  const progress = el("progress", { max: 1, value: 0, ariaLabel: SVINPUT.synthesisEngineDownload });
   const engineText = el("span", {});
   engineText.setAttribute("role", "status");
-  const yes = button("Download"), no = button("Not now"), cancel = button("Cancel", () => abort?.abort());
+  const yes = button(SVINPUT.download), no = button(SVINPUT.notNow), cancel = button(SVINPUT.cancel, () => abort?.abort());
   const engine = el("div", { className: "svin-bar", hidden: true }, progress, engineText, yes, no, cancel);
-  const stored = el("p", { className: "svin-hint", hidden: true, textContent: "Kept in this browser so it downloads once. Clearing site data removes it." });
+  const stored = el("p", { className: "svin-hint", hidden: true, textContent: SVINPUT.keptInThisBrowserSo });
   const problems = el("ol", { className: "svin-problems" });
-  const loadButton = button("Load module", () => run());
+  const loadButton = button(SVINPUT.loadModule, () => run());
 
-  const note = el("p", { className: "svin-hint", textContent: noteText ?? `The import runs in this browser; nothing is uploaded. Code with always_comb loads a synthesis engine (18 MB, once) when you load it. Combinational modules only. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.` });
+  const note = el("p", { className: "svin-hint", textContent: noteText ?? fill(SVINPUT.theImportRunsInThis, { MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }) });
   const root = el("div", { className: "svin" }, note,
-    el("div", { className: "svin-bar" }, openButton, fileInput, whichLabel, el("label", {}, "Top module ", topSelect)),
+    el("div", { className: "svin-bar" }, openButton, fileInput, whichLabel, el("label", {}, SVINPUT.topModule, topSelect)),
     text, el("div", { className: "svin-bar" }, loadButton), engine, stored, status, problems);
   host.append(root);
 
@@ -75,7 +76,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     problems.replaceChildren(...list.map((p) => {
       if (!(p.file && p.line)) return el("li", { textContent: formatProblem(p) });
       const b = button(formatProblem(p), () => showLine(p.file, p.line));
-      b.setAttribute("data-tip", "Select this line");
+      b.setAttribute("data-tip", SVINPUT.selectThisLine);
       return el("li", {}, b);
     }));
   }
@@ -86,13 +87,13 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     if (e.kind === "download") {
       const whole = e.totalAll > 0 && e.doneAll >= e.totalAll;
       progress.value = e.totalAll ? e.doneAll / e.totalAll : 0;
-      engineText.textContent = whole ? "Preparing the synthesis engine" : `Downloading the synthesis engine, ${mb(e.doneAll)} of ${e.totalAll ? mb(e.totalAll) : "?"} MB (once)`;
+      engineText.textContent = whole ? SVINPUT.preparingTheSynthesisEngine : fill(SVINPUT.downloadingTheSynthesisEngineOf, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
     } else if (e.kind === "cache") {
       stored.hidden = false;
-      if (e.state === "hit") { progress.removeAttribute("value"); engineText.textContent = "Preparing the synthesis engine"; }
+      if (e.state === "hit") { progress.removeAttribute("value"); engineText.textContent = SVINPUT.preparingTheSynthesisEngine; }
     } else if (e.kind === "ready") {
       progress.value = 1;
-      engineText.textContent = "Synthesising";
+      engineText.textContent = SVINPUT.synthesising;
     }
   }
   /** Data Saver: ask before spending 18 MB; otherwise just go on. */
@@ -101,7 +102,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     return new Promise((resolve) => {
       engine.hidden = false;
       progress.value = 0;
-      engineText.textContent = `The synthesis engine is ${Math.round(bytes / 1e6)} MB. Download it now?`;
+      engineText.textContent = fill(SVINPUT.theSynthesisEngineIsMB, { e6: Math.round(bytes / 1e6) });
       yes.hidden = no.hidden = false;
       const answer = (ok) => { yes.hidden = no.hidden = true; yes.onclick = no.onclick = null; resolve(ok); };
       yes.onclick = () => answer(true);
@@ -115,7 +116,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     clearResult();
     hideEngine();
     loadButton.disabled = true;
-    say("Importing…");
+    say(SVINPUT.importing);
     abort = new AbortController();
     const top = topSelect.value || undefined;
     let r;
@@ -132,26 +133,26 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
       const modules = Object.keys(r.imported.modules ?? {});
       fillTops([r.top, ...modules].filter((n, i, a) => n && a.indexOf(n) === i), top ?? null);
       showProblems(r.problems ?? []);   // the import's warnings, if any
-      say(`Loaded module ${r.top}.`);
+      say(fill(SVINPUT.loadedModule, { top: r.top }));
       onCircuit(r);
       return;
     }
     showProblems(r.problems);
     if (r.kind === "refused" || r.kind === "import") onRefused(r);   // the host takes down what it showed for an earlier module
-    if (r.kind === "cancel") say("The import was cancelled.");
+    if (r.kind === "cancel") say(SVINPUT.theImportWasCancelled);
     else if (r.kind === "input") { problems.replaceChildren(); say(r.problems[0].message, true); }
-    else if (r.kind === "engine") say(`The synthesis engine could not be loaded (${reasonOf(r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message)))}). Structural code still loads; code with always_comb needs it. Try again.`, true);
-    else if (r.kind === "top") { fillTops(r.tops, null); say("More than one module could be the top. Choose one, then load again.", true); }
-    else if (r.sequential) say("Refused: this is a sequential module. It has state, so it has no truth table; the analyzer takes combinational logic only.", true);
-    else if (r.kind === "refused") say("Refused: this module is not combinational.", true);
-    else say(`${plural(r.problems.length, "problem")}; nothing was loaded.`, true);
+    else if (r.kind === "engine") say(fill(SVINPUT.theSynthesisEngineCouldNot, { message: reasonOf(r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message))) }), true);
+    else if (r.kind === "top") { fillTops(r.tops, null); say(SVINPUT.moreThanOneModuleCould, true); }
+    else if (r.sequential) say(SVINPUT.refusedThisIsASequential, true);
+    else if (r.kind === "refused") say(SVINPUT.refusedThisModuleIsNot, true);
+    else say(fill(SVINPUT.nothingWasLoaded, { count: plural(r.problems.length, "problem") }), true);
   }
 
   async function open(chosen) {
     const list = [...chosen];
     if (!list.length) return;
     const big = list.find((f) => f.size > MAX_INPUT_BYTES);
-    if (big) { say(`${big.name} is too large: ${Math.ceil(big.size / 1024)} KB, and the limit is ${MAX_INPUT_BYTES / 1024} KB in all.`, true); return; }
+    if (big) { say(fill(SVINPUT.isTooLargeKBAnd, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
     files = await Promise.all(list.map(async (f) => ({ name: f.name, text: await f.text() })));
     current = 0;
     text.value = files[0].text;

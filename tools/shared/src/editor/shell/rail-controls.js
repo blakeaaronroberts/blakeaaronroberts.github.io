@@ -7,10 +7,11 @@
 //                                  (functions, or getters returning them). A click runs tool[id] when it exists; otherwise it is left
 //                                  to the tool's own [data-cmd] handler, which hears it as it bubbles. Returns { sync() }.
 //   sync() sets each button's `disabled`: a command the tool lacks is disabled; undo and redo follow canUndo and canRedo when given.
+import { SHELLUI } from "../../strings.js";
 import { ICONS } from "../../icons.js";
 import { BUTTON, esc } from "./html.js";
 
-export const RAIL_CONTROLS = [["undo", "Undo", "undo"], ["redo", "Redo", "redo"], ["open", "Open", "open"]];
+export const RAIL_CONTROLS = [["undo", SHELLUI.undo, "undo"], ["redo", SHELLUI.redo, "redo"], ["open", SHELLUI.open, "open"]];
 export const RAIL_CMD_IDS = RAIL_CONTROLS.map(([id]) => id);
 
 export const railControlsHtml = () => `<div class="fe-rail-ctl" role="group" aria-label="Undo, redo and open">${RAIL_CONTROLS.map(([id, name, icon]) =>

@@ -2,6 +2,7 @@
 // returns the methods interface 1 needs (tools/shared/src/tool.js). The seam is documented in README.md. Idle until a tool
 // (EC1.8, the Block Diagram) mounts it. DOM use is small: createElement, a <svg>, listeners; no layout code.
 
+import { EDITOR, EDITORHTML } from "../strings.js";
 import { changes, emitter, shown } from "../tool.js";
 import { createHistory } from "../history.js";
 import { createCamera, WHEEL_FACTOR } from "./camera.js";
@@ -82,15 +83,15 @@ export function createEditor(root, config, options = {}) {
   for (const x of extraButtons) if (!x.pane && !RAIL_CMD_IDS.includes(x.id)) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x) }));
   const hasExport = !!config.exports?.svg && options.actions !== false;   // the Export pane (Copy/Export buttons)
   const hasWindow = !!config.exports?.svg;   // the Export window: button, Ctrl+Enter, Keys row
-  if (hasWindow) put("File", cmdHtml("exportWindow", "Export", { title: "Ctrl+Enter", key: "ctrl+enter" }));
-  if (config.copy) put("Clipboard", cmdHtml("copy", "Copy") + cmdHtml("paste", "Paste"));
-  put("View", cmdHtml("zoomOut", "Zoom out") + cmdHtml("zoomIn", "Zoom in") + cmdHtml("fit", "Fit", { key: "f" }));
+  if (hasWindow) put("File", cmdHtml("exportWindow", EDITOR.export, { title: "Ctrl+Enter", key: "ctrl+enter" }));
+  if (config.copy) put("Clipboard", cmdHtml("copy", EDITOR.copy) + cmdHtml("paste", EDITOR.paste));
+  put("View", cmdHtml("zoomOut", EDITOR.zoomOut) + cmdHtml("zoomIn", EDITOR.zoomIn) + cmdHtml("fit", EDITOR.fit, { key: "f" }));
   const FILE = "File", END = new Set([FILE]);
   const order = ["Tool", "Edit", "Clipboard", "View", ...[...toolbar.keys()].filter((n) => !["Tool", "Edit", "Clipboard", "View", FILE].includes(n)), FILE];
   const groups = [];
   if (config.title) groups.push({ raw: `<div class="fe-name"><span class="fe-name-title"></span></div>` });
   for (const n of order) if (toolbar.has(n)) groups.push({ label: e2(n), html: toolbar.get(n).join(""), end: END.has(n) });
-  groups.push({ label: "Help", html: cmdHtml("help", "Keys", { title: "?" }), end: true });
+  groups.push({ label: EDITOR.help, html: cmdHtml("help", EDITOR.keys, { title: "?" }), end: true });
 
   const symbolModes = modes.filter(inSymbols);
   const paneBtns = extraButtons.filter((x) => x.pane === true);
@@ -99,37 +100,37 @@ export function createEditor(root, config, options = {}) {
   const controls = (shellCfg.controls ?? []).map((c, i) => ({ ...c, name: `ctl${i}` }));
   const ctlHtml = (pane) => controls.filter((c) => c.pane === pane).map((c) => `<section class="fe-controls" aria-label="${e2(c.title)}"><h3 class="fe-controls-title label-mono">${e2(c.title)}</h3><div class="fe-controls-body" data-ctl="${c.name}"></div></section>`).join("");
   const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length, art: i.art }); };
-  if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>${ctlHtml("symbols")}` });
-  else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true, art: m.art })).join("")}</div>${ctlHtml("symbols")}` });
+  if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? EDITOR.symbols, cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>${ctlHtml("symbols")}` });
+  else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? EDITOR.symbols, cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true, art: m.art })).join("")}</div>${ctlHtml("symbols")}` });
   // A button with `pane: "<name>"` lives in a rail pane of its own (SHELL1.9: the Interface views), titled by config.shell.panes[name].
   for (const name of [...new Set(extraButtons.map((x) => x.pane).filter((p) => typeof p === "string"))]) {
     const title = shellCfg.panes?.[name] ?? name[0].toUpperCase() + name.slice(1);
     paneDefs.push({ title, cls: `fe-pane fe-${name}-pane`, views: [view], html: `<section class="fe-views" aria-label="${e2(title)}">${extraButtons.filter((x) => x.pane === name).map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</section>` });
   }
-  const propsDef = ({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });   // SHELL5: Selection is the right-docked props pane, not a flyout pane
+  const propsDef = ({ title: EDITOR.selection, cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="${EDITORHTML.selection}">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });   // SHELL5: Selection is the right-docked props pane, not a flyout pane
   // SHELL1.10: read-only rail panes of the tool's own (FSM Tables): config.shell.info = { name: { title, html(doc) } }, redrawn when its text changes.
   const infos = Object.entries(shellCfg.info ?? {});
   for (const [name, x] of infos) paneDefs.push({ title: x.title, icon: x.icon, cls: `fe-pane fe-info-pane fe-${name}-pane`, views: [view], html: `<section class="fe-info-body" data-info="${e2(name)}" aria-label="${e2(x.title)}"></section>${ctlHtml(name)}` });
-  if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
+  if (hasExport) paneDefs.push({ title: EDITOR.export, cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="${EDITORHTML.export}"></section>` });
   const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
   const cells = [...toolCell, ...(grid ? [{ cls: "fe-sb-grid", text: `Grid ${grid}` }] : []), { cls: "fe-sb-zoom", text: "100%" }];
   const KEYS = [
     ...(shellCfg.keys ?? []),
     ...modes.filter((m) => m.key).map((m) => [m.key.toUpperCase(), `${nameOf(m)} tool`]),
-    ["Ctrl+Z, Ctrl+Y", "Undo, redo (Ctrl+Shift+Z also redoes)"],
-    ["Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A", "Copy, cut, paste, select all"],
-    ["Ctrl+S", "Save the project as a .zip"],
-    ...(hasWindow ? [["Ctrl+Enter", "Open the Export window"]] : []),
-    ["Delete, Backspace", "Delete the selection"],
-    ["Arrow keys", "Move the selection one grid step; pan when nothing is selected"],
-    ["Shift+click", "Add to or remove from the selection"],
-    ["Drag on empty canvas", "Box select"],
-    ["Mouse wheel, + and −", "Zoom"],
-    ["Space+drag, middle button+drag", "Pan"],
-    ["F", "Fit the drawing in the window"],
-    ["Esc", "Cancel what you are doing, go back to the first tool, or clear the selection"],
-    ["Ctrl+B", "Show or hide the side pane"],
-    ["?", "Show or hide this list"],
+    ["Ctrl+Z, Ctrl+Y", EDITOR.undoRedoCtrlShiftZ],
+    ["Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A", EDITOR.copyCutPasteSelectAll],
+    ["Ctrl+S", EDITOR.saveTheProjectAsA],
+    ...(hasWindow ? [["Ctrl+Enter", EDITOR.openTheExportWindow]] : []),
+    ["Delete, Backspace", EDITOR.deleteTheSelection],
+    [EDITOR.arrowKeys, EDITOR.moveTheSelectionOneGrid],
+    ["Shift+click", EDITOR.addToOrRemoveFrom],
+    [EDITOR.dragOnEmptyCanvas, EDITOR.boxSelect],
+    [EDITOR.mouseWheelAnd, EDITOR.zoom],
+    [EDITOR.spaceDragMiddleButtonDrag, EDITOR.pan],
+    ["F", EDITOR.fitTheDrawingInThe],
+    [EDITOR.esc, EDITOR.cancelWhatYouAreDoing],
+    ["Ctrl+B", EDITOR.showOrHideTheSide],
+    ["?", EDITOR.showOrHideThisList],
   ];
   const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p>${shellCfg.empty.starter ? cmdHtml("starter", shellCfg.empty.starter.label) : ""}</div>` : ""}</div>`;
   const shell = createShell(root, { label, openable: !!shellCfg.openable, groups, panes: paneDefs, props: propsDef, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
@@ -258,7 +259,7 @@ export function createEditor(root, config, options = {}) {
   // RAIL2: config.railMenus(doc, selection) -> { key, html, values }: selects shown as menus in the top rail (ui-select, data-field, no text but the menu's own).
   const menuState = {}, menuEl = config.railMenus && shell.toolbar ? d.createElement("div") : null;
   if (menuEl) {
-    menuEl.setAttribute("class", "fe-group fe-rail-menus"); menuEl.setAttribute("role", "group"); menuEl.setAttribute("aria-label", "Machine menus");
+    menuEl.setAttribute("class", "fe-group fe-rail-menus"); menuEl.setAttribute("role", "group"); menuEl.setAttribute("aria-label", EDITOR.machineMenus);
     const end = shell.toolbar.querySelector(".fe-rail-ctl");
     shell.toolbar.append(menuEl);
     if (end) shell.toolbar.append(end);
@@ -282,7 +283,7 @@ export function createEditor(root, config, options = {}) {
   };
 
   // ---- document changes ----
-  const store = createStore({ key: options.storage ? `${options.storage}${format.storageName ?? format.id}` : null, onFail: () => say(strings.storageFailed ?? "Could not save to this browser.", true) });
+  const store = createStore({ key: options.storage ? `${options.storage}${format.storageName ?? format.id}` : null, onFail: () => say(strings.storageFailed ?? EDITOR.couldNotSaveToThis, true) });
   function changed() {
     wiring = hover = null;   // the port under the wire may be gone
     const live = Object.fromEntries(names.map((k) => [k, (id) => kinds[k].list(doc).includes(id)]));
@@ -527,7 +528,7 @@ export function createEditor(root, config, options = {}) {
   on(shell.el, "click", onCommandClick);
   for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
   on(zoomCell, "click", () => fitView());
-  if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.setAttribute("data-tip", "Grid step; click to change"); }   // the zoom cell resets to Fit
+  if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.setAttribute("data-tip", EDITOR.gridStepClickToChange); }   // the zoom cell resets to Fit
   if (menuEl) stops.push(onFieldChange(menuEl, (name, value) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
@@ -582,7 +583,7 @@ export function createEditor(root, config, options = {}) {
     unnamed: () => [config.fileStem?.(format.newDoc()) ?? format.id, "untitled"].includes(stem()) });
   // FSM2.10: what a rail pane's buttons get besides the document: the status line, the file writer, the export gate and the project ZIP.
   const paneCtx = () => ({ linked: !options.embed, say, download, settled: exp.settled, exportAll: async () => (await exp.project()).bytes, name: stem });
-  if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram", { embed: options.embed });
+  if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? EDITOR.diagram, { embed: options.embed });
   // The Export window (SHELL1.5): built when first opened. Figures (SVG, PNG, slide frame) and Project (ZIP), named <id>_<kind>.
   let exportWinNode = null;
   const exportWin = () => exportWinNode ??= createExportWindow({

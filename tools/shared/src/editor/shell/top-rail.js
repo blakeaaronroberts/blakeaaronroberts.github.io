@@ -10,6 +10,7 @@
 //                                selector before the title. Every button keeps its data-cmd, so the tool's handlers run unchanged.
 //   centreTools(bar)             puts the tool groups at the middle of the bar: a margin before the first one, or a narrower title
 //   textItems(toolbar)           the elements in the toolbar that show text of their own
+import { SHELLUI } from "../../strings.js";
 export const TOP_RIGHT = ["undo", "redo", "openproject", "open", "new", "save", "saveProject", "saveJson", "exportpng", "exportsteps", "export", "exportWindow"];
 export const TOP_TEXT = ["fe-name-title", "fe-save-text", "fe-stepword", "fe-stepno", "fe-export", "fe-more"];
 export const TOP_ICONS = {
@@ -38,7 +39,7 @@ export function arrangeTopRail(root) {
   const tail = [...root.querySelectorAll(".fe-toolbar > input"), ...root.querySelectorAll(".fe-toolbar > .fe-more")];
   ctl.remove();
   ctl.className = "fe-rail-ctl fe-group fe-group-end";
-  ctl.setAttribute("aria-label", "Open, save and export");
+  ctl.setAttribute("aria-label", SHELLUI.openSaveAndExport);
   bar.append(ctl);
   for (const id of TOP_RIGHT) { const b = bar.querySelector(`[data-cmd="${id}"]`) ?? bar.querySelector(`[data-top="${id}"]`); if (b) { b.remove(); ctl.append(b); } }   // in order
   const frames = bar.querySelector('[aria-label="Cycles"]');
@@ -55,7 +56,7 @@ const NAME_MIN = 80;
 export function centreTools(bar) {
   const name = bar.querySelector(".fe-name"), end = bar.querySelector(".fe-rail-ctl");
   if (!bar.getBoundingClientRect || !bar.clientWidth || !end?.getBoundingClientRect) return;
-  const kids = [...bar.children], from = Math.max(kids.indexOf(name), kids.findIndex((k) => k.getAttribute("aria-label") === "Cycles"));
+  const kids = [...bar.children], from = Math.max(kids.indexOf(name), kids.findIndex((k) => k.getAttribute("aria-label") === SHELLUI.cycles));
   const mids = kids.slice(from + 1, kids.indexOf(end)).filter((g) => g.classList.contains("fe-group"));
   for (const g of mids) g.style.marginLeft = "";
   if (name) name.style.width = "";

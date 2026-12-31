@@ -15,7 +15,7 @@ import { mountStrip } from "./strip.js";
 import { arrangeTopRail, centreTools } from "./top-rail.js";
 import { createGuidePanel } from "../../guide-panel.js";
 import { guideId, guideSlug } from "../../guide-slug.js";
-import { STRINGS } from "../../strings.js";
+import { STRINGS, SHELLHTML } from "../../strings.js";
 import { startTips } from "../../tips.js";
 import { mountProps } from "./props.js";
 import { DOCK_NAMES, DOCK_W, FLOAT_ICONS, SIDES, normalizeFloat, resizedWidth, sheetRect } from "./float.js";
@@ -31,14 +31,14 @@ const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, 
 /** UXREV3 4: a text field, select or editable block keeps its own keys (Ctrl+B included); contenteditable="false" is not one. */
 const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [contenteditable]"); return !!f && f.getAttribute?.("contenteditable") !== "false"; };
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
-export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
+export const RAIL_HTML = `<nav class="fe-rail" aria-label="${SHELLHTML.sidePanes}" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
 // BUG53: dock left, dock right, close. The pane is always docked to one side (its dock buttons pick it); it has no move or lock. Its width is set by the edge grip (SHELLFIX).
-const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
+const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="${SHELLHTML.sidePane}">
       ${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
-      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close" data-tip="Close"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
+      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="${SHELLHTML.close}" data-tip="${SHELLHTML.close}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
     </div>`;
-const WRENCH = `<button type="button" class="${BUTTON} fe-wrench" data-wrench aria-label="Workspace" data-tip="Workspace" aria-pressed="false" aria-expanded="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.wrench}</svg></button>`;
+const WRENCH = `<button type="button" class="${BUTTON} fe-wrench" data-wrench aria-label="${SHELLHTML.workspace}" data-tip="${SHELLHTML.workspace}" aria-pressed="false" aria-expanded="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.wrench}</svg></button>`;
 
 export function mountPanes(ctx) {
   const { root, editor, leftEl, rail, getView, sheet: SHEET, life, save: saveOptions, onRefit, selectionPane } = ctx;

@@ -1,6 +1,7 @@
 // Copy/export controls for live outputs. The owner of each output supplies real formats; suppliers may be functions so
 // every action reflects the current stage rather than the state when the toolbar was first mounted.
 // Copy is one click, in the format of the TeX/MD switch: one setting for the whole site, kept in localStorage.
+import { fill, OUTPUT } from "./strings.js";
 import { iconSvg } from "./icons.js";
 import { embedStorage, storageKey } from "./embed.js";
 import { openLibrary } from "./library.js";
@@ -10,7 +11,7 @@ let nextMenuId = 1;
 
 export const OUTPUT_FORMATS = Object.freeze({
   latex: { label: "LaTeX", extension: "tex", mime: "application/x-tex", action: "copy" },
-  markdown: { label: "Markdown", extension: "md", mime: "text/markdown;charset=utf-8", action: "copy" },
+  markdown: { label: OUTPUT.markdown, extension: "md", mime: "text/markdown;charset=utf-8", action: "copy" },
   svg: { label: "SVG", extension: "svg", mime: "image/svg+xml;charset=utf-8", action: "export" },
   png: { label: "PNG", extension: "png", mime: "image/png", action: "export" },
 });
@@ -66,7 +67,7 @@ export async function saveToSlides(figure, label, { library, embed = false } = {
   return (library ?? openLibrary({ own: embed })).put({ ...value, name: value.name || label }, { keep: !!value.unnamed || !value.name });
 }
 
-const EXPORT_LABELS = { svg: "Download SVG", png: "Download PNG" };
+const EXPORT_LABELS = { svg: OUTPUT.downloadSVG, png: OUTPUT.downloadPNG };
 /** Export menu entries for the kinds an output offers (default both images); none means no Export menu. */
 export function exportEntries(kinds = ["svg", "png"]) {
   return kinds.filter((kind) => EXPORT_LABELS[kind]).map((kind) => [kind, EXPORT_LABELS[kind]]);
@@ -97,7 +98,7 @@ function formatSwitch(doc) {
   const group = doc.createElement("span");
   group.className = "fe-copy-switch";
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Copy format");
+  group.setAttribute("aria-label", OUTPUT.copyFormat);
   group.style.display = "inline-flex";
   group.style.border = "1px solid var(--role-edge)";
   const choices = [["latex", "TeX"], ["markdown", "MD"]].map(([kind, text]) => {
@@ -105,8 +106,8 @@ function formatSwitch(doc) {
     el.type = "button";
     el.dataset.copyChoice = kind;
     el.textContent = text;
-    el.setAttribute("aria-label", `${text}: copy as ${OUTPUT_FORMATS[kind].label}`);   // the name holds the text shown
-    el.setAttribute("data-tip", `Copy as ${OUTPUT_FORMATS[kind].label}`);
+    el.setAttribute("aria-label", fill(OUTPUT.copyAs, { text, label: OUTPUT_FORMATS[kind].label }));   // the name holds the text shown
+    el.setAttribute("data-tip", fill(OUTPUT.copyAs2, { label: OUTPUT_FORMATS[kind].label }));
     el.style.cssText = "border:0;border-radius:0;padding:0 5px;min-height:24px;font:inherit;font-size:.7rem;line-height:1;cursor:pointer";
     group.append(el);
     return el;
@@ -128,7 +129,7 @@ function menu(doc, name, entries) {
   const list = doc.createElement("div");
   list.className = "fe-export-options fe-output-formats";
   list.id = id;
-  list.setAttribute("aria-label", `${name} formats`);
+  list.setAttribute("aria-label", fill(OUTPUT.formats, { name }));
   for (const [kind, label] of entries) list.append(optionButton(doc, kind, label));
   wrapper.append(list);
   return { wrapper, trigger, list };
@@ -139,7 +140,7 @@ function menu(doc, name, entries) {
  * `exports` lists the Export menu items (default `["svg", "png"]`); `[]` leaves out the menu.
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
-export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds, slides, embed = false } = {}) {
+export function mountOutputActions(output, { label = OUTPUT.output, formats = {}, exports: exportKinds, slides, embed = false } = {}) {
   const kept = () => (embed ? embedOnly(siteStorage()) : siteStorage());
   if (!output?.after || !output.ownerDocument) throw new TypeError("An output element is required.");
   const doc = output.ownerDocument;
@@ -151,7 +152,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   const actions = doc.createElement("div");
   actions.className = "fe-output-actions";
   actions.setAttribute("role", "group");
-  actions.setAttribute("aria-label", `${currentLabel()} copy and export`);
+  actions.setAttribute("aria-label", fill(OUTPUT.copyAndExport, { currentLabel: currentLabel() }));
   actions.style.display = "flex";
   actions.style.justifyContent = "flex-end";   // the menus open leftwards, so the buttons sit at the right
   actions.style.alignItems = "center";
@@ -166,11 +167,11 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   } else actions.style.marginTop = ".35rem";
 
   const format = formatSwitch(doc);
-  const copy = button(doc, "copy", "Copy output", "Copy output");
+  const copy = button(doc, "copy", OUTPUT.copyOutput, OUTPUT.copyOutput);
   const showFormat = () => {
     const kind = copyFormat(kept());
     copy.dataset.outputFormat = kind;
-    copy.setAttribute("data-tip", `Copy output as ${OUTPUT_FORMATS[kind].label}`);
+    copy.setAttribute("data-tip", fill(OUTPUT.copyOutputAs, { label: OUTPUT_FORMATS[kind].label }));
     copy.setAttribute("aria-label", copy.getAttribute("data-tip"));
     for (const el of format.choices) {
       const on = el.dataset.copyChoice === kind;
@@ -182,7 +183,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   showFormat();
   const entries = exportEntries(exportKinds);
   if (slides) entries.push(["slides", STRINGS.saveToSlides]);
-  const exportMenu = entries.length ? menu(doc, "Export output", entries) : null;
+  const exportMenu = entries.length ? menu(doc, OUTPUT.exportOutput, entries) : null;
   if (exportMenu) {
     const { trigger, list } = exportMenu;
     list.style.position = "absolute";
@@ -231,7 +232,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
     if (choice) {
       setCopyFormat(choice.dataset.copyChoice, kept());
       doc.dispatchEvent(new view.Event(CHANGED));
-      live.textContent = `Copy now writes ${OUTPUT_FORMATS[choice.dataset.copyChoice].label}.`;
+      live.textContent = fill(OUTPUT.copyNowWrites, { label: OUTPUT_FORMATS[choice.dataset.copyChoice].label });
       return;
     }
     const item = event.target.closest("[data-output-format]");
@@ -250,7 +251,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
         const text = typeof value === "string" ? value : await value.text();
         if (!globalThis.navigator?.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
         await globalThis.navigator.clipboard.writeText(text);
-        live.textContent = `Copied ${name} as ${meta.label}.`;
+        live.textContent = fill(OUTPUT.copiedAs, { name, label: meta.label });
       } else {
         const blob = value instanceof Blob ? value : new Blob([value], { type: meta.mime });
         const url = URL.createObjectURL(blob);
@@ -261,10 +262,10 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        live.textContent = `Downloaded ${link.download}.`;
+        live.textContent = fill(OUTPUT.downloaded, { download: link.download });
       }
     } catch (error) {
-      live.textContent = `Could not copy or export ${currentLabel()}: ${error?.message ?? error}`;
+      live.textContent = fill(OUTPUT.couldNotCopyOrExport, { currentLabel: currentLabel(), error: error?.message ?? error });
     }
     closeMenus(item.closest(".fe-output-menu")?.querySelector(".fe-output-icon"));
   });
