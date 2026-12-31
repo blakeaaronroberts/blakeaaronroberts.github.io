@@ -46,26 +46,34 @@ export function installLibrary({ box, library, key, deck, say, insert, figure, c
   const keep = () => (last = last.then(() => library.setState(key, filesOf(deck))).catch(failed));
   const restore = async () => { try { restoreFiles(await library.getState(key), deck); } catch (e) { failed(e); } };
 
-  async function place(record) {
+  /** Copy a record into the deck: { picture } or { figure, view } to write, or null (said why). */
+  async function take(record) {
     const { name, kind } = record;
     const has = holds(record, deck);
+    let out;
     if (kind === "svg") {
       if (!has) copyIn(record, deck);
-      insert(`\n![${name}](${fileOf(name)})\n`);
+      out = { picture: fileOf(name), alt: name };
     } else if (kind === "circuit") {
       if (!has) copyIn(record, deck);
-      figure(name, "circuit");
+      out = { figure: name, view: "circuit" };
     } else {
       // A timing diagram is drawn with its circuit: without one, its picture is inserted.
       const circuit = deck.attached.has(name) ? null : await library.get("circuit", name);
       if (circuit) copyIn(circuit, deck);
-      if (deck.attached.has(name)) { if (!has) copyIn(record, deck); figure(name, "timing"); }
-      else if (record.svg) return place({ ...record, kind: "svg" });
-      else { say(fill(S.libNoCircuit, { name })); return; }
+      if (deck.attached.has(name)) { if (!has) copyIn(record, deck); out = { figure: name, view: "timing" }; }
+      else if (record.svg) return take({ ...record, kind: "svg" });
+      else { say(fill(S.libNoCircuit, { name })); return null; }
     }
     keep();
     changed(name);
     refresh();
+    return out;
+  }
+  async function place(record) {
+    const got = await take(record);
+    if (got?.picture) insert(`\n![${got.alt}](${got.picture})\n`);
+    else if (got) figure(got.figure, got.view);
   }
   function update(record) {
     copyIn(record, deck);
@@ -102,5 +110,5 @@ export function installLibrary({ box, library, key, deck, say, insert, figure, c
       await refresh();
     } catch (e) { failed(e); }
   }
-  return { keep, restore, refresh, save };
+  return { keep, restore, refresh, save, take, list: () => library.list() };
 }

@@ -20,7 +20,7 @@ const select = (name, label, options, value) => `<span class="slides-field">${es
 const area = (name, label, value = "") => `<label class="slides-field">${esc(label)} <textarea class="code-entry" data-f="${name}" rows="8" spellcheck="false">${esc(value)}</textarea></label>`;
 
 /**
- * @param env {root, text(), index(), selected(), apply(next), goSlide(i), themes(), addImage(file), images, say(msg), focusText(), bib(), caret()}
+ * @param env {root, text(), index(), selected(), apply(next), goSlide(i), themes(), addImage(file), images, say(msg), focusText(), bib(), caret(), deckFigures(), library}
  */
 export function installAuthoring(env) {
   const { root } = env;
@@ -114,18 +114,35 @@ export function installAuthoring(env) {
       async () => { await references(applyEdit(env.text(), citeAt(env.text(), at, i, f("key").value, f("loc").value))); });
   }
 
+  /** Each side: a new file, or a figure the deck or the library already has. */
+  async function pairWindow() {
+    let saved = [];
+    try { saved = await env.library.list(); } catch (e) { env.say(fill(S.libFailed, { error: String(e?.message ?? e) })); }
+    const here = env.deckFigures();
+    const options = [["", S.fromFile], ...here.map(([label], i) => [`d${i}`, label]), ...saved.map((r, i) => [`l${i}`, fill(S.fromLibrary, { name: r.name })  + (r.kind === "wavedrom" ? `, ${S.kindTiming}` : r.kind === "svg" ? `, ${S.kindPicture}` : `, ${S.kindCircuit}`)])];
+    const side = (n, from, file, alt) => `<span class="slides-field">${esc(from)} ${uiSelectHtml({ label: from, options, value: "", attrs: { "data-f": `${n}From` } })}</span>${input(n, file, "", "file")}${input(`${n}Alt`, alt)}`;
+    ask(S.addPair, side("a", S.figureA, S.pictureA, S.altA) + side("b", S.figureB, S.pictureB, S.altB) + input("caption", S.captionText), S.insert, async () => {
+      const picks = ["a", "b"].map((n) => ({ from: f(`${n}From`).value, file: f(n).files[0], alt: f(`${n}Alt`).value }));
+      if (picks.some((p) => !p.from && !p.file)) return S.pickTwo;
+      const sides = [];
+      for (const { from, file, alt } of picks) {
+        let got;
+        if (!from) { await env.addImage(file); got = env.images.has(file.name) ? { picture: file.name } : null; }
+        else got = from[0] === "d" ? here[from.slice(1)][1] : await env.library.take(saved[from.slice(1)]);
+        if (!got) return from ? fill(S.libNoCircuit, { name: saved[from.slice(1)].name }) : S.pickTwo;
+        sides.push(got.picture ? { picture: got.picture, alt: alt || got.alt } : got);
+      }
+      await addSplit(pair({ a: sides[0], b: sides[1], caption: f("caption").value }));
+    });
+  }
+
   const actions = {
     cite,
     refs: () => (env.bib().trim() ? references(env.text()) : env.say(S.noBib)),
     settings,
     grid,
     columns: () => addSplit(columns("- Item", "- Item")),
-    pair: () => ask(S.addPair, `${input("a", S.pictureA, "", "file")}${input("b", S.pictureB, "", "file")}${input("caption", S.captionText)}`, S.insert, async () => {
-      const files = ["a", "b"].map((n) => f(n).files[0]);
-      if (files.some((x) => !x)) return S.pickTwo;
-      for (const file of files) { await env.addImage(file); if (!env.images.has(file.name)) return S.pickTwo; }
-      await addSplit(pair({ a: files[0].name, b: files[1].name, caption: f("caption").value }));
-    }),
+    pair: pairWindow,
     code: () => ask(S.addCode, select("lang", S.language, LANGUAGES, LANGUAGES[0]) + input("title", S.codeTitle) + area("code", S.codeText), S.insert, () => add(codeBlock({ lang: f("lang").value, title: f("title").value, code: f("code").value }))),
     boxed: () => ask(S.addBoxed, input("tex", S.answer, "F = A B"), S.insert, () => add(boxed(f("tex").value))),
     reveal: async () => {

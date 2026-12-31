@@ -333,6 +333,24 @@ Caption
 ### `S.pickTwo`
 Choose two pictures.
 
+### `S.figureA`
+Figure (a)
+
+### `S.figureB`
+Figure (b)
+
+### `S.altA`
+Alt text (a)
+
+### `S.altB`
+Alt text (b)
+
+### `S.fromFile`
+A new file
+
+### `S.fromLibrary`
+Library: {name}
+
 ### `S.tableEditor`
 Table editor
 
@@ -392,6 +410,9 @@ Bullets appear together.
 
 ### `S.pictureWidth`
 Picture width
+
+### `S.altText`
+Alt text
 
 ### `S.importBib`
 Import .bib
