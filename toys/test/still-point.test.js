@@ -1,5 +1,5 @@
 // Still Point's wave field.
-import { clearField, createField, disturb, sampleField, stepField } from "../../assets/js/still-point-field.js";
+import { clearField, createField, disturb, sampleField, stepField } from "../../assets/js/toys/still-point/still-point-field.js";
 
 Deno.test("disturbances propagate through the field and fade", () => {
   const field = createField(32, 24);

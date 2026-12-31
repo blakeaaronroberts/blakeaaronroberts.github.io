@@ -4,11 +4,17 @@
 const config = Deno.readTextFileSync("_quarto.yml"), failures = [];
 if (!/^ {4}- "!scripts\/\*\*"/m.test(config)) failures.push('_quarto.yml: resources must keep "!scripts/**"');
 
+const STRINGS = ["strings.md", "strings.json", "strings.state.json"];
+for (const f of STRINGS) {
+  if (!config.split(/\r?\n/).some((l) => l.startsWith(`    - "!assets/**/${f}"`))) failures.push(`_quarto.yml: resources must keep "!assets/**/${f}"`);
+}
+
 function walk(dir) {
   for (const e of Deno.readDirSync(dir)) {
     const p = `${dir}/${e.name}`;
     if (e.isDirectory && e.name === "node_modules") failures.push(`${p}: development packages in the site`);
     else if (e.isDirectory) walk(p);
+    else if (p.startsWith("_site/assets/") && STRINGS.includes(e.name)) failures.push(`${p}: strings file in the site`);
   }
 }
 if (Deno.args.includes("--site")) {

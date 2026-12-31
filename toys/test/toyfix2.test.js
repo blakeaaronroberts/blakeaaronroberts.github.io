@@ -11,16 +11,16 @@ Deno.test("5: a failed history write is retried, not latched off", () => {
 Deno.test("6: Space on a section heading stays with the heading", () => has(js("aftercurrent"), /matches\("input,select,textarea,button,summary"\)/));
 Deno.test("7: Aftercurrent sound is rebuilt after Back", () => has(js("aftercurrent-audio"), /"pagehide", \(\) => \{[^}]*ctx\?\.close\(\);\s*ctx = null/));
 Deno.test("8: sound throttles reset with their audio context", () => {
-  has(js("still-point"), /audioMaster = null;\s*lastSound = -Infinity/);
-  has(js("harmonic-loom"), /context = null;[^}]*lastLifeNote = -Infinity/);
+  has(js("toys/still-point/still-point"), /audioMaster = null;\s*lastSound = -Infinity/);
+  has(js("toys/harmonic-loom/harmonic-loom"), /context = null;[^}]*lastLifeNote = -Infinity/);
 });
-Deno.test("10: Orbit Loom starts still under reduced motion", () => has("orbit-loom.qmd", /prefers-reduced-motion: reduce[\s\S]*still\.matches\) inputs\.motion\.checked = false/));
-Deno.test("11, 12: pad keys skip dropdowns and typing, not sliders", () => has(js("harmonic-loom"), /closest\("input:not\(\[type=range\]\):not\(\[type=checkbox\]\), select, textarea, \.ui-select-root"\)/));
+Deno.test("10: Orbit Loom starts still under reduced motion", () => has(js("toys/orbit-loom/orbit-loom"), /prefers-reduced-motion: reduce[\s\S]*still\.matches\) inputs\.motion\.checked = false/));
+Deno.test("11, 12: pad keys skip dropdowns and typing, not sliders", () => has(js("toys/harmonic-loom/harmonic-loom"), /closest\("input:not\(\[type=range\]\):not\(\[type=checkbox\]\), select, textarea, \.ui-select-root"\)/));
 Deno.test("13: only the main button applies the tool", () => has(js("aftercurrent"), /canvas\.onpointerdown = \(e\) => \{\s*if \(!data \|\| e\.button !== 0\) return;/));
 Deno.test("14: Keep A / Keep B report a failed capture", () => has(js("aftercurrent"), /\$\("keep" \+ "AB"\[i\]\)\.onclick = async \(\) => \{\s*try \{/));
 Deno.test("15: modified arrows are left to the browser", () => {
   has("conway.qmd", /if \(!direction \|\| event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey\) return;/);
-  has(js("still-point"), /canvas\.addEventListener\("keydown", event => \{\s*if \(event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey\) return;/);
+  has(js("toys/still-point/still-point"), /canvas\.addEventListener\("keydown", event => \{\s*if \(event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey\) return;/);
   has(js("aftercurrent"), /canvas\.onkeydown = \(e\) => \{\s*if \(!data \|\| e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey\) return;/);
 });
-Deno.test("17: drift phase accumulates, so a speed change does not jump", () => has("orbit-loom.qmd", /phase \+= /));
+Deno.test("17: drift phase accumulates, so a speed change does not jump", () => has(js("toys/orbit-loom/orbit-loom"), /phase \+= /));

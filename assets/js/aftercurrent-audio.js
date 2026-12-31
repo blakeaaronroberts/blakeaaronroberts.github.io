@@ -1,5 +1,6 @@
 // Aftercurrent's sound: one tone per probe, its pitch following the probe's phase velocity. Browser only. Nothing plays
 // until the button is pressed; a compressor limits the output.
+import { S } from "./toys/aftercurrent/strings.js";
 /** Wire the sound button. `$` finds an element by id. Returns update(samples, active, settings), called once per frame. */
 export function audio($, warn) {
   let ctx, channels = [], enabled = false;
@@ -24,7 +25,7 @@ export function audio($, warn) {
       enabled = !enabled;
       if (enabled) await ctx.resume();
       else await ctx.suspend();
-      $("audio").textContent = enabled ? "Disable sound" : "Enable sound";
+      $("audio").textContent = enabled ? S.button.disableSound : S.button.enableSound;
     } catch (e) {
       enabled = false;
       warn(e.message);
@@ -36,7 +37,7 @@ export function audio($, warn) {
     ctx = null;
     channels = [];
     enabled = false;
-    $("audio").textContent = "Enable sound";
+    $("audio").textContent = S.button.enableSound;
   });
   return (samples, active, settings) => {
     let hz =

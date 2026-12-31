@@ -986,6 +986,7 @@ import { findAutomata, nextPhase, patterns, removeAgedAutomata } from '../assets
 import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
 import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
 import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
+import { S, fill } from '../assets/js/toys/conway/strings.js';
 
 const snapToPixelCenter = (position, scale) => (Math.round(position * scale - 0.5) + 0.5) / scale;
 
@@ -1640,8 +1641,8 @@ const toggleControlsBtn = document.getElementById('toggleControls');
 if (window.matchMedia('(max-width: 600px)').matches) {
   controls.classList.add('is-collapsed');
   toggleControlsBtn.setAttribute('aria-expanded', 'false');
-  toggleControlsBtn.setAttribute('aria-label', 'Show controls');
-  toggleControlsBtn.setAttribute('data-tip', 'Show controls');
+  toggleControlsBtn.setAttribute('aria-label', S.controls.show);
+  toggleControlsBtn.setAttribute('data-tip', S.controls.show);
   toggleControlsBtn.textContent = '+';
 }
 
@@ -1729,7 +1730,7 @@ function drawCells(canvas, cells) {
 function showNextDiscovery() {
   const discovery = discoveryQueue.shift();
   currentDiscovery = discovery || null;
-  discoveryAction.textContent = 'Show on board';
+  discoveryAction.textContent = S.button.showOnBoard;
   if (!discovery) {
     automatonNotice.hidden = true;
     discoveryTimer = null;
@@ -1737,7 +1738,7 @@ function showNextDiscovery() {
   }
   drawCells(automatonNoticeImage, discovery.cells);
   automatonNotice.hidden = false;
-  automatonNoticeText.textContent = `${discovery.name} · generation ${discovery.generation}`;
+  automatonNoticeText.textContent = fill(S.notice.generation, { name: discovery.name, generation: discovery.generation });
   discoveryTimer = setTimeout(showNextDiscovery, 3500);
 }
 
@@ -1747,7 +1748,7 @@ function clearDiscoveries() {
   discoveryQueue.length = 0;
   currentDiscovery = null;
   pausedForDiscovery = false;
-  discoveryAction.textContent = 'Show on board';
+  discoveryAction.textContent = S.button.showOnBoard;
   automatonNotice.hidden = true;
 }
 
@@ -1764,7 +1765,7 @@ showDiscovery.addEventListener('click', () => {
   const cells = isCurrent ? seen.cells : currentDiscovery.cells;
   const generation = isCurrent ? game.generation : currentDiscovery.generation;
   if (cells.some(([x, y]) => x >= game.gridCols || y >= game.gridRows)) {
-    automatonNoticeText.textContent = `${name} · last-seen location unavailable after resize`;
+    automatonNoticeText.textContent = fill(S.notice.unavailable, { name });
     return;
   }
   currentDiscovery.shownGeneration = generation;
@@ -1772,7 +1773,7 @@ showDiscovery.addEventListener('click', () => {
   if (wasRunning) {
     pauseBtn.click();
     pausedForDiscovery = true;
-    discoveryAction.textContent = 'Resume';
+    discoveryAction.textContent = S.button.resume;
   }
   const minX = Math.min(...cells.map(([x]) => x));
   const minY = Math.min(...cells.map(([, y]) => y));
@@ -1797,8 +1798,8 @@ showDiscovery.addEventListener('click', () => {
   }
   if (!controls.classList.contains('is-collapsed')) toggleControlsBtn.click();
   automatonNoticeText.textContent = isCurrent
-    ? `${name} · current match, generation ${generation}`
-    : `${name} · last seen in generation ${generation}`;
+    ? fill(S.notice.current, { name, generation })
+    : fill(S.notice.lastSeen, { name, generation });
   if (discoveryTimer !== null) clearTimeout(discoveryTimer);
   discoveryTimer = wasRunning ? null : setTimeout(showNextDiscovery, 5000);
 });
@@ -1807,8 +1808,8 @@ function updateObserved() {
   const seen = currentRun?.automataSeen?.[selectedAutomaton?.id];
   drawCells(observedCanvas, seen?.cells);
   observedDescription.textContent = seen
-    ? `First matched at generation ${seen.firstGeneration}; last matched at generation ${seen.lastGeneration}, near row ${seen.row + 1}, column ${seen.column + 1}. ${seen.sightings ?? 'Unknown'} sightings in this run.`
-    : 'Not observed in this simulation.';
+    ? fill(S.observed.seen, { first: seen.firstGeneration, last: seen.lastGeneration, row: seen.row + 1, column: seen.column + 1, sightings: seen.sightings ?? S.observed.unknown })
+    : S.observed.none;
 }
 
 function stopReference() {
@@ -1820,7 +1821,7 @@ function showAutomaton(item, button) {
   selectedPatternButton = button;
   selectedAutomaton = item;
   patternName.textContent = item.name;
-  patternKind.textContent = item.period ? `${item.kind} · Period ${item.period}` : `${item.kind} · Starting form`;
+  patternKind.textContent = item.period ? fill(S.pattern.period, { kind: S.kind[item.kind], period: item.period }) : fill(S.pattern.starting, { kind: S.kind[item.kind] });
   patternDescription.textContent = item.description;
   patternListView.hidden = true;
   patternDetail.hidden = false;
@@ -1842,7 +1843,7 @@ function showAutomaton(item, button) {
 
 for (const kind of ['Still life', 'Oscillator', 'Spaceship', 'Methuselah', 'Gun']) {
   const heading = document.createElement('h3');
-  heading.textContent = kind === 'Still life' ? 'Still lifes' : `${kind}s`;
+  heading.textContent = S.kindHeading[kind];
   patternList.append(heading);
   for (const item of patterns.filter(entry => entry.kind === kind)) {
     const button = document.createElement('button');
@@ -1883,14 +1884,14 @@ function refreshPatterns() {
   recordObservations(result);
   patternTotal.textContent = counts ? Object.values(counts).reduce((sum, count) => sum + count, 0) : '—';
   patternStatus.textContent = available
-    ? 'Matches in the current generation:'
-    : 'Automata recognition requires the Moore neighborhood and 0% oscillation.';
+    ? S.pattern.matches
+    : S.pattern.requires;
   for (const item of patterns) {
     const seen = currentRun?.automataSeen?.[item.id];
-    const current = counts ? `${counts[item.id]} now` : 'Unavailable now';
-    patternCounts.get(item.id).textContent = `${seen ? 'Observed' : 'Not observed'} · ${current} · ${seen?.sightings ?? 0} sightings`;
+    const current = counts ? fill(S.pattern.now, { count: counts[item.id] }) : S.pattern.unavailableNow;
+    patternCounts.get(item.id).textContent = fill(S.pattern.count, { seen: seen ? S.pattern.observed : S.pattern.notObserved, current, sightings: seen?.sightings ?? 0 });
     patternStars.get(item.id).textContent = seen ? '★' : '☆';
-    patternCounts.get(item.id).setAttribute('aria-label', `${seen ? 'Observed' : 'Not observed'}; ${current}; ${seen?.sightings ?? 0} sightings`);
+    patternCounts.get(item.id).setAttribute('aria-label', fill(S.pattern.countLabel, { seen: seen ? S.pattern.observed : S.pattern.notObserved, current, sightings: seen?.sightings ?? 0 }));
     const thumbnail = patternThumbnails.get(item.id);
     drawCells(thumbnail, seen?.cells || item.cells);
   }
@@ -1912,8 +1913,8 @@ function drawPopulation(run, samples) {
   ctx.fillStyle = game.palette.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (!samples.length) {
-    document.getElementById('populationNote').textContent = 'Population history is not available for this older run.';
-    canvas.setAttribute('aria-label', 'Population history unavailable');
+    document.getElementById('populationNote').textContent = S.world.noPopulation;
+    canvas.setAttribute('aria-label', S.world.noPopulationLabel);
     return;
   }
   const maxGeneration = Math.max(1, run.generations);
@@ -1929,8 +1930,8 @@ function drawPopulation(run, samples) {
   if (samples.length === 1) ctx.lineTo(9, canvas.height - 8 - samples[0][1] / maxPopulation * (canvas.height - 16));
   ctx.stroke();
   document.getElementById('populationNote').textContent =
-    `Generations 0–${run.generations}; population 0–${maxPopulation}. Sampling interval: ${run.populationStride || 1} generation(s).`;
-  canvas.setAttribute('aria-label', `Population over generations 0 to ${run.generations}, from 0 to ${maxPopulation} living cells`);
+    fill(S.world.populationNote, { generations: run.generations, max: maxPopulation, stride: run.populationStride || 1 });
+  canvas.setAttribute('aria-label', fill(S.world.populationLabel, { generations: run.generations, max: maxPopulation }));
 }
 
 function drawBars(container, rows) {
@@ -1966,24 +1967,24 @@ function drawAutomataHistory(run) {
   });
   drawBars(document.getElementById('automataPeaks'), peaks);
   document.getElementById('automataPeaksNote').textContent = !run.automataSeen
-    ? 'Automata history is not available for this older run.'
-    : !observed.length ? 'No automata have been observed in this run.'
+    ? S.world.noAutomata
+    : !observed.length ? S.world.noneObserved
     : peaks.some(row => row.display.startsWith('≥'))
-      ? 'For older runs, ≥ marks a lower bound from retained events and snapshots.'
+      ? S.world.lowerBound
       : '';
 
   const container = document.getElementById('automataTimeline');
   container.replaceChildren();
   const note = document.getElementById('automataTimelineNote');
   if (!run.automataEvents) {
-    note.textContent = 'Automata history is not available for this older run.';
+    note.textContent = S.world.noAutomata;
     return;
   }
   if (!observed.length) {
-    note.textContent = 'No automata have been observed in this run.';
+    note.textContent = S.world.noneObserved;
     return;
   }
-  note.textContent = `Generations 0–${run.generations}.${run.automataLogTruncated ? ' Earlier events were discarded; unknown intervals are blank.' : ''}`;
+  note.textContent = fill(S.world.timeline, { generations: run.generations, truncated: run.automataLogTruncated ? S.world.truncated : '' });
   for (const item of observed) {
     const segments = automataTimeline(run.automataEvents, item.id, run.generations, run.automataLogTruncated);
     const max = Math.max(1, ...segments.map(segment => segment.count ?? 0));
@@ -1991,11 +1992,11 @@ function drawAutomataHistory(run) {
     const label = document.createElement('div');
     const canvas = document.createElement('canvas');
     row.className = 'world-timeline-row';
-    label.textContent = `${item.name} · scale 0–${max}`;
+    label.textContent = fill(S.world.scale, { name: item.name, max });
     canvas.width = 600;
     canvas.height = 60;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', `${item.name} matches over generations 0 to ${run.generations}; scale 0 to ${max}. Exact recorded changes follow in the event log.`);
+    canvas.setAttribute('aria-label', fill(S.world.chartLabel, { name: item.name, generations: run.generations, max }));
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = game.palette.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2027,8 +2028,8 @@ function drawAutomataHistory(run) {
 
 function renderWorld() {
   const selected = worldRun.value || 'current';
-  const options = [{ value: 'current', label: `Current run (${currentRun.number})` },
-    ...historyRecords.filter(run => run !== currentRun).map(run => ({ value: run.id, label: `Run ${run.number}` }))];
+  const options = [{ value: 'current', label: fill(S.world.currentRun, { number: currentRun.number }) },
+    ...historyRecords.filter(run => run !== currentRun).map(run => ({ value: run.id, label: fill(S.world.run, { number: run.number }) }))];
   if (worldRun.options.length !== options.length ||
       [...worldRun.options].some((option, i) => option.value !== options[i].value || option.textContent !== options[i].label)) {
     worldRun.replaceChildren();
@@ -2042,16 +2043,16 @@ function renderWorld() {
   }
   const run = worldRun.value === 'current' ? currentRun : historyRecords.find(item => item.id === worldRun.value);
   if (!run) return;
-  const seen = run.automataSeen ? `${Object.keys(run.automataSeen).length} automata types observed` : 'Automata history unavailable';
+  const seen = run.automataSeen ? fill(S.world.typesObserved, { count: Object.keys(run.automataSeen).length }) : S.world.historyUnavailable;
   document.getElementById('worldSummary').textContent =
-    `Generation ${run.generations} · Living cells ${run.finalPopulation} · Peak ${run.peakPopulation} · ${seen}`;
+    fill(S.world.summary, { generation: run.generations, living: run.finalPopulation, peak: run.peakPopulation, seen });
   const samples = populationSamples(run);
   drawPopulation(run, samples);
   const bins = populationHistogram(samples);
   drawBars(document.getElementById('populationHistogram'), bins.map(bin => ({
     label: bin.min === bin.max ? String(bin.min) : `${bin.min}–${bin.max}`, value: bin.count,
   })));
-  if (!bins.length) document.getElementById('populationHistogram').textContent = 'Population history is not available for this older run.';
+  if (!bins.length) document.getElementById('populationHistogram').textContent = S.world.noPopulation;
   drawAutomataHistory(run);
   const events = run.automataEvents || [];
   const end = Math.max(0, events.length - worldLogOffset);
@@ -2059,15 +2060,15 @@ function renderWorld() {
   worldLog.replaceChildren();
   for (const event of events.slice(start, end).reverse()) {
     const item = document.createElement('li');
-    const name = byId.get(event.id)?.name || 'Automata recognition';
+    const name = byId.get(event.id)?.name || S.world.recognition;
     item.textContent = event.id
-      ? `Generation ${event.generation}: ${name} · ${event.count} matched`
-      : `Generation ${event.generation}: recognition ${event.available ? 'resumed' : 'unavailable'}`;
+      ? fill(S.world.matched, { generation: event.generation, name, count: event.count })
+      : fill(event.available ? S.world.resumed : S.world.unavailable, { generation: event.generation });
     worldLog.append(item);
   }
   document.getElementById('worldLogNote').textContent = events.length
-    ? `Showing ${start + 1}–${end} of ${events.length} changes.${run.automataLogTruncated ? ' Earlier changes were discarded to limit storage.' : ''}`
-    : run.automataEvents ? 'No automata changes recorded for this run.' : 'Automata history is not available for this older run.';
+    ? fill(S.world.showing, { start: start + 1, end, total: events.length, truncated: run.automataLogTruncated ? S.world.logTruncated : '' })
+    : run.automataEvents ? S.world.noChanges : S.world.noAutomata;
   olderEvents.disabled = start === 0;
   newerEvents.disabled = worldLogOffset === 0;
   lastWorldRender = Date.now();
@@ -2187,7 +2188,7 @@ function recordPopulation(liveCount) {
 
 function showHistoryStorageIssue() {
   historyStorageNotice.hidden = false;
-  historyStorageNotice.textContent = 'Session history unavailable.';
+  historyStorageNotice.textContent = S.notice.historyUnavailable;
 }
 
 try {
@@ -2282,7 +2283,7 @@ function beginCurrentRun(reason, initialPopulation, persist = true) {
     peakPopulation: initialPopulation,
     finalPopulation: initialPopulation,
     durationMs: 0,
-    stability: 'Chaotic',
+    stability: S.stability.chaotic,
     initialSettings: settings,
     latestSettings: { ...settings },
     populationSamples: [[game.generation, initialPopulation]],
@@ -2314,10 +2315,10 @@ function startNewSimulation(reason, initialize) {
   const initialPopulation = initialize();
   generationDisplay.textContent = game.generation;
   cellCountDisplay.textContent = initialPopulation;
-  stabilityDisplay.textContent = 'Chaotic';
+  stabilityDisplay.textContent = S.stability.chaotic;
   game.isPaused = false;
   game.lastFrameTime = 0;
-  pauseBtn.textContent = 'Pause';
+  pauseBtn.textContent = S.button.pause;
   beginCurrentRun(reason, initialPopulation, false);
   refreshPatterns();
   saveHistory(true);
@@ -2349,7 +2350,7 @@ if (previousRun && ['Running', 'Paused', 'Away'].includes(previousRun.status)) {
 
 generationDisplay.textContent = game.generation;
 cellCountDisplay.textContent = initialPopulation;
-stabilityDisplay.textContent = 'Chaotic';
+stabilityDisplay.textContent = S.stability.chaotic;
 beginCurrentRun('Page open', initialPopulation);
 
 window.addEventListener('pagehide', () => {
@@ -2369,7 +2370,7 @@ window.addEventListener('pageshow', (event) => {
 toggleControlsBtn.addEventListener('click', () => {
   const expanded = toggleControlsBtn.getAttribute('aria-expanded') === 'true';
   const nextExpanded = !expanded;
-  const label = nextExpanded ? 'Minimize controls' : 'Show controls';
+  const label = nextExpanded ? S.controls.minimize : S.controls.show;
 
   controls.classList.toggle('is-collapsed', !nextExpanded);
   toggleControlsBtn.setAttribute('aria-expanded', String(nextExpanded));
@@ -2432,7 +2433,7 @@ resetBtn.addEventListener('click', () => {
 
 pauseBtn.addEventListener('click', () => {
   game.isPaused = !game.isPaused;
-  pauseBtn.textContent = game.isPaused ? 'Resume' : 'Pause';
+  pauseBtn.textContent = game.isPaused ? S.button.resume : S.button.pause;
   game.lastFrameTime = 0;
   setCurrentRunStatus(game.isPaused ? 'Paused' : 'Running');
   if (!game.isPaused && game.discoveryHighlight?.until === Infinity) {
@@ -2440,8 +2441,8 @@ pauseBtn.addEventListener('click', () => {
   }
   if (!game.isPaused && pausedForDiscovery) {
     pausedForDiscovery = false;
-    discoveryAction.textContent = 'Show on board';
-    automatonNoticeText.textContent = `${currentDiscovery.name} · last seen in generation ${currentDiscovery.shownGeneration}`;
+    discoveryAction.textContent = S.button.showOnBoard;
+    automatonNoticeText.textContent = fill(S.notice.lastSeen, { name: currentDiscovery.name, generation: currentDiscovery.shownGeneration });
     if (currentDiscovery && discoveryTimer === null) discoveryTimer = setTimeout(showNextDiscovery, 3500);
   }
 });
@@ -2473,11 +2474,11 @@ function animate(currentTime) {
         cellCountDisplay.textContent = liveCount;
 
         if (game.stableFrames > 20) {
-          stabilityDisplay.textContent = 'Stable';
+          stabilityDisplay.textContent = S.stability.stable;
         } else if (game.stableFrames > 5) {
-          stabilityDisplay.textContent = 'Settling';
+          stabilityDisplay.textContent = S.stability.settling;
         } else {
-          stabilityDisplay.textContent = 'Chaotic';
+          stabilityDisplay.textContent = S.stability.chaotic;
         }
 
         updateCurrentRun(liveCount);

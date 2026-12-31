@@ -168,10 +168,33 @@ await put("_quarto.yml", yml.replace(excl, ""));
 ok((await agreement(r2)).some((m) => m.includes("tools/shared/src/logic/strings.md")), "agreement catches published module files");
 await Deno.remove(r2, { recursive: true });
 
+// toys: modules under assets/js
+const r3 = await Deno.makeTempDir();
+const put3 = async (p, t) => { await Deno.mkdir(`${r3}/${p}`.replace(/\/[^/]*$/, ""), { recursive: true }); await Deno.writeTextFile(`${r3}/${p}`, t); };
+const toyExcl = '    - "!assets/**/strings.md"\n    - "!assets/**/strings.json"\n    - "!assets/**/strings.state.json"\n';
+const toyYml = `project:\n  render:\n    - "*.qmd"\n  resources:\n    - "assets/**"\n${toyExcl}`;
+await put3("_quarto.yml", toyYml);
+await put3("assets/js/toys/loom/strings.js", 'export const S = { a: "Loom" };\n');
+await put3("assets/js/toys/loom/strings.json", JSON.stringify({ exports: ["S"] }));
+await put3("assets/js/other.js", 'el.title = "Not this toy";\n');
+await put3("assets/js/toys/next/app.js", 'el.title = "Neighbour";\n');
+ok((await run(r3, "write")).ok && (await Deno.readTextFile(`${r3}/assets/js/toys/loom/strings.md`)).startsWith("# loom\n"), "toy: document sits in the toy folder");
+ok((await agreement(r3)).length === 0, "toy: agreement passes; literals outside the toy folder are not checked");
+await put3("assets/js/toys/loom/ui/view.js", 'el.title = "Left out";\n');
+let p3 = await agreement(r3);
+ok(p3.length === 1 && p3[0].includes("assets/js/toys/loom/ui/view.js") && p3[0].includes("Left out"), "toy: literal check covers the whole toy folder");
+await Deno.remove(`${r3}/assets/js/toys/loom/ui/view.js`);
+await put3("assets/js/toys/lost/strings.md", "# lost\n");
+ok((await agreement(r3)).some((m) => m.includes("assets/js/toys/lost/strings.md")), "toy: document without a config fails");
+await Deno.remove(`${r3}/assets/js/toys/lost`, { recursive: true });
+await put3("_quarto.yml", toyYml.replace(toyExcl, ""));
+ok((await agreement(r3)).filter((m) => m.includes("publishes assets/js/toys/loom/")).length === 3, "toy: publishing the strings files fails");
+await Deno.remove(r3, { recursive: true });
+
 const here = decodeURIComponent(new URL("../..", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 const problems = await agreement(here);
 const yml0 = await Deno.readTextFile(`${here}/_quarto.yml`);
-const planned = ["tools/shared/src/logic", "tools/logic/kmap", "tools/requirements"].flatMap(moduleFiles);
+const planned = ["tools/shared/src/logic", "tools/logic/kmap", "tools/requirements", "assets/js/toys/any"].flatMap(moduleFiles);
 ok(quartoProblems(yml0, planned).length === 0, "repository: Quarto neither renders nor publishes module strings files");
 ok(problems.length === 0, "repository: code, documents and state agree" + problems.map((p) => "\n  " + p).join(""));
 

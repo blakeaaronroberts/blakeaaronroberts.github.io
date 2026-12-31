@@ -1,7 +1,8 @@
 // Still Point page code (toys/still-point.qmd): drawing, pointer and keys, pause, clear, picture export, and the
 // toybench-v1 messages (toys/README.md). The wave itself is in still-point-field.js.
 import { createField, disturb, stepField, clearField, sampleField } from "./still-point-field.js";
-import { TOY_PROTOCOL } from "./toy-protocol.js";
+import { TOY_PROTOCOL } from "../../toy-protocol.js";
+import { S, fill } from "./strings.js";
 
 const canvas = document.getElementById("stillCanvas");
 const context = canvas.getContext("2d");
@@ -260,22 +261,22 @@ canvas.addEventListener("keydown", event => {
 });
 
 function syncPause() {
-  pauseButton.textContent = paused ? "Resume" : "Pause";
+  pauseButton.textContent = paused ? S.resume : S.pause;
   pauseButton.setAttribute("aria-pressed", String(paused));
-  status.textContent = paused ? "Motion paused" : "Field active";
+  status.textContent = paused ? S.motionPaused : S.fieldActive;
 }
 soundButton.addEventListener("click", async () => {
   if (soundEnabled) {
     soundEnabled = false;
     for (const voice of voices) voice.oscillator.stop();
-    soundButton.textContent = "Sound off";
+    soundButton.textContent = S.soundOff;
     soundButton.setAttribute("aria-pressed", "false");
     return;
   }
   soundButton.disabled = true;
   try {
     const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) throw new Error("Web Audio is unavailable.");
+    if (!AudioContextConstructor) throw new Error(S.noWebAudio);
     if (!audio) {
       audio = new AudioContextConstructor();
       audioMaster = audio.createGain();
@@ -283,13 +284,13 @@ soundButton.addEventListener("click", async () => {
       audioMaster.connect(audio.destination);
     }
     await audio.resume();
-    if (audio.state !== "running") throw new Error("Audio could not be started.");
+    if (audio.state !== "running") throw new Error(S.audioNotStarted);
     soundEnabled = true;
-    soundButton.textContent = "Sound on";
+    soundButton.textContent = S.soundOn;
     soundButton.setAttribute("aria-pressed", "true");
-    status.textContent = "Sound enabled";
+    status.textContent = S.soundEnabled;
   } catch (error) {
-    status.textContent = error instanceof Error ? `Sound unavailable: ${error.message}` : "Sound unavailable.";
+    status.textContent = error instanceof Error ? fill(S.soundUnavailableReason, { reason: error.message }) : S.soundUnavailable;
   } finally {
     soundButton.disabled = false;
   }
@@ -318,9 +319,9 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => {
   soundEnabled = false;
-  soundButton.textContent = "Sound off";
+  soundButton.textContent = S.soundOff;
   soundButton.setAttribute("aria-pressed", "false");
-  if (audio && audio.state !== "closed") audio.close().catch(error => { status.textContent = `Could not close sound: ${error.message}`; });
+  if (audio && audio.state !== "closed") audio.close().catch(error => { status.textContent = fill(S.closeFailed, { reason: error.message }); });
   audio = null;
   audioMaster = null;
   lastSound = -Infinity;

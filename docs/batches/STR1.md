@@ -26,6 +26,7 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 Step 10 built on str10: Timing Diagram strings in tools/timing/strings.md, text unchanged; ux2t3 test now expects STR.label. Left in code: parse and thrown errors, key names, exported text, tool meta name.
 
 Steps 13, 14 built on str13, text unchanged; no new strings. Left in code: slidedeck.js (import-purity test), thrown errors, pin labels, key names, frame names, tool meta names, a few words inside long templates (svpanel, props), shared/src logic, icons, slide-layout (allow list). tm7b and output-names tests now expect string keys. Schematic 676, shared 613, strings pass. Workbench css-split test fails on main too.
+Toys last two built on strtoys3: Conway and Aftercurrent strings in assets/js/toys/{conway,aftercurrent}/, text unchanged; scripts not moved, so the literal check does not scan the Conway inline script or aftercurrent*.js.
 
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
@@ -44,3 +45,4 @@ Steps 11, 12 built on str11 (ae3acdd7, c3fa6dd6), text unchanged. Left in code: 
 Steps 6 and 7 built on str1l: analyzer and shared logic (`tools/shared/src/logic/strings.md`) onboarded. Left in code: engine errors, generated Markdown/LaTeX/CSV/Verilog text (two literals on the shared allow list).
 
 Step 15 (simulator) built on str15, text unchanged: tools/simulator/strings.md. Left in code: thrown errors, bug report and LaTeX/copy export text, waveform default title, symbol buttons, index.qmd, tool meta name; three literals in the strings.json allow list. New slot templates via fill() in src/strings.js.
+Toys step built on strtoys2: Still Point, Playbench, Resonance Studio, History, Orbit Loom strings in assets/js/toys/<toy>/, text unchanged; scripts moved there. Left: Conway (inline script), Aftercurrent (assets/js/aftercurrent*.js), static labels in toy qmd markup, thrown noise-color error, Orbit equation notation.

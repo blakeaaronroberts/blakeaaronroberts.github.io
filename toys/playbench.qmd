@@ -51,5 +51,5 @@ toc: false
   <label class="playbench-help"><input type="checkbox" id="driveOrbit"> Drive Orbit’s multiplier from Life population density</label>
   <p class="playbench-help"><a href="harmonic-loom.html">Open Resonance Studio</a> · <a href="orbit-loom.html">Open Orbit Loom</a></p>
 </main>
-<script type="module" src="../assets/js/playbench.js"></script>
+<script type="module" src="../assets/js/toys/playbench/playbench.js"></script>
 ```

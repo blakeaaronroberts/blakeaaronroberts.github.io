@@ -50,9 +50,9 @@ only its height changes.
 | Toy | Page | Modules |
 |---|---|---|
 | Conway's Game of Life | `toys/conway.qmd` (inline script) | `life-rules.js`, `life-patterns.js`, `life-observer.js`, `toy-protocol.js` |
-| Resonance Studio | `toys/harmonic-loom.qmd` | `harmonic-loom.js` (page) imports `harmonic-engine.js`, `harmonic-surface.js`, `toy-protocol.js` |
-| Still Point | `toys/still-point.qmd` | `still-point.js` imports `still-point-field.js`, `toy-protocol.js` |
-| Playbench | `toys/playbench.qmd` | `playbench.js` imports `toy-protocol.js`; hosts Conway and Resonance Studio in iframes |
+| Resonance Studio | `toys/harmonic-loom.qmd` | `toys/harmonic-loom/`: `harmonic-loom.js` (page), `harmonic-engine.js`, `harmonic-surface.js`, `strings.js`; uses `toy-protocol.js` |
+| Still Point | `toys/still-point.qmd` | `toys/still-point/`: `still-point.js`, `still-point-field.js`, `strings.js`; uses `toy-protocol.js` |
+| Playbench | `toys/playbench.qmd` | `toys/playbench/`: `playbench.js`, `strings.js`; uses `toy-protocol.js`; hosts Conway and Resonance Studio in iframes |
 | Aftercurrent | `toys/aftercurrent.qmd` | see below |
 | Simulation History | `toys/history.qmd` | `life-rules.js` |
 | Orbit Loom | `toys/orbit-loom.qmd` | inline; receives `toybench-v1` events |
@@ -82,3 +82,5 @@ The toys' protocol, tests and use are in [toys/README.md](../../toys/README.md).
 
 A new toy module goes here with its test in `toys/test/`. Keep the module free
 of DOM where it can be, so Deno tests import it directly.
+
+Toy on-screen strings: `toys/<toy>/strings.js`, edited through `strings.md` beside it (`scripts/README.strings.md`).

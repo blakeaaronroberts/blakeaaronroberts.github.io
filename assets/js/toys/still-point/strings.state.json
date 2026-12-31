@@ -1,0 +1,14 @@
+{
+ "S.audioNotStarted": "115e3dca68da9d73",
+ "S.closeFailed": "0794ccee5fe81c53",
+ "S.fieldActive": "ccd15527d4c63060",
+ "S.motionPaused": "dcc5ed2305898a42",
+ "S.noWebAudio": "b18e14cb4d58c781",
+ "S.pause": "858e4ba7a29fd38b",
+ "S.resume": "d640c7421da06661",
+ "S.soundEnabled": "71b303d1cad655e8",
+ "S.soundOff": "3f5d70944c3f9e2d",
+ "S.soundOn": "8c477e13ad004984",
+ "S.soundUnavailable": "564484f13e2fb1a6",
+ "S.soundUnavailableReason": "73601004b6bfde54"
+}
