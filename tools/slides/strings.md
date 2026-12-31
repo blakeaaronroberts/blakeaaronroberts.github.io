@@ -108,10 +108,10 @@ Code title
 Bullet
 
 ### `S.styleBullet2`
-Bulleted item, level 2
+Bullet, level 2
 
 ### `S.styleBullet3`
-Bulleted item, level 3
+Bullet, level 3
 
 ### `S.styleNumber`
 Numbered

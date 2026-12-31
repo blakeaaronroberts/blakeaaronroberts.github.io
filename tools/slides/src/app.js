@@ -466,7 +466,7 @@ export async function mount(element, options = {}) {
     const w = Number(widthBox.value);
     apply(setImageBox(source.value, ...widthSpan, { w: w >= 20 ? w : null }));
   });
-  format.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // the words stay selected
+  format.addEventListener("mousedown", (e) => { if (e.target.closest("button, [role=listbox]")) e.preventDefault(); });   // the words stay selected, and the style list is not redrawn under the press
   // Caret in the source box and no block picked: the bar formats the selected Markdown.
   const syncBar = () => { if (picked) return; FORMATS.forEach((k) => { const b = q(`[data-format="${k}"]`); b.disabled = document.activeElement !== source; tipFor(b); }); };
   for (const ev of ["focus", "blur"]) source.addEventListener(ev, () => setTimeout(syncBar));

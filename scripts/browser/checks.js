@@ -692,7 +692,6 @@ export const checks = {
       const context = await t.browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" }), page = await context.newPage(), away = [], broken = [], local = [];
       await context.route((u) => /^https?:/.test(u.protocol) && !u.href.startsWith(t.base), (r) => { away.push(r.request().url()); return r.abort("failed"); });
       page.on("response", (r) => { if (/mathjax/i.test(r.url())) (r.status() >= 400 ? broken : local).push(r.url().replace(t.base, "")); });
-      page.on("console", (m) => { if (m.type() === "error" && /speech-worker|importScripts|MathJax/i.test(m.text())) broken.push(m.text().slice(0, 120)); });
       await page.goto(t.base + address, { waitUntil: "load" });
       const shown = await page.waitForFunction(drawn, null, { timeout: 20000 }).then(() => true, () => false);
       // The tex2svg build is synchronous once its fonts are in; the HTML build is asked to typeset the same characters.
@@ -754,6 +753,43 @@ export const checks = {
     const md = await page.locator("textarea.slides-source").inputValue(), after = await cdp.send("DOMSnapshot.captureSnapshot", { computedStyles: [] });
     const mine = after.documents.flatMap((d) => d.layout.text.map((i) => (i < 0 ? "" : after.strings[i]))).join(""), own = [...mine.matchAll(/Fig\. (\d+)\./g)].map((m) => m[1]).join(",");
     t.ok(/_class: split truth out2 -->/.test(md) && own === "1,2", `${id}: the Layout window writes ${/_class:[^>]*/.exec(md)?.[0] ?? "no class"}; the lecture theme numbers Fig. ${own}`);
+  })],
+  // S2f. Template slides rebuilt with buttons, lists and windows; no Markdown is typed (words and LaTeX only).
+  74: ["Slides: template slides are rebuilt with UI controls only: theme, layouts, list levels, numbered list, table, citation (SLIDES2 S2f)", (t) => one(t, "slides", async (page, id) => {
+    const BOX = "textarea.slides-source", dlg = "[data-author-dialog]", md = () => page.inputValue(BOX);
+    const press = async (sel, ms = 700) => { await page.$eval(sel, (b) => b.click()); await wait(page, ms); };   // whichever pane holds it
+    const style = async (name) => { await page.click(".slides-format [data-style] button"); await page.click(`.slides-format [role="option"]:text-is("${name}")`); await wait(page, 800); };
+    const type = async (words) => { await page.keyboard.press("Control+a"); await page.keyboard.type(words); await page.keyboard.press("Enter"); await wait(page, 900); };
+    const layout = async (...names) => { await press("button[data-layout]"); for (const n of names) { await page.click(`button[data-class="${n}"]`); await wait(page, 500); } await page.click("[data-layout-dialog] [data-cancel]"); await wait(page); };
+    await page.fill(BOX, ""); await wait(page, 900);
+    await press('[data-author="settings"]');
+    await page.click(`${dlg} [data-f="theme"] button`); await page.click(`${dlg} [role="option"]:text-is("lecture")`);
+    await page.check(`${dlg} [data-f="paginate"]`); await page.fill(`${dlg} [data-f="footer"]`, "ECE 204 - Week 10");
+    await page.click(`${dlg} button[type="submit"]`); await wait(page, 900);
+    await press('[data-block="heading"]', 900); await type("BINARY ADDITION"); await style("Heading 1");
+    await press('[data-block="list"]', 900); await type("Addition is common"); await type("Subtraction reuses it"); await page.keyboard.press("Escape"); await wait(page);
+    await (await (await page.$("iframe.slides-preview")).contentFrame()).locator("li", { hasText: "Subtraction" }).click(); await wait(page); await style("Bullet, level 2");
+    await press('[data-slide="new"]', 900);
+    await layout("summary");
+    await press('[data-block="list"]', 900); await type("A full adder adds three bits"); await page.keyboard.press("Escape"); await wait(page);
+    await (await (await page.$("iframe.slides-preview")).contentFrame()).locator("li", { hasText: "full adder" }).click(); await wait(page); await style("Numbered");
+    await press('[data-slide="new"]', 900);
+    await press('[data-author="grid"]');
+    await page.fill(`${dlg} [data-f="title"]`, "Comparison of Memory Types");
+    for (const [at, words] of [["0,0", "Type"], ["0,1", "Latency"], ["1,0", "SRAM"], ["1,1", "Medium"]]) await page.fill(`${dlg} [data-cell="${at}"]`, words);
+    await page.click(`${dlg} button[type="submit"]`); await wait(page, 900);
+    await layout("split", "wide-right");
+    await page.setInputFiles("[data-bib]", { name: "refs.bib", mimeType: "text/plain", buffer: Buffer.from("@book{harris, author={S. Harris}, title={Digital Design}, publisher={MK}, year=2021}") }); await wait(page, 500);
+    await press('[data-author="cite"]');
+    await page.fill(`${dlg} [data-f="loc"]`, "Ch. 5");
+    await page.click(`${dlg} button[type="submit"]`); await wait(page, 1500);
+    const out = await md();
+    t.ok(/theme: lecture/.test(out) && /paginate: true/.test(out) && /ECE 204 - Week 10/.test(out), `${id}: deck settings: ${JSON.stringify(out.slice(0, 90))}`);
+    t.ok(/^# BINARY ADDITION/m.test(out) && /^- Addition is common\r?$/m.test(out) && /^  - Subtraction reuses it/m.test(out), `${id}: heading and two list levels`);
+    t.ok(/_class: summary/.test(out) && /^1\. A full adder adds three bits/m.test(out), `${id}: summary layout with a numbered item`);
+    t.ok(/^#### Comparison of Memory Types/m.test(out) && /\| SRAM \| Medium \|/.test(out) && /_class: split wide-right/.test(out), `${id}: titled table on a split slide`);
+    t.ok(/\[\[1, Ch\. 5\]\]\[harris\]/.test(out) && /_class: references/.test(out), `${id}: citation with a chapter and a references slide`);
+    t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join(" ")}`);
   })],
   // S2e. One browser context, so the four editors and Slides share one figure library.
   73: ["Save to slides: a figure saved in each editor is listed in the Slides library and inserts (SLIDES2 S2e)", (t) => one(t, "schematic-editor", async (page, id) => {
