@@ -62,7 +62,8 @@ export function outputFileName(label, kind) {
 /** SLIDES2 S2e: put `figure` (a record or a supplier of `{ name?, kind, source?, svg? }`) in the Slides figure library. */
 export async function saveToSlides(figure, label, { library, embed = false } = {}) {
   const value = typeof figure === "function" ? await figure() : figure;
-  return (library ?? openLibrary({ own: embed })).put({ ...value, name: value.name || label });
+  // `unnamed` (or no name): the name is a default, so it must not replace a different figure.
+  return (library ?? openLibrary({ own: embed })).put({ ...value, name: value.name || label }, { keep: !!value.unnamed || !value.name });
 }
 
 const EXPORT_LABELS = { svg: "Download SVG", png: "Download PNG" };

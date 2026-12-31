@@ -578,7 +578,8 @@ export function createEditor(root, config, options = {}) {
     d.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache });
+  const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache,
+    unnamed: () => [config.fileStem?.(format.newDoc()) ?? format.id, "untitled"].includes(stem()) });
   // FSM2.10: what a rail pane's buttons get besides the document: the status line, the file writer, the export gate and the project ZIP.
   const paneCtx = () => ({ linked: !options.embed, say, download, settled: exp.settled, exportAll: async () => (await exp.project()).bytes, name: stem });
   if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram", { embed: options.embed });

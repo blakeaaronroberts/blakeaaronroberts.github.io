@@ -195,4 +195,4 @@ mountOutputActions(output, { label, formats, exports, embed })
 ## library.js (figure library)
 
 What: figures (`{name, kind, source, svg, hash, updated}`) kept in IndexedDB for reuse across tools; also a tool's own files across reloads.
-Use: `openLibrary({ own })`, then `put({name, kind, source, svg})`, `get(kind, name)`, `list()`, `remove(kind, name)`, `getState(key)`, `setState(key, value)`. Kinds: `circuit`, `wavedrom`, `svg`. Disconnected and `?embed` pages use a separate database.
+Use: `openLibrary({ own })`, then `put({name, kind, source, svg})`, `get(kind, name)`, `list()`, `remove(kind, name)`, `getState(key)`, `setState(key, value)`. Kinds: `circuit`, `wavedrom`, `svg`. `put(figure, { keep: true })` (used for default names) never replaces a different figure: it takes `name_2`, `name_3`, ... Disconnected and `?embed` pages use a separate database.
