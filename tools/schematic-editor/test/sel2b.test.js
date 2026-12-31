@@ -13,5 +13,5 @@ Deno.test("app and svpanel use ui-select with the old names", async () => {
   assert(sv.includes("uiSelectHtml") && sv.includes("hydrateSelects"), "svpanel");
   for (const n of ["fe-canvas", "fe-slide-format", "fe-slide-layout", "fe-slide-arrangement", "fe-frames-what"]) assert(app.includes(`name: "${n}"`), n);
   for (const f of ["kind", "frame"]) assert(app.includes(`"data-f": "${f}"`), f);
-  assert(app.includes('"data-node-level"') && app.includes('label: "Cycle being edited"'), "node level, cycle");
+  assert(app.includes('"data-node-level"') && app.includes('label: PAGE.cycleBeingEdited'), "node level, cycle");
 });

@@ -24,6 +24,7 @@ import { choice, field, group, onFieldChange, pair, renderPane } from "../../sha
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { keyAction } from "../../shared/src/editor/keys.js";
+import { fill, KEYHELP, MSG, PAGE, PALETTE, PANEL, SLIDE } from "./strings.js";
 import { setTheme, isDark } from "../../shared/src/theme.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
@@ -55,7 +56,7 @@ import { ICONS } from "../../shared/src/icons.js";
 import { createSvPanel } from "./svpanel.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 // SEL2b: the layout list hides the combination layouts unless one is the current layout.
-function layoutOptions(current) { return [["custom", "Custom (regions moved by hand)", true], ...Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === current).map(([k, v]) => [k, v.name])]; }
+function layoutOptions(current) { return [["custom", MSG.customRegionsMovedBy, true], ...Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === current).map(([k, v]) => [k, v.name])]; }
 import { namingLabel } from "../../shared/src/svlabels.js";
 import { portsOf, sweep, vectorOfFrame } from "./sweep.js";
 import * as N from "./names.js";
@@ -112,35 +113,35 @@ const none = SEL.none, total = SEL.total;
 
 /** The keys, in one place: the "?" panel shows this table. */
 export const KEYS = [
-  ["W", "Wire tool: click to add corners; every leg is horizontal or vertical. Click a pin, junction or wire to finish; Enter ends the wire where it is; Backspace removes a corner"],
-  ["D", "Diagonal legs on or off (off at the start): while on, the wire tool draws each leg straight at 45-degree steps (Alt for any angle)"],
-  ["E", "Open the Elements pane"],
-  ["P", "Port tool: click a point, a pin tip or a wire end to put an input or output port there"],
-  ["T", "Label tool: click a point, then type the label (TeX such as $A_0$) in the panel and press Enter"],
-  ["R", "Rotate the selected parts 90° counter-clockwise (or the part being placed)"],
-  ["M", "Mirror the selected parts left to right, for elements the symbol pack marks mirrorable"],
-  ["V", "Mirror the selected parts top to bottom (the same elements)"],
-  ["Delete, Backspace", "Delete the selection"],
-  ["0  1  X  Z", "Set the logic level the selected wires and elements are drawn at (low, high, unknown, floating)"],
-  ["Selected wire", "The panel sets arrowheads (at either end or both) and a bus mark: a slash across the wire, with a label"],
-  ["Ctrl+Z, Ctrl+Y", "Undo, redo (Ctrl+Shift+Z also redoes)"],
-  ["Ctrl+C, Ctrl+V, Ctrl+A", "Copy, paste, select all"],
-  ["Ctrl+S", "Save the figure as a .json file"],
-  ["Ctrl+Enter", "In the Export window: export, from any field"],
-  ["Export window: Up, Down", "Choose what to export; Tab walks the contents, options, files and buttons; Space ticks; Esc closes"],
-  ["Arrow keys", "Move the selection (a grid step for parts, as the Grid control sets it; half a module for wires and labels); pan when nothing is selected"],
-  ["Click a wire", "Select it (it is highlighted); Delete or Backspace removes it, Ctrl+Z brings it back"],
-  ["Drag a wire", "Slide the run under the pointer sideways: the next runs stretch, the ends stay on their pins, one step at a time. One drag is one undo step"],
-  ["Shift+click", "Add to or remove from the selection; while placing, keep placing"],
-  ["Drag on empty canvas", "Box select"],
-  ["Mouse wheel, + and −", "Zoom"],
-  ["Space+drag, middle button+drag", "Pan"],
-  ["F", "Fit the current view in the window"],
-  ["Esc", "Cancel what you are doing, go back to Select, or clear the selection"],
-  ["?", "Show or hide this list"],
+  ["W", KEYHELP.wireToolClickTo],
+  ["D", KEYHELP.diagonalLegsOnOr],
+  ["E", KEYHELP.openTheElementsPane],
+  ["P", KEYHELP.portToolClickA],
+  ["T", KEYHELP.labelToolClickA],
+  ["R", KEYHELP.rotateTheSelectedParts],
+  ["M", KEYHELP.mirrorTheSelectedParts],
+  ["V", KEYHELP.mirrorTheSelectedParts2],
+  [KEYHELP.deleteBackspace, KEYHELP.deleteTheSelection],
+  ["0  1  X  Z", KEYHELP.setTheLogicLevel],
+  [KEYHELP.selectedWire, KEYHELP.thePanelSetsArrowheads],
+  [KEYHELP.ctrlZCtrlY, KEYHELP.undoRedoCtrlShift],
+  [KEYHELP.ctrlCCtrlV, KEYHELP.copyPasteSelectAll],
+  ["Ctrl+S", KEYHELP.saveTheFigureAs],
+  [KEYHELP.ctrlEnter, KEYHELP.inTheExportWindow],
+  [KEYHELP.exportWindowUpDown, KEYHELP.chooseWhatToExport],
+  [KEYHELP.arrowKeys, KEYHELP.moveTheSelectionA],
+  [KEYHELP.clickAWire, KEYHELP.selectItItIs],
+  [KEYHELP.dragAWire, KEYHELP.slideTheRunUnder],
+  [KEYHELP.shiftClick, KEYHELP.addToOrRemove],
+  [KEYHELP.dragOnEmptyCanvas, KEYHELP.boxSelect],
+  [KEYHELP.mouseWheelAnd, KEYHELP.zoom],
+  [KEYHELP.spaceDragMiddleButton, KEYHELP.pan],
+  ["F", KEYHELP.fitTheCurrentView],
+  [KEYHELP.esc, KEYHELP.cancelWhatYouAre],
+  ["?", KEYHELP.showOrHideThis],
 ];
 /** WB2.1: in the Workbench (a host with module tabs) the Keys list adds these; the shell (figure-editor/src/index.js) handles them. */
-export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"], ["Ctrl+\\", "Split the workspace"], ["Ctrl+B", "Show or hide the side pane"]];
+export const MODULE_KEYS = [["Alt+PageDown", KEYHELP.nextModule], ["Alt+PageUp", KEYHELP.previousModule], ["Ctrl+\\", KEYHELP.splitTheWorkspace], ["Ctrl+B", KEYHELP.showOrHideThe]];
 
 
 export async function mount(root, options = {}) {
@@ -161,7 +162,7 @@ export async function mount(root, options = {}) {
   const base = new URL(options.pack ?? "./symbol-pack/", document.baseURI);
   const say0 = (html) => { const s = options.host && root.querySelector(`[data-slot="status"]`); if (s) s.innerHTML = html; else root.innerHTML = html; };   // a host's shell is never wiped
   // U1.5: while the pack loads, the page shows a skeleton: a progress line and flat blocks where the toolbar and the left column will be
-  const skeleton = createSkeleton(document, { message: "Loading the symbol pack…" });
+  const skeleton = createSkeleton(document, { message: PAGE.loadingTheSymbolPack });
   startFrame();   // --ui-top: the navbar's bottom edge, so the skeleton and the editor sit below it (shared/src/frame.js)
   if (options.host) root.append(skeleton); else root.replaceChildren(skeleton);
   let loaded;
@@ -174,7 +175,7 @@ export async function mount(root, options = {}) {
     performance.mark?.("pack:ready");   // PERF2: the symbol pack is in memory (tti probe reads it)
   } catch (e) {
     skeleton.remove();
-    say0(`<p class="fe-status" role="alert">Could not load the symbol pack: ${esc(e.message)}</p>`);
+    say0(`<p class="fe-status" role="alert">${fill(PAGE.couldNotLoadThe, { message: esc(e.message) })}</p>`);
     return null;
   }
   skeleton.remove();
@@ -184,63 +185,63 @@ export async function mount(root, options = {}) {
   // (toolbar, section stack) and the editor fills the slots it finds: left, resizer, status (with dialogs), and each section.
   const tg = toolbarGroups();
   const paneDefs = [
-    { title: "Elements", cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
-    { title: "Calculate", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
-        <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>` },
-    { title: "Results", cls: "fe-pane fe-fn-results", views: ["function"], html: `<div class="fe-fn-export"></div>` },
-    { title: "Export", cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
-        <label class="form-label">Label size (pt) <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">Level tags (0, 1, X, Z)</span></label>
-        <label class="form-label">Level tag size (pt) <input class="form-control form-control-sm" type="number" name="fe-tagpt" min="4" max="48" step="0.5"></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tagcolour"> <span class="form-check-label">Match tag colour to logic level</span></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">Show net names</span></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">Export in dark theme</span></label>
+    { title: PAGE.elements, cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
+    { title: PAGE.calculate, cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">${PAGE.calculateLogicLevels}</span></label>
+        <p class="fe-hint">${PAGE.turnThisOffTo}</p>` },
+    { title: PAGE.results, cls: "fe-pane fe-fn-results", views: ["function"], html: `<div class="fe-fn-export"></div>` },
+    { title: PAGE.export, cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">${PAGE.scale} <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
+        <label class="form-label">${PAGE.labelSizePt} <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">${PAGE.levelTags01}</span></label>
+        <label class="form-label">${PAGE.levelTagSizePt} <input class="form-control form-control-sm" type="number" name="fe-tagpt" min="4" max="48" step="0.5"></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tagcolour"> <span class="form-check-label">${PAGE.matchTagColourTo}</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">${PAGE.showNetNames}</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">${PAGE.exportInDarkTheme}</span></label>
         <p class="fe-size" aria-live="polite"></p>` },
-    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">Canvas ${uiSelectHtml({ label: "Canvas", options: [["auto", "Auto (follows system)"], ["light", "Light"], ["dark", "Dark"]], attrs: { name: "fe-canvas" } })}</label>
+    { title: PAGE.theme, cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">${fill(PAGE.canvas2, { name: uiSelectHtml({ label: PAGE.canvas, options: [["auto", PAGE.autoFollowsSystem], ["light", PAGE.light], ["dark", PAGE.dark]], attrs: { name: "fe-canvas" } }) })}</label>
         <p class="fe-theme-note"></p>
-        <div class="fe-theme-buttons" role="group" aria-label="Theme">${btn("theme", "Private theme…")}${btn("themereset", "Default theme")}</div>
-        <fieldset class="fe-levelcolours"><legend class="label-mono" data-tip="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
-          <div class="fe-lc-head" aria-hidden="true"><span></span><span>Light</span><span>Dark</span><span></span></div>
-          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="Level ${l.value}, light canvas"><input type="color" data-mode="dark" aria-label="Level ${l.value}, dark canvas"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="Level ${l.value} back to the theme default" data-tip="Back to the theme default">↺</button></div>`).join("")}
+        <div class="fe-theme-buttons" role="group" aria-label="${PAGE.theme}">${btn("theme", PAGE.privateTheme)}${btn("themereset", PAGE.defaultTheme)}</div>
+        <fieldset class="fe-levelcolours"><legend class="label-mono" data-tip="${PAGE.coloursAreSavedWith}">${PAGE.levelColours}</legend>
+          <div class="fe-lc-head" aria-hidden="true"><span></span><span>${PAGE.light}</span><span>${PAGE.dark}</span><span></span></div>
+          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="${fill(PAGE.levelLightCanvas, { value: l.value })}"><input type="color" data-mode="dark" aria-label="${fill(PAGE.levelDarkCanvas, { value: l.value })}"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="${fill(PAGE.levelBackToThe, { value: l.value })}" data-tip="${PAGE.backToTheTheme}">↺</button></div>`).join("")}
           <ul class="fe-lc-warnings" aria-live="polite"></ul>
-          <div class="fe-theme-buttons">${btn("levelsreset", "Reset all to the defaults")}</div>
+          <div class="fe-theme-buttons">${btn("levelsreset", PAGE.resetAllToThe)}</div>
         </fieldset>` },
-    { title: "Slide", cls: "fe-pane fe-slide-pane", views: [], name: "fe-doc", tip: "Configure slide size, layout, and regions. Drag regions in the slide view.", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
-        <label class="form-label">Slide size ${uiSelectHtml({ label: "Slide size", options: Object.entries(FORMATS).map(([k, v]) => [k, v.name]), attrs: { name: "fe-slide-format" } })}</label>
-        <label class="form-label">Header and footer heights (cm) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="Header height (cm)"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="Footer height (cm)"></span></label>
-        <label class="form-label">Layout ${uiSelectHtml({ label: "Layout", options: layoutOptions(null), attrs: { name: "fe-slide-layout" } })}</label>
-        <fieldset class="fe-slide-mix"><legend class="label-mono">Panes</legend>${MIX_KINDS.map((k) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-mix-kind="${k}"> <span class="form-check-label">${MIX_NAMES[k]}</span></label>`).join("")}
-          <label class="form-label">Arrangement ${uiSelectHtml({ label: "Arrangement", attrs: { name: "fe-slide-arrangement" } })}</label></fieldset>
-        <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">Table columns</legend><div></div></fieldset>
-        <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">K-maps for</legend><div></div></fieldset>
-        <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
-        <ul class="fe-slide-regions" aria-label="Regions"></ul>
-        <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtruth", "+ Truth table")}${btn("addkmap", "+ K-map")}${btn("addtext", "+ Text")}</div>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected cycle's step on the timing diagram</span></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>` },
-    { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
-    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle ${uiSelectHtml({ label: "Cycle being edited", attrs: { "data-nl-cycle": "" } })}</label>
+    { title: PAGE.slide, cls: "fe-pane fe-slide-pane", views: [], name: "fe-doc", tip: PAGE.configureSlideSizeLayout, html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">${PAGE.showTheSlideInstead}</span></label>
+        <label class="form-label">${fill(PAGE.slideSize2, { name: uiSelectHtml({ label: PAGE.slideSize, options: Object.entries(FORMATS).map(([k, v]) => [k, v.name]), attrs: { name: "fe-slide-format" } }) })}</label>
+        <label class="form-label">${PAGE.headerAndFooterHeights} <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="${PAGE.headerHeightCm}"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="${PAGE.footerHeightCm}"></span></label>
+        <label class="form-label">${fill(PAGE.layout2, { name: uiSelectHtml({ label: PAGE.layout, options: layoutOptions(null), attrs: { name: "fe-slide-layout" } }) })}</label>
+        <fieldset class="fe-slide-mix"><legend class="label-mono">${PAGE.panes}</legend>${MIX_KINDS.map((k) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-mix-kind="${k}"> <span class="form-check-label">${MIX_NAMES[k]}</span></label>`).join("")}
+          <label class="form-label">${fill(PAGE.arrangement2, { name: uiSelectHtml({ label: PAGE.arrangement, attrs: { name: "fe-slide-arrangement" } }) })}</label></fieldset>
+        <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">${PAGE.tableColumns}</legend><div></div></fieldset>
+        <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">${PAGE.kMapsFor}</legend><div></div></fieldset>
+        <fieldset class="fe-splits"><legend class="label-mono">${PAGE.dividers}</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">${PAGE.resetDividersToThe}</button></fieldset>
+        <ul class="fe-slide-regions" aria-label="${PAGE.regions}"></ul>
+        <div class="fe-theme-buttons" role="group" aria-label="${PAGE.addARegion}">${btn("addschematic", PAGE.schematic)}${btn("addtiming", PAGE.timing)}${btn("addtruth", PAGE.truthTable)}${btn("addkmap", PAGE.kMap)}${btn("addtext", PAGE.text)}</div>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">${PAGE.markTheSelectedCycle}</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">${PAGE.colourTheTimingDiagram}</span></label>` },
+    { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: PAGE.timing2, html: "" },
+    { title: PAGE.nodeLevels, cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">${PAGE.levelsApplyToThe}</p><label class="form-label fe-nl-cycle-label">${fill(PAGE.cycle, { attrs: uiSelectHtml({ label: PAGE.cycleBeingEdited, attrs: { "data-nl-cycle": "" } }) })}</label>
         <div class="fe-node-level-list"></div>` },
-    { title: "Cycles", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Cycle 0 holds initial levels; later cycles correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Cycles">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture cycle")}${btn("framerecapture", "Update selected")}</div>
-        <ol class="fe-frame-list" aria-label="Cycles"></ol>
-        <div class="fe-theme-buttons" role="group" aria-label="Edit the selected cycle">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
-        <label class="form-label">Export each cycle as ${uiSelectHtml({ label: "Export each cycle as", options: [["schematic", "Schematic"], ["timing", "Timing diagram"], ["slide", "Slide"]], value: "schematic", attrs: { name: "fe-frames-what" } })}</label>
-        <div class="fe-theme-buttons" role="group" aria-label="Export cycles">${btn("framesexport", "Export cycles")}${btn("framesslide", "Export all on one slide")}</div>` },
-    { title: "Backdrop", cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
+    { title: PAGE.cycles, cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: PAGE.cycle0HoldsInitial, html: `<div class="fe-theme-buttons" role="group" aria-label="${PAGE.cycles}">${btn("framesfromtiming", PAGE.fillFromTimingDiagram)}${btn("framecapture", PAGE.captureCycle)}${btn("framerecapture", PAGE.updateSelected)}</div>
+        <ol class="fe-frame-list" aria-label="${PAGE.cycles}"></ol>
+        <div class="fe-theme-buttons" role="group" aria-label="${PAGE.editTheSelectedCycle}">${btn("framerename", PAGE.rename)}${btn("frameup", PAGE.moveUp)}${btn("framedown", PAGE.moveDown)}${btn("framedelete", PAGE.delete)}</div>
+        <label class="form-label">${fill(PAGE.exportEachCycleAs2, { name: uiSelectHtml({ label: PAGE.exportEachCycleAs, options: [["schematic", PAGE.schematic2], ["timing", PAGE.timingDiagram], ["slide", PAGE.slide]], value: "schematic", attrs: { name: "fe-frames-what" } }) })}</label>
+        <div class="fe-theme-buttons" role="group" aria-label="${PAGE.exportCycles}">${btn("framesexport", PAGE.exportCycles)}${btn("framesslide", PAGE.exportAllOnOne)}</div>` },
+    { title: PAGE.backdrop, cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", PAGE.chooseSvgOrPng)}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
         <div class="fe-backdrop-controls" hidden>
-          <label class="form-label">Opacity (%) <input class="form-control form-control-sm" type="number" name="fe-bd-opacity" min="0" max="100" step="5"></label>
-          <label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-bd-scale" min="5" max="2000" step="5"></label>
-          <label class="form-label">Shift right, up (grid steps) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-bd-x" step="1"><input class="form-control form-control-sm" type="number" name="fe-bd-y" step="1"></span></label>
-          <div class="fe-theme-buttons">${btn("backdropremove", "Remove backdrop")}</div>
+          <label class="form-label">${PAGE.opacity} <input class="form-control form-control-sm" type="number" name="fe-bd-opacity" min="0" max="100" step="5"></label>
+          <label class="form-label">${PAGE.scale} <input class="form-control form-control-sm" type="number" name="fe-bd-scale" min="5" max="2000" step="5"></label>
+          <label class="form-label">${PAGE.shiftRightUpGrid} <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-bd-x" step="1"><input class="form-control form-control-sm" type="number" name="fe-bd-y" step="1"></span></label>
+          <div class="fe-theme-buttons">${btn("backdropremove", PAGE.removeBackdrop)}</div>
         </div>` },
-    { title: "Warnings", cls: "fe-pane fe-warnings", html: `<ul></ul>` },
+    { title: PAGE.warnings, cls: "fe-pane fe-warnings", html: `<ul></ul>` },
   ];
   const sectionHtml = {
     figure: `<div class="fe-stage">
-        <svg class="fe-canvas" tabindex="0" role="application" aria-label="Figure canvas" xmlns="http://www.w3.org/2000/svg"></svg>
-        <nav class="fe-hier" aria-label="Module level" hidden>${btn("closeblock", "Back", "", "", "Back to the level above")}<span class="fe-hier-path"></span></nav>
-        <div class="fe-empty" hidden><h2>Empty figure</h2><p>${esc(EMPTY_STATUS.split(". Press")[0] + ".")}</p><p class="fe-empty-keys"><kbd>W</kbd> Wire <kbd>P</kbd> Port <kbd>T</kbd> Label <kbd>?</kbd> Keys</p></div>
+        <svg class="fe-canvas" tabindex="0" role="application" aria-label="${PAGE.figureCanvas}" xmlns="http://www.w3.org/2000/svg"></svg>
+        <nav class="fe-hier" aria-label="${PAGE.moduleLevel}" hidden>${btn("closeblock", PAGE.back, "", "", PAGE.backToTheLevel)}<span class="fe-hier-path"></span></nav>
+        <div class="fe-empty" hidden><h2>${PAGE.emptyFigure}</h2><p>${esc(EMPTY_STATUS.split(". Press")[0] + ".")}</p><p class="fe-empty-keys"><kbd>W</kbd> ${PAGE.wire} <kbd>P</kbd> ${PAGE.port} <kbd>T</kbd> ${PAGE.label} <kbd>?</kbd> ${PAGE.keys}</p></div>
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
@@ -261,16 +262,16 @@ export async function mount(root, options = {}) {
   const keyRows = [...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))];
   // SHELL1.2: the page is the shared shell's: this tool lists its groups, panes, sections, status cells and keys
   const shell = createShell(root, {
-    label: "Schematic Editor", openable: true,   // SHELL3: Open (the rail's) opens a file here
-    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part snap: step for placing parts", html: tg.grid }, { label: "File", html: tg.file },
-      { label: "Cycles", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
+    label: PAGE.schematicEditor, openable: true,   // SHELL3: Open (the rail's) opens a file here
+    groups: [{ raw: tg.name }, { label: PAGE.tool, html: tg.tool }, { label: PAGE.edit, html: tg.edit }, { label: PAGE.clipboard, html: tg.clipboard }, { label: PAGE.view, html: tg.view }, { label: PAGE.partSnapStepFor, html: tg.grid }, { label: PAGE.file, html: tg.file },
+      { label: PAGE.cycles, role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: PAGE.help, html: tg.help }, { label: PAGE.openSaveAndExport, html: tg.fileend }],
     inputs: tg.inputs,
     panes: paneDefs,
-    props: { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="Selection"></section>` },   // SHELL5: right-docked props pane
+    props: { title: PAGE.selection, cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="${PAGE.selection}"></section>` },   // SHELL5: right-docked props pane
     sections: Object.entries(sectionHtml).filter(([name]) => options.host || name === "figure").map(([name, html]) => ({ name, html })),
     status: {
-      leading: btn("tour", "Tour 0/0", "", "", "Replay the tour").replace(BUTTON, "fe-tourbtn"),
-      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Snap ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No cycles" }],
+      leading: btn("tour", PAGE.tour00, "", "", PAGE.replayTheTour).replace(BUTTON, "fe-tourbtn"),
+      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: PAGE.snap }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: PAGE.noCycles }],
       keys: keyRows,
     },
   }, { host: !!options.host, life, embed: !!options.embed });
@@ -451,7 +452,7 @@ export async function mount(root, options = {}) {
     divider.setAttribute("aria-orientation", side ? "vertical" : "horizontal");
     divider.setAttribute("aria-valuenow", String(Math.round(ratio)));
     const name = (k) => root.querySelector(`[data-tab="${k}"]`)?.textContent.trim() ?? k;
-    divider.setAttribute("aria-label", `Divider between ${name(shownNow[0])} and ${name(shownNow[1])}`);
+    divider.setAttribute("aria-label", fill(MSG.dividerBetweenAnd, { shownNow: name(shownNow[0]), shownNow2: name(shownNow[1]) }));
   }
   setWorkspacePanes(savedPanes);
   // the Workbench changing width can change how a pair is laid out (side by side, stacked, one module)
@@ -477,7 +478,7 @@ export async function mount(root, options = {}) {
   const statusNodesMarkup = (nodes) => nodes.map((node) =>
     `<${node.tag}${node.attrs.map(([key, value]) => ` ${key}="${esc(value)}"`).join("")}>${statusNodesMarkup(node.children)}</${node.tag}>`).join("");
   function statusWithNodes(names, detail) {
-    const label = names.length === 1 ? "Node " : "Nodes ";
+    const label = names.length === 1 ? MSG.node : MSG.nodes;
     status(`${label}${names.join(", ")} ${detail}`);
     const revision = statusLine.revision;
     const pairs = names.map((name) => {
@@ -583,20 +584,20 @@ export async function mount(root, options = {}) {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
       return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} data-tip="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(partName(t))}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
-    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
+    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${fill(PALETTE.aBlockWithThese, { name: esc(p.name) })}">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
     paletteModules = moduleKey();
     // F22.2: the file's modules, each placed as a block (an instance); one that contains the module shown is not offered
     const inside = insideModule(), names = Object.keys(doc.modules ?? {});
     const moduleTile = (name) => {
       const ok = canPlace(doc.modules, name, inside);
-      const tip = ok ? `${name}: a block for this module. Double-click a placed block to open it.` : name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`;
+      const tip = ok ? fill(PALETTE.aBlockForThis, { name }) : name === inside ? PALETTE.aModuleCannotContain : fill(PALETTE.containsSoItCannot, { name, inside });
       return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} data-tip="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
     };
     const sectionList = paletteSections(pack, paletteUsed);   // SE2: an accordion, every section closed until one is opened
     const shown = openSection(opt.cats, [...(names.length ? ["modules"] : []), ...sectionList.map((s) => s.id)]);
     const modulesHtml = names.length
-      ? `<details class="fe-cat" name="fe-cats" data-cat="modules"${shown === "modules" ? " open" : ""}><summary class="fe-cat-head label-mono">Modules <span class="fe-count">${names.length}</span></summary><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
+      ? `<details class="fe-cat" name="fe-cats" data-cat="modules"${shown === "modules" ? " open" : ""}><summary class="fe-cat-head label-mono">${PALETTE.modules} <span class="fe-count">${names.length}</span></summary><nav aria-label="${PALETTE.modules}"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
       : "";
     $(".fe-palette .fe-cats").innerHTML = modulesHtml + sectionList.map((s) => {
       const open = shown === s.id;
@@ -611,7 +612,7 @@ export async function mount(root, options = {}) {
   }, true);
 
   // ---- families: a popover chooses the size or count before placing (F21.1) ----
-  const PARAM_NAMES = { n: "Inputs or channels", k: "Select lines", bits: "Bits", addr_bits: "Address bits", data_bits: "Data bits", words: "Words", core: "Core", variant: "Variant" };
+  const PARAM_NAMES = { n: PALETTE.inputsOrChannels, k: PALETTE.selectLines, bits: PALETTE.bits, addr_bits: PALETTE.addressBits, data_bits: PALETTE.dataBits, words: PALETTE.words, core: PALETTE.core, variant: PALETTE.variant };
   let familyPop = null;
   function closeFamily() { familyPop?.remove(); familyPop = null; }
   function openFamily(tile, type, viaKeyboard) {
@@ -625,8 +626,8 @@ export async function mount(root, options = {}) {
       startPlacing(type, viaKeyboard, Object.keys(chosen).length ? chosen : null);
     };
     const pop = document.createElement("div");
-    pop.className = "fe-popover"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${type}: choose a size`);
-    pop.innerHTML = `<p class="label-mono">${esc(type)}</p>${params.map((q) => `<fieldset><legend>${esc(PARAM_NAMES[q.name] ?? q.name)}</legend><div class="fe-pop-values">${q.values.map((v) => `<button type="button" data-p="${esc(q.name)}" data-v="${v}" aria-pressed="${v === q.default}">${v}</button>`).join("")}</div></fieldset>`).join("")}${params.length > 1 ? `<button type="button" class="${BUTTON} fe-pop-place">Place</button>` : ""}<p class="fe-hint">Default: ${params.map((q) => q.default).join(", ")}. Esc closes.</p>`;
+    pop.className = "fe-popover"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", fill(PALETTE.chooseASize, { type }));
+    pop.innerHTML = `<p class="label-mono">${esc(type)}</p>${params.map((q) => `<fieldset><legend>${esc(PARAM_NAMES[q.name] ?? q.name)}</legend><div class="fe-pop-values">${q.values.map((v) => `<button type="button" data-p="${esc(q.name)}" data-v="${v}" aria-pressed="${v === q.default}">${v}</button>`).join("")}</div></fieldset>`).join("")}${params.length > 1 ? `<button type="button" class="${BUTTON} fe-pop-place">${PALETTE.place}</button>` : ""}<p class="fe-hint">${fill(PALETTE.defaultEscCloses, { default: params.map((q) => q.default).join(", ") })}</p>`;
     pop.addEventListener("click", (e) => {
       const b = e.target.closest("[data-v]");
       if (b) {
@@ -650,8 +651,8 @@ export async function mount(root, options = {}) {
   // BUG38: the rail's Undo and Redo show the history the click goes to: Timing's own on its tab, the document's elsewhere
   // BUG40: the history for the rail on `view`: the document's on the schematic views, the tab's own elsewhere, none (buttons off) for a tab without one
   const docHistory = {
-    undo() { const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed("Undone.", current); } },
-    redo() { const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed("Redone.", current); } },
+    undo() { const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed(MSG.undone, current); } },
+    redo() { const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed(MSG.redone, current); } },
     get canUndo() { return history.canUndo; }, get canRedo() { return history.canRedo; },
   };
   const tabHistories = () => { try { return { blocks: blocksSection, interface: ifSection, fsm: fsmSection, sim: simSection, requirements: moduleState.get("requirements")?.tool, docgen: moduleState.get("docgen")?.tool }; } catch { return {}; } };   // not yet declared early in start-up: none
@@ -689,31 +690,31 @@ export async function mount(root, options = {}) {
 
     renderProps();
     const warnings = [...loadWarnings, ...D.lint(doc, pack)];
-    const labelProblems = lastDrawing ? lastDrawing.problems.filter((p) => !p.endsWith("not typeset yet")) : [];
+    const labelProblems = lastDrawing ? lastDrawing.problems.filter((p) => !p.endsWith(MSG.notTypesetYet)) : [];
     warnings.push(...labelProblems);
     // A label that cannot be drawn is left out of the drawing: say so in the status line, once per new set of problems.
     const labelKey = labelProblems.join("; ");
     if (labelKey !== lastLabelProblems) {
       lastLabelProblems = labelKey;
-      if (labelProblems.length) status(`Not drawn: ${labelProblems.join("; ")}.`, true);
+      if (labelProblems.length) status(fill(MSG.notDrawn, { labelProblems: labelProblems.join("; ") }), true);
     }
     $(".fe-warnings ul").innerHTML = warnings.map((w) => `<li>${esc(w)}</li>`).join("");
     $(".fe-warnings").hidden = !warnings.length;
     if (lastDrawing) {
       const { widthCm, heightCm } = exportSize(lastDrawing, opt.scale);
       syncSlide(); renderFrames(); syncLevels();
-      $(".fe-size").textContent = lastDrawing.box ? `File size: ${widthCm.toFixed(2)} × ${heightCm.toFixed(2)} cm${opt.scale === 1 ? " (real size)" : ""}` : "Nothing to export yet.";
+      $(".fe-size").textContent = lastDrawing.box ? fill(PANEL.fileSizeCm, { widthCm: widthCm.toFixed(2), heightCm: heightCm.toFixed(2), realSize: opt.scale === 1 ? PANEL.realSize : "" }) : PANEL.nothingToExportYet;
     }
     $(".fe-theme-note").textContent = privateRoles
-      ? "Private theme loaded. It is kept in this browser only and is never saved in a figure or sent anywhere."
-      : `Default theme (${loaded.theme.theme}) from the symbol pack${root.dataset.canvas === "dark" ? ", with the dark canvas mapping" : ""}.`;
+      ? PANEL.privateThemeLoadedIt
+      : fill(PANEL.defaultThemeFromThe, { theme: loaded.theme.theme, withTheDarkCanvas: root.dataset.canvas === "dark" ? PANEL.withTheDarkCanvas : "" });
   }
 
   // ---- the properties panel ---------------------------------------------------------------
   const SIDE_OPTS = [["", "centred"], ["left", "left"], ["right", "right"], ["up", "above"], ["down", "below"]];
   // SCHSTYLE: how an element's label words are set. Plain words only; text written with $ is taken as typed.
-  const FONT_OPTS = [["variable", "variable (math italic)"], ["text", "text (upright)"], ["mono", "monospace"]];
-  const FONT_TIP = 'data-tip="Set the label as a variable (math italic), upright text, or monospace"';
+  const FONT_OPTS = [["variable", PANEL.variableMathItalic], ["text", PANEL.textUpright], ["mono", "monospace"]];
+  const FONT_TIP = `data-tip="${PANEL.setTheLabelAs}"`;
   const levelOpts = () => [["", "none"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
@@ -726,19 +727,19 @@ export async function mount(root, options = {}) {
       const all = new Set(keys.map((k) => labelStyleOf(doc, k)[prop] ?? (prop === "size" ? "" : 0)));
       values[`ls:${which}:${prop}`] = all.size === 1 ? String([...all][0]) : "";
     }
-    return field("Size (pt)", `ls:${which}:size`, 'type="number" min="4" max="48" step="0.5" placeholder="default"', "Text size in points; empty uses the figure's size") +
-      pair(field("X", `ls:${which}:dx`, 'type="number" min="-40" max="40" step="0.5"', "Move right, in grid steps (negative moves left)") +
-        field("Y", `ls:${which}:dy`, 'type="number" min="-40" max="40" step="0.5"', "Move up, in grid steps (negative moves down)"));
+    return field(PANEL.sizePt, `ls:${which}:size`, 'type="number" min="4" max="48" step="0.5" placeholder="default"', PANEL.textSizeInPoints) +
+      pair(field("X", `ls:${which}:dx`, 'type="number" min="-40" max="40" step="0.5"', PANEL.moveRightInGrid) +
+        field("Y", `ls:${which}:dy`, 'type="number" min="-40" max="40" step="0.5"', PANEL.moveUpInGrid));
   };
-  const SIZE_TIP = 'data-tip="A side needs one more module than it has pins."';
-  const PIN_TIP = 'data-tip="Comma-separated pin names; append an optional label after a colon."';
+  const SIZE_TIP = `data-tip="${PANEL.aSideNeedsOne}"`;
+  const PIN_TIP = `data-tip="${PANEL.commaSeparatedPinNames}"`;
   const blockFields = (el, values) => {
     const g = geometryOf(el.params), pins = Object.keys(g.pins);
-    return group("Block", choice("Shape", "blkShape", SHAPES.map((s) => [s, s])) +
-        pair(field("Width", "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, "Width (modules)") + field("Height", "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, "Height (modules)"))) +
-      group("Block text", field("Text", "blkLabel", "", "Text in the block (TeX or words)") + styleFields("block", [`block:${el.id}`], values)) +
-      group("Pins", [["Left", "blkLeft"], ["Right", "blkRight"], ["Top", "blkTop"], ["Bottom", "blkBottom"]].map(([side, name]) => field(side, name, PIN_TIP, `Pins on the ${side.toLowerCase()}`)).join("")) +
-      (pins.length ? group("Pin labels", styleFields("pins", pins.flatMap((n) => [`pin:${el.id}.${n}`, `pinname:${el.id}.${n}`]), values)) : "");
+    return group(PANEL.block, choice(PANEL.shape, "blkShape", SHAPES.map((s) => [s, s])) +
+        pair(field(PANEL.width, "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, PANEL.widthModules) + field(PANEL.height, "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, PANEL.heightModules))) +
+      group(PANEL.blockText, field(PANEL.text, "blkLabel", "", PANEL.textInTheBlock) + styleFields("block", [`block:${el.id}`], values)) +
+      group(PANEL.pins, [[PANEL.left, "blkLeft"], [PANEL.right, "blkRight"], [PANEL.top, "blkTop"], [PANEL.bottom, "blkBottom"]].map(([side, name]) => field(side, name, PIN_TIP, fill(PANEL.pinsOnThe, { side: side.toLowerCase() }))).join("")) +
+      (pins.length ? group(PANEL.pinLabels, styleFields("pins", pins.flatMap((n) => [`pin:${el.id}.${n}`, `pinname:${el.id}.${n}`]), values)) : "");
   };
 
   function propsModel() {
@@ -750,20 +751,20 @@ export async function mount(root, options = {}) {
     styled = {};
     if (pendingLabel) {
       key = "pending";
-      html = `<p>New label at [${pendingLabel.at.join(", ")}]</p>${field("Label text (TeX, such as $A_0$)", "pendingText", 'data-tip="Press Enter to add the label; Escape cancels."')}`;
+      html = `<p>${fill(PANEL.newLabelAt, { at: pendingLabel.at.join(", ") })}</p>${field(PANEL.labelTextTexSuch, "pendingText", `data-tip="${PANEL.pressEnterToAdd}"`)}`;
     } else if (selectedJunction && junctionIsFourWay(selectedJunction)) {
       const j = doc.junctions.find((x) => x.id === selectedJunction);
       key = `junction:${selectedJunction}`;
-      html = `<p><strong>Four-way junction</strong> at [${j.at.join(", ")}]</p>` +
-        choice("Solder dot", "junctionConnected", [["true", "Present - connected"], ["false", "Absent - paths stay separate"]]) +
+      html = `<p><strong>${PANEL.fourWayJunction}</strong> ${fill(PANEL.at, { at: j.at.join(", ") })}</p>` +
+        choice(PANEL.solderDot, "junctionConnected", [["true", PANEL.presentConnected], ["false", PANEL.absentPathsStaySeparate]]) +
         "";
       values.junctionConnected = String(D.junctionConnected(doc, selectedJunction));
     } else if (only(selection.elements)) {
       const el = doc.elements.find((e) => e.id === selection.elements[0]);
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
-      html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span data-tip="Position">⌖ <b data-text="elPos"></b></span><span data-tip="Rotation">⟳ <b data-text="elRot"></b></span><span data-tip="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
-        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)") + choice("Style", "elFont", FONT_OPTS, "", FONT_TIP) + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
+      html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span data-tip="${PANEL.position}">⌖ <b data-text="elPos"></b></span><span data-tip="${PANEL.rotation}">⟳ <b data-text="elRot"></b></span><span data-tip="${PANEL.mirror}">⇋ <b data-text="elMirror"></b></span></p>` +
+        group(PANEL.label, field(PANEL.text, "elLabel", "", PANEL.labelTexSuchAs) + choice(PANEL.style, "elFont", FONT_OPTS, "", FONT_TIP) + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "n/a";
@@ -772,8 +773,8 @@ export async function mount(root, options = {}) {
         const g = el.type === BLOCK ? geometryOf(el.params) : null;
         const mod = instanceOf(el);
         if (mod) {   // F22.2: a module's block opens to show the module inside
-          html += `<p class="fe-module-of">Instance of module <code data-text="elModule"></code></p>${doc.modules?.[mod] ? btn("openblock", "Open block", "", "", "Open the block to see the module inside (or double-click it)") : ""}`;
-          text.elModule = doc.modules?.[mod] ? mod : `${mod} (not in this file)`;
+          html += `<p class="fe-module-of">${PANEL.instanceOfModule} <code data-text="elModule"></code></p>${doc.modules?.[mod] ? btn("openblock", PANEL.openBlock, "", "", PANEL.openTheBlockTo) : ""}`;
+          text.elModule = doc.modules?.[mod] ? mod : fill(PANEL.notInThisFile, { mod });
         }
         if (g) {
           html += blockFields(el, values);
@@ -784,27 +785,27 @@ export async function mount(root, options = {}) {
     } else if (only(selection.ports)) {
       const p = doc.ports.find((x) => x.id === selection.ports[0]);
       key = `port:${p?.id}`;
-      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Name", "portId", "", "Id (also the net's name)") + choice("Direction", "portDir", [["in", "input"], ["out", "output"]], "", "Direction"))}${group("Label", field("Text", "portLabel", "", "Label (TeX, such as $A_0$)") + choice("Side", "portSide", SIDE_OPTS, "", "Label side") + (p ? styleFields("port", [`port:${p.id}`], values) : ""))}`;
+      html = `<p><strong>${PANEL.port}</strong> ${PANEL.at2} <span data-text="portPos"></span></p>${group(PANEL.port, field(PANEL.name, "portId", "", PANEL.idAlsoTheNet) + choice(PANEL.direction, "portDir", [["in", "input"], ["out", "output"]], "", PANEL.direction))}${group(PANEL.label, field(PANEL.text, "portLabel", "", PANEL.labelTexSuchAs2) + choice(PANEL.side, "portSide", SIDE_OPTS, "", PANEL.labelSide) + (p ? styleFields("port", [`port:${p.id}`], values) : ""))}`;
       if (p) { text.portPos = `[${p.at.join(", ")}]`; Object.assign(values, { portId: p.id, portDir: p.dir, portLabel: p.label ?? "", portSide: p.side ?? "" }); }
     } else if (only(selection.labels)) {
       const l = doc.labels[selection.labels[0]];
       key = `label:${selection.labels[0]}`;
-      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text", "labelText", "", "Text (TeX, such as $A_0$)") + choice("Side", "labelSide", SIDE_OPTS) + (l ? styleFields("free", [`label:${selection.labels[0]}`], values) : ""))}`;
+      html = `<p><strong>${PANEL.label}</strong> ${PANEL.at2} <span data-text="labelPos"></span></p>${group(PANEL.label, field(PANEL.text, "labelText", "", PANEL.textTexSuchAs) + choice(PANEL.side, "labelSide", SIDE_OPTS) + (l ? styleFields("free", [`label:${selection.labels[0]}`], values) : ""))}`;
       if (l) { text.labelPos = `[${l.at.join(", ")}]`; Object.assign(values, { labelText: l.text, labelSide: l.side ?? "" }); }
     } else {
       key = `sel:${JSON.stringify(selection)}`;
       html = `<p data-text="summary"></p>`;
       text.summary = total(selection)
-        ? `${count(selection.elements.length, "element")}, ${count(selection.wires.length, "wire")}, ${count(selection.ports.length, "port")} and ${count(selection.labels.length, "label")} selected`
+        ? fill(PANEL.andSelected, { count: count(selection.elements.length, "element"), count2: count(selection.wires.length, "wire"), count3: count(selection.ports.length, "port"), count4: count(selection.labels.length, "label") })
         : `${count(doc.elements.length, "element")}, ${count(doc.wires.length, "wire")}, ${count(doc.ports.length, "port")}, ${count(doc.labels.length, "label")}`;
       if (selection.elements.length > 1 && total(selection) === selection.elements.length) {   // SCHSTYLE: one style for a group; mixed until they agree
         const { font, mixed } = D.labelFontsOf(doc, selection.elements);
         values.elFont = font;
-        html += group("Label", choice("Style", "elFont", [...(mixed ? [["", "mixed", true]] : []), ...FONT_OPTS], "", FONT_TIP));
+        html += group(PANEL.label, choice(PANEL.style, "elFont", [...(mixed ? [["", "mixed", true]] : []), ...FONT_OPTS], "", FONT_TIP));
       }
       if (wires.length === 1) {
         const end = (e) => (D.isPoint(e) ? `[${e.join(", ")}]` : e);
-        html += `<dl><dt>Wire</dt><dd>${esc(wires[0].id)}: ${esc(end(wires[0].from))} to ${esc(end(wires[0].to))}</dd></dl>`;
+        html += `<dl><dt>${PANEL.wire}</dt><dd>${fill(PANEL.to, { id: esc(wires[0].id), from: esc(end(wires[0].from)), to: esc(end(wires[0].to)) })}</dd></dl>`;
       }
     }
     if (!pendingLabel && (wires.length || els.length)) {
@@ -812,20 +813,20 @@ export async function mount(root, options = {}) {
       const one = levels.size === 1 ? [...levels][0] : null;
       const baseHtml = html;
       const netHtml = wires.length
-        ? field("Name", "wireNet", "", "Net label: the signal name used by the timing diagram")
+        ? field(PANEL.name, "wireNet", "", PANEL.netLabelTheSignal)
         : "";
       // choice() takes the tip as its last argument (data-tip); a gate-driven level explains itself there.
       const levelTip = wires.some((wire) => doc.groups?.logic_generated_levels?.[wire.id] === wire.level)
-        ? "This gate-driven level is calculated from its input levels."
-        : "Logic level";
-      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Level", "level", levelOpts(), "", levelTip)}`;
+        ? PANEL.thisGateDrivenLevel
+        : PANEL.logicLevel;
+      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice(PANEL.level, "level", levelOpts(), "", levelTip)}`;
       let restHtml = "";
       key += "|level";
       const tagStyles = [...wires, ...els].map((item) => levelTagStyleOf(doc, item.id));
       const tagSides = new Set(tagStyles.map((style) => style.side ?? ""));
       const tagGaps = new Set(tagStyles.map((style) => style.gap ?? 0));
-      const tagHtml = pair(choice("Tag side", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Level tag position") +
-        field("Gap", "levelTagGap", 'type="number" min="-10" max="20" step="1"', "Level tag offset (extra grid steps from its anchor)"));
+      const tagHtml = pair(choice(PANEL.tagSide, "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", PANEL.levelTagPosition) +
+        field(PANEL.gap, "levelTagGap", 'type="number" min="-10" max="20" step="1"', PANEL.levelTagOffsetExtra));
       let netPlaceHtml = "";
       values.levelTagSide = tagSides.size === 1 ? [...tagSides][0] : "";
       values.levelTagGap = tagGaps.size === 1 ? String([...tagGaps][0]) : "";
@@ -834,11 +835,11 @@ export async function mount(root, options = {}) {
         const buses = new Set(wires.map((w) => w.bus === undefined ? null : w.bus));
         const arrow = arrows.size === 1 ? [...arrows][0] : null;
         key += arrow === null ? "|mixed" : "";
-        netPlaceHtml = pair(choice("Side", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Net label position") +
-          field("Gap", "wireNetGap", "", "Net label offset (extra grid steps away from the wire)"));
+        netPlaceHtml = pair(choice(PANEL.side, "wireNetSide", [["", PANEL.automaticAboveOrRight], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", PANEL.netLabelPosition) +
+          field(PANEL.gap, "wireNetGap", "", PANEL.netLabelOffsetExtra));
         restHtml += choice("Arrows", "wireArrow", [...(arrow === null ? [["", "mixed", true]] : []), ["none", "none"], ["end", "end"], ["start", "start"], ["both", "both"]], "", "Arrowheads") +
-          `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" data-tip="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
-          field("Bus text", "wireBus", "", "Bus label (optional): leave blank to show the bus slash without a label");
+          `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" data-tip="${PANEL.showABusSlash}"> <span class="form-check-label">${PANEL.bus}</span></label>` +
+          field(PANEL.busText, "wireBus", "", PANEL.busLabelOptionalLeave);
         values.wireBusEnabled = new Set(wires.map((w) => w.bus === undefined)).size > 1
           ? "mixed"
           : wires.every((w) => w.bus !== undefined);
@@ -850,15 +851,15 @@ export async function mount(root, options = {}) {
         values.wireNetGap = sides.size === 1 && gaps.size === 1 ? String([...gaps][0]) : "";
         values.wireBus = buses.size === 1 ? [...buses][0] ?? "" : "";
       }
-      html = (wires.length ? group("Net label", netHtml + netPlaceHtml + styleFields("net", wires.map((w) => `net:${w.id}`), values)) : "") + baseHtml + (wires.length ? group("Wire", restHtml) + group("Bus label", styleFields("bus", wires.map((w) => `bus:${w.id}`), values)) : "") +
-        group("Logic level", levelHtml + tagHtml) +
-        group("Level tag", styleFields("tag", [...(wires.length ? D.connectedWireIds(doc, pack, wires.map((w) => w.id)) : []), ...els.map((e) => e.id)].map((id) => `tag:${id}`), values));
-      text.levelText = one === null ? "Mixed levels" : "";
+      html = (wires.length ? group(PANEL.netLabel, netHtml + netPlaceHtml + styleFields("net", wires.map((w) => `net:${w.id}`), values)) : "") + baseHtml + (wires.length ? group(PANEL.wire, restHtml) + group(PANEL.busLabel, styleFields("bus", wires.map((w) => `bus:${w.id}`), values)) : "") +
+        group(PANEL.logicLevel, levelHtml + tagHtml) +
+        group(PANEL.levelTag, styleFields("tag", [...(wires.length ? D.connectedWireIds(doc, pack, wires.map((w) => w.id)) : []), ...els.map((e) => e.id)].map((id) => `tag:${id}`), values));
+      text.levelText = one === null ? PANEL.mixedLevels : "";
       values.level = one ?? "";
     }
     // The link action (Blake: no top-rail button): exactly two switches or push buttons, and nothing else selected.
     const linkPair = total(selection) === 2 ? D.linkPairState(doc, selection.elements) : null;
-    if (linkPair) html += group("Mechanical link", btn("link", linkPair.linked ? "Unlink switches" : "Link switches", "", "", linkPair.linked ? "Remove the dashed mechanical link between the two" : "Join the two with a dashed mechanical link (ganged)"));
+    if (linkPair) html += group(PANEL.mechanicalLink, btn("link", linkPair.linked ? PANEL.unlinkSwitches : PANEL.linkSwitches, "", "", linkPair.linked ? PANEL.removeTheDashedMechanical : PANEL.joinTheTwoWith));
     return { key, html, text, values };
   }
 
@@ -878,18 +879,18 @@ export async function mount(root, options = {}) {
     try {
       if (name.startsWith("ls:")) {
         const [, which, prop] = name.split(":");
-        commit(setLabelStyle(doc, styled[which] ?? [], { [prop]: v }), "Label style changed.");
+        commit(setLabelStyle(doc, styled[which] ?? [], { [prop]: v }), MSG.labelStyleChanged);
       } else if (name === "pendingText") {
         if (!v.trim() || !pendingLabel) return;
         const r = D.addLabel(doc, pendingLabel.at, v.trim(), pendingLabel.side);
         pendingLabel = null;
-        commit(r.doc, "Added a label.");
+        commit(r.doc, MSG.addedALabel);
         selection = { ...none(), labels: [r.index] };
         setTool("select");
       } else if (name === "elFont") {
-        commit(D.setElementLabelFont(doc, selection.elements, v), "Label style changed.");
+        commit(D.setElementLabelFont(doc, selection.elements, v), MSG.labelStyleChanged);
       } else if (name === "elLabel") {
-        commit(D.setElementLabel(doc, selection.elements[0], v.trim()), "Label changed.");
+        commit(D.setElementLabel(doc, selection.elements[0], v.trim()), MSG.labelChanged);
       } else if (name.startsWith("blk")) {
         const id = selection.elements[0], el = doc.elements.find((x) => x.id === id);
         const patch = {};
@@ -900,45 +901,45 @@ export async function mount(root, options = {}) {
         else patch.pins = { ...geometryOf(el.params).params.pins, [BLOCK_PIN_FIELDS[name]]: parsePins(v) };
         const next = D.setBlockParams(doc, pack, id, patch);
         const got = next.elements.find((x) => x.id === id).params;
-        commit(next, "Block changed.");
+        commit(next, MSG.blockChanged);
         const was = geometryOf(el.params).params;
-        if ((patch.w && got.w > patch.w) || (patch.h && got.h > patch.h) || (patch.pins && (got.w > was.w || got.h > was.h))) status(`Block changed. The size was raised to ${got.w} by ${got.h} modules: the pins need the room.`);
+        if ((patch.w && got.w > patch.w) || (patch.h && got.h > patch.h) || (patch.pins && (got.w > was.w || got.h > was.h))) status(fill(MSG.blockChangedTheSize, { w: got.w, h: got.h }));
       } else if (name.startsWith("port")) {
         const id = selection.ports[0];
         const field = { portId: "id", portDir: "dir", portLabel: "label", portSide: "side" }[name];
-        commit(D.setPort(doc, pack, id, { [field]: v.trim() }), "Port changed.");
+        commit(D.setPort(doc, pack, id, { [field]: v.trim() }), MSG.portChanged);
         if (name === "portId") selection = { ...selection, ports: [v.trim()] };
       } else if (name.startsWith("label")) {
         const field = { labelText: "text", labelSide: "side" }[name];
-        if (name === "labelText" && !v.trim()) { status("A label needs some text; delete it to remove it."); return; }
-        commit(D.setLabel(doc, selection.labels[0], { [field]: v.trim() }), "Label changed.");
+        if (name === "labelText" && !v.trim()) { status(MSG.aLabelNeedsSome); return; }
+        commit(D.setLabel(doc, selection.labels[0], { [field]: v.trim() }), MSG.labelChanged);
       } else if (name === "junctionConnected") {
         const connected = v === "true";
-        commit(D.setJunctionConnected(doc, selectedJunction, connected), connected ? "Solder dot added: the junction is connected." : "Solder dot removed: the crossing paths are separate.");
+        commit(D.setJunctionConnected(doc, selectedJunction, connected), connected ? MSG.solderDotAddedThe : MSG.solderDotRemovedThe);
       } else if (name === "wireNetSide" || name === "wireNetGap") {
-        commit(setWireLabelStyle(doc, selection.wires, name === "wireNetSide" ? { side: v } : { gap: v }), "Net label placement changed.");
+        commit(setWireLabelStyle(doc, selection.wires, name === "wireNetSide" ? { side: v } : { gap: v }), MSG.netLabelPlacementChanged);
       } else if (name === "levelTagSide" || name === "levelTagGap") {
         const ids = [...selection.wires, ...selection.elements];
-        commit(setLevelTagStyle(doc, ids, name === "levelTagSide" ? { side: v } : { gap: v }), "Level tag placement changed.");
+        commit(setLevelTagStyle(doc, ids, name === "levelTagSide" ? { side: v } : { gap: v }), MSG.levelTagPlacementChanged);
       } else if (name === "wireNet") {
-        commit(setWireLabels(doc, selection.wires, v.trim()), v.trim() ? `Net label ${v.trim()} set.` : "Net label cleared.");
+        commit(setWireLabels(doc, selection.wires, v.trim()), v.trim() ? fill(MSG.netLabelSet, { v: v.trim() }) : MSG.netLabelCleared);
       } else if (name === "level") {
         setLevel(v === "" ? null : v);
       } else if (name === "wireArrow") {
-        if (v) commit(D.setWireStyle(doc, selection.wires, { arrow: v }), v === "none" ? "Arrowheads removed." : "Arrowheads set.");
+        if (v) commit(D.setWireStyle(doc, selection.wires, { arrow: v }), v === "none" ? MSG.arrowheadsRemoved : MSG.arrowheadsSet);
       } else if (name === "wireBus") {
         const enabled = propsEl.querySelector('[data-field="wireBusEnabled"]')?.checked;
         const label = v.trim();
-        commit(D.setWireStyle(doc, selection.wires, { bus: enabled || label ? label : null }), enabled || label ? "Bus mark set." : "Bus mark removed.");
+        commit(D.setWireStyle(doc, selection.wires, { bus: enabled || label ? label : null }), enabled || label ? MSG.busMarkSet : MSG.busMarkRemoved);
       } else if (name === "wireBusEnabled") {
         const label = propsEl.querySelector('[data-field="wireBus"]')?.value.trim() ?? "";
-        commit(D.setWireStyle(doc, selection.wires, { bus: target.checked ? label : null }), target.checked ? "Bus mark set." : "Bus mark removed.");
+        commit(D.setWireStyle(doc, selection.wires, { bus: target.checked ? label : null }), target.checked ? MSG.busMarkSet : MSG.busMarkRemoved);
       }
     } catch (err) { status(err.message); }
     render();
   });
   propsEl.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && pendingLabel) { e.preventDefault(); pendingLabel = null; setTool("select"); svg.focus(); status("Label cancelled."); return; }
+    if (e.key === "Escape" && pendingLabel) { e.preventDefault(); pendingLabel = null; setTool("select"); svg.focus(); status(MSG.labelCancelled); return; }
     // Enter commits a text field (its change event fires as it loses focus) and Esc leaves it; either way the
     // canvas gets the keyboard back, so a hotkey (W, P, T, R, ...) works straight after typing a label.
     if ((e.key === "Enter" || e.key === "Escape") && e.target.matches("input[data-field]")) { e.preventDefault(); e.target.blur(); svg.focus(); }
@@ -1024,13 +1025,13 @@ export async function mount(root, options = {}) {
   function mirrorSelection(axis) {
     if (!selection.elements.length) return;
     const r = D.mirrorElements(doc, pack, selection.elements, axis);
-    commit(touch(r.doc, selection), axis === "v" ? "Mirrored vertically." : "Mirrored.");
-    if (r.refused.length) status(`Not mirrored: ${r.refused.join(", ")}. The symbol pack does not mark ${r.refused.length > 1 ? "them" : "it"} mirrorable.`);
+    commit(touch(r.doc, selection), axis === "v" ? MSG.mirroredVertically : MSG.mirrored);
+    if (r.refused.length) status(fill(MSG.notMirroredTheSymbol, { refused: r.refused.join(", "), them: r.refused.length > 1 ? "them" : "it" }));
   }
 
 
   /** SCHFIX: added to the message of an edit that pulled soldered wires apart. */
-  function jointsLost(before, after) { return !loadingDesign && D.lostJoint(before, after) ? " Wires that no longer cross lost their solder dot." : ""; }
+  function jointsLost(before, after) { return !loadingDesign && D.lostJoint(before, after) ? MSG.wiresThatNoLonger : ""; }
   /** Make `next` the document, recorded as one undo step. */
   function commit(next, msg, { preserveLevels = false } = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
@@ -1069,15 +1070,15 @@ export async function mount(root, options = {}) {
   }
   function openBlock(id = selection.elements[0]) {
     const el = doc.elements.find((e) => e.id === id), name = instanceOf(el);
-    if (!name) { status("Select a module's block to open it.", true); return; }
+    if (!name) { status(MSG.selectAModuleS, true); return; }
     let child;
     try { child = ensureFrameZero(resolveLogic(openModule(doc, name), pack)); }
-    catch (e) { status(`Could not open ${id}: ${e.message}.`, true); return; }
+    catch (e) { status(fill(MSG.couldNotOpen, { id, message: e.message }), true); return; }
     setTool("select");
     levels.push({ doc, history: history.stash(), name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
     history.clear();   // Undo works inside the module; Back makes all of it one step above
     doc = child; selection = none(); selectedJunction = null; selectedFrame = 0;
-    afterLevel(`Opened ${id}: the inside of module ${name}. Back returns to ${levels.at(-1).doc.id}.`);
+    afterLevel(fill(MSG.openedTheInsideOf, { id, name, id2: levels.at(-1).doc.id }));
     view.fit(lastDrawing?.box ?? null);
   }
   function closeBlock() {
@@ -1085,7 +1086,7 @@ export async function mount(root, options = {}) {
     if (!entry) return;
     let r;
     try { r = folded(entry, doc); }
-    catch (e) { levels.push(entry); status(`Could not go back: ${e.message}.`, true); return; }
+    catch (e) { levels.push(entry); status(fill(MSG.couldNotGoBack, { message: e.message }), true); return; }
     history.restore(entry.history);
     selectedFrame = entry.frame;
     const back = entry.doc.id;
@@ -1093,13 +1094,13 @@ export async function mount(root, options = {}) {
       history.push(entry.doc);
       doc = r.doc;
       selection = { ...none(), elements: doc.elements.some((e) => e.id === entry.instance) ? [entry.instance] : [] };
-      const pins = r.synced.length ? ` The pins of ${count(r.synced.length, "block")} now match the module's ports (${r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ")}).` : "";
-      changed(`Back to ${back}. Module ${entry.name} changed; one Undo takes back every change made inside it.${pins}`, entry.doc);
+      const pins = r.synced.length ? fill(MSG.thePinsOfNow, { count: count(r.synced.length, "block"), id: r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ") }) : "";
+      changed(fill(MSG.backToModuleChanged, { back, name: entry.name, pins }), entry.doc);
       renderPalette();
     } else {
       doc = entry.doc;
       selection = { ...none(), elements: [entry.instance] };
-      afterLevel(`Back to ${back}.`);
+      afterLevel(fill(MSG.backTo, { back }));
     }
     Object.assign(view.cam, entry.cam); view.applyCamera();
   }
@@ -1107,7 +1108,7 @@ export async function mount(root, options = {}) {
   function exitToTop() { while (levels.length) closeBlock(); }
   function placeModule(name, viaKeyboard) {
     const inside = insideModule();
-    if (!canPlace(doc.modules, name, inside)) { status(name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`, true); return; }
+    if (!canPlace(doc.modules, name, inside)) { status(name === inside ? MSG.aModuleCannotContain : fill(MSG.containsSoItCannot, { name, inside }), true); return; }
     startPlacing(BLOCK, viaKeyboard, instanceParams(name, doc.modules[name]));
   }
 
@@ -1121,8 +1122,8 @@ export async function mount(root, options = {}) {
   }
 
   function setLevel(level) {
-    if (!selection.wires.length && !selection.elements.length) { status("Select one or more wires or elements first."); return; }
-    if (level && !pack.levelColour(level)) { status(`This theme has no colour for level ${level}.`); return; }
+    if (!selection.wires.length && !selection.elements.length) { status(MSG.selectOneOrMore); return; }
+    if (level && !pack.levelColour(level)) { status(fill(MSG.thisThemeHasNo, { level })); return; }
     const name = LEVELS.find((l) => l.value === level)?.name;
     const wires = D.levelWireIds(doc, selection.wires, pack);
     const n = wires.length + selection.elements.length;
@@ -1132,8 +1133,8 @@ export async function mount(root, options = {}) {
     // A level set by hand on a driven net is recorded for the simulator (scenario initial or force, F24), not evaluated here.
     if (overridesOutput && selectedFrame >= 0) next = setHandLevel(next, pack, wires.filter((id) => driven.has(id)), selectedFrame, level || null);
     if (selectedFrame >= 0) next = recaptureFrame(next, selectedFrame, [...wires, ...selection.elements, ...next.ports.filter((port) => D.wiresForRefs(next, pack, [port.id]).some((id) => wires.includes(id))).map((port) => port.id)]);
-    const message = level ? `Level ${level} (${name}) set on ${count(n, noun)}.` : "Level cleared.";
-    commit(next, selectedFrame > 0 && logicModeOf(doc) === "calculated" ? `${message} Recalculate timing to update computed levels.` : message, { preserveLevels: overridesOutput }   /* an input recalculates what it drives (and changed() syncs a timing frame's new values to its step); an output set by hand is a manual override and is kept */);
+    const message = level ? fill(MSG.levelSetOn, { level, name, noun: count(n, noun) }) : MSG.levelCleared;
+    commit(next, selectedFrame > 0 && logicModeOf(doc) === "calculated" ? fill(MSG.recalculateTimingToUpdate, { message }) : message, { preserveLevels: overridesOutput }   /* an input recalculates what it drives (and changed() syncs a timing frame's new values to its step); an output set by hand is a manual override and is kept */);
     if (selectedFrame > 0 && level) syncEditedNodeToTiming(wires, [], level, selection.elements);
   }
 
@@ -1167,8 +1168,8 @@ export async function mount(root, options = {}) {
     list.innerHTML = rows.length ? rows.map((row, i) => {
       const values = [...new Set([...row.wires.map((id) => doc.wires.find((w) => w.id === id)?.level), ...row.ports.map((id) => doc.groups?.port_levels?.[id])].filter(Boolean))];
       const value = values.length === 1 ? values[0] : "";
-      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span>${uiSelectHtml({ label: `Level for ${row.name}`, options: [["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]], value, attrs: { "data-node-level": i } })}</label>`;
-    }).join("") : `<p class="fe-hint">Add a port or wire to set its level.</p>`;
+      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span>${uiSelectHtml({ label: fill(MSG.levelFor, { name: row.name }), options: [["", MSG.unset], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]], value, attrs: { "data-node-level": i } })}</label>`;
+    }).join("") : `<p class="fe-hint">${MSG.addAPortOr}</p>`;
     hydrateSelects(list, document);
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
       try { return [el, shownTex(el.dataset.nodeName)]; } catch { return [el, null]; }
@@ -1179,26 +1180,26 @@ export async function mount(root, options = {}) {
         if (!el.isConnected || !ts?.ok) continue;
         el.innerHTML = `<svg role="img" aria-label="${esc(el.dataset.nodeName)}" viewBox="${ts.left * 1000} ${-ts.height * 1000} ${ts.width * 1000} ${(ts.height + ts.depth) * 1000}" width="${ts.width}em" height="${ts.height + ts.depth}em"><g color="currentColor">${statusNodesMarkup(ts.nodes)}</g></svg>`;
       }
-    }).catch((error) => status(`Could not typeset node names: ${error.message}`, true));
+    }).catch((error) => status(fill(MSG.couldNotTypesetNode, { message: error.message }), true));
   }
   $(".fe-node-levels").addEventListener("toggle", renderNodeLevels);
   $(".fe-node-level-list").addEventListener("change", (event) => {
     const select = event.target.closest("[data-node-level]");
     if (!select) return;
     const row = nodeLevelRows()[Number(select.dataset.nodeLevel)];
-    if (!row) return status("The node is no longer available.", true);
+    if (!row) return status(MSG.theNodeIsNo, true);
     const level = select.value || null;
     let next = setPortLevelsForWires(D.setLevel(doc, row.wires, level, [], pack), row.wires, level, row.ports);
     if (selectedFrame >= 0) next = recaptureFrame(next, selectedFrame, [...row.wires, ...row.ports]);
-    const message = `${row.name}: ${level ?? "unset"} in Cycle ${selectedFrame}.`;
-    commit(next, selectedFrame > 0 && logicModeOf(doc) === "calculated" ? `${message} Recalculate timing to update computed levels.` : message, { preserveLevels: true });
+    const message = fill(MSG.inCycle, { name: row.name, level: level ?? "unset", selectedFrame });
+    commit(next, selectedFrame > 0 && logicModeOf(doc) === "calculated" ? fill(MSG.recalculateTimingToUpdate, { message }) : message, { preserveLevels: true });
     if (selectedFrame > 0 && level) syncEditedNodeToTiming(row.wires, row.ports, level);
   });
 
   function setGrid(g) {
     opt.grid = g; saveOptions(); view.setGrid(g);
     ghost = null; updateUI();
-    status(g === 1 ? "Parts snap to half a module." : "Parts snap to a whole module.");
+    status(g === 1 ? MSG.partsSnapToHalf : MSG.partsSnapToA);
   }
 
   function startPlacing(type, viaKeyboard, params = null) {
@@ -1206,7 +1207,7 @@ export async function mount(root, options = {}) {
       // No pointer: place at the middle of the view and select it, so arrow keys can move it.
       const c = view.cam, at = snapPart([c.cx * 2, -c.cy * 2]);
       const r = D.addElement(doc, pack, type, at, 0, params);
-      commit(touch(r.doc, { elements: [r.id] }), `Placed ${r.id}. Arrow keys move it; R rotates.`);
+      commit(touch(r.doc, { elements: [r.id] }), fill(MSG.placedArrowKeysMove, { id: r.id }));
       selection = { ...none(), elements: [r.id] };
       setTool("select");
       svg.focus();
@@ -1215,7 +1216,7 @@ export async function mount(root, options = {}) {
     setTool("place");
     placing = { type, rotation: 0, params };
     if (pointer) ghost = { type, at: snapPart(pointer), rotation: 0, params };
-    status(`Placing ${type}: click to place (Shift keeps placing), R rotates, Esc cancels.`);
+    status(fill(MSG.placingClickToPlace, { type }));
     render();
   }
 
@@ -1252,7 +1253,7 @@ export async function mount(root, options = {}) {
     const t = wireTarget(p, e);
     if (!wiring) {
       wiring = { from: t, fromAt: t.at, via: [], routes: [] };
-      status(`Wire: click to add corners (${diagonal ? "diagonal legs on: 45-degree steps, Alt for any angle; D turns them off" : "horizontal and vertical; D turns diagonal legs on"}). Click a pin, junction or wire to finish; click twice or press Enter to end here; Esc cancels.`);
+      status(fill(MSG.wireClickToAdd, { horizontalAndVerticalD: diagonal ? MSG.diagonalLegsOn45 : MSG.horizontalAndVerticalD }));
       updateRubber(p, e);
       return;
     }
@@ -1272,10 +1273,10 @@ export async function mount(root, options = {}) {
       if (t.kind === "point" && via.length && same(t.at, via.at(-1))) via.pop();
       else routes.push(diagonal ? "straight" : "auto");
       const r = D.addWire(doc, pack, wiring.from, t, via, routes);
-      if (r.id) commit(touch(r.doc), `Added wire ${r.id}.`);
-      else status("A wire needs some length.");
+      if (r.id) commit(touch(r.doc), fill(MSG.addedWire, { id: r.id }));
+      else status(MSG.aWireNeedsSome);
     } catch (e) {
-      status(`Could not add the wire: ${e.message}`);
+      status(fill(MSG.couldNotAddThe, { message: e.message }));
     }
     wiring = null; rubber = null;
     render();
@@ -1337,11 +1338,11 @@ export async function mount(root, options = {}) {
     const label = connectedWires.map((id) => wireLabelOf(doc, id)).find(Boolean) ?? netName;
     const r = D.addPort(doc, pack, at, dir, wire?.id ?? null);
     const named = D.setPort(r.doc, pack, r.id, { side: side ?? (dir === "in" ? "left" : "right"), ...(label ? { label } : {}) });
-    commit(touch(named, { ports: [r.id] }), `Placed port ${r.id}${label ? ` on net ${label}` : ""}.`);
+    commit(touch(named, { ports: [r.id] }), fill(MSG.placedPort, { id: r.id, label: label ? fill(MSG.onNet, { label }) : "" }));
     selection = { ...none(), ports: [r.id] };
     openSelectionPane();
     setTool("select");
-    typeOnCanvas(label ?? "", "Port label", (v) => commit(D.setPort(doc, pack, r.id, { label: v }), "Port changed."));
+    typeOnCanvas(label ?? "", MSG.portLabel, (v) => commit(D.setPort(doc, pack, r.id, { label: v }), MSG.portChanged));
   }
 
   function labelClick(p) {
@@ -1352,15 +1353,15 @@ export async function mount(root, options = {}) {
       panel.key = null;
       setTool("select");
       render();
-      if (hit.kind === "wire") typeOnCanvas(wireLabelOf(doc, hit.id), "Net label", (v) => commit(setWireLabels(doc, [hit.id], v), "Net label changed."));
-      else if (hit.kind === "port") typeOnCanvas(doc.ports.find((x) => x.id === hit.id)?.label ?? "", "Port label", (v) => commit(D.setPort(doc, pack, hit.id, { label: v }), "Port changed."));
-      else typeOnCanvas(doc.elements.find((x) => x.id === hit.id)?.label ?? "", "Element label", (v) => commit(D.setElementLabel(doc, hit.id, v), "Label changed."));
+      if (hit.kind === "wire") typeOnCanvas(wireLabelOf(doc, hit.id), MSG.netLabel, (v) => commit(setWireLabels(doc, [hit.id], v), MSG.netLabelChanged));
+      else if (hit.kind === "port") typeOnCanvas(doc.ports.find((x) => x.id === hit.id)?.label ?? "", MSG.portLabel, (v) => commit(D.setPort(doc, pack, hit.id, { label: v }), MSG.portChanged));
+      else typeOnCanvas(doc.elements.find((x) => x.id === hit.id)?.label ?? "", MSG.elementLabel, (v) => commit(D.setElementLabel(doc, hit.id, v), MSG.labelChanged));
       return;
     }
     const at = snapPoint(p), side = D.exitSide(doc, pack, at);
-    typeOnCanvas("", "Label", (v) => {
+    typeOnCanvas("", MSG.label, (v) => {
       const r = D.addLabel(doc, at, v, side);
-      commit(r.doc, "Added a label.");
+      commit(r.doc, MSG.addedALabel);
       selection = { ...none(), labels: [r.index] };
       setTool("select");
     });
@@ -1370,12 +1371,12 @@ export async function mount(root, options = {}) {
     const hits = targets(p);
     const junction = hits.find((hit) => hit.kind === "junction" && junctionIsFourWay(hit.id));
     if (junction && !D.junctionConnected(doc, junction.id)) {
-      commit(D.setJunctionConnected(doc, junction.id, true), "Solder dot added: the junction is connected.");
+      commit(D.setJunctionConnected(doc, junction.id, true), MSG.solderDotAddedThe);
       return;
     }
     const at = snapStep(p);
     const ids = hits.filter((hit) => hit.kind === "wire" && hit.tap && same(hit.at, at)).map((hit) => hit.id);
-    try { commit(D.connectWiresAt(doc, pack, at, ids), "Solder dot added: crossing wires are connected."); }
+    try { commit(D.connectWiresAt(doc, pack, at, ids), MSG.solderDotAddedCrossing); }
     catch (error) { status(error.message, true); }
   }
 
@@ -1385,43 +1386,43 @@ export async function mount(root, options = {}) {
   const timingInView = () => opt.view === "timing" && !!root.querySelector('[data-do="undo"]');
   const pressTiming = (act) => { const b = root.querySelector(`[data-do="${act}"]`); if (b && b.getAttribute("aria-disabled") !== "true") b.click(); };
   const commands = {
-    select: () => { setTool("select"); status("Select: click or drag a box; drag to move."); },
+    select: () => { setTool("select"); status(MSG.selectClickOrDrag); },
     /** NB1: E opens the Elements pane (the Schematic view's; the other views have none). */
     elements: () => {
       const pane = root.querySelector(".fe-palette");
-      if (!pane || pane.hidden) { status("The Elements pane belongs to the Schematic view."); return; }
+      if (!pane || pane.hidden) { status(MSG.theElementsPaneBelongs); return; }
       pane.open = true;
       pane.scrollIntoView?.({ block: "nearest" });
-      status("Elements: choose a part to place it.");
+      status(MSG.elementsChooseAPart);
     },
-    wire: () => { setTool("wire"); status(`Wire: click a pin, junction, wire or empty grid point to start; ${diagonal ? "diagonal legs are on (D turns them off)" : "legs are horizontal and vertical (D turns diagonal legs on)"}.`); },
+    wire: () => { setTool("wire"); status(fill(MSG.wireClickAPin, { legsAreHorizontalAnd: diagonal ? MSG.diagonalLegsAreOn : MSG.legsAreHorizontalAnd })); },
     diagonal: () => {
       diagonal = !diagonal;
-      status(diagonal ? "Diagonal legs on: the wire tool draws straight legs at 45-degree steps (Alt for any angle). D turns them off." : "Diagonal legs off: every leg is horizontal or vertical.");
+      status(diagonal ? MSG.diagonalLegsOnThe : MSG.diagonalLegsOffEvery);
       if (wiring && pointer) updateRubber(pointer);
     },
-    port: () => { setTool("port"); status("Port: click a point, a pin tip or a wire end."); },
-    label: () => { setTool("label"); status("Label: click where the label goes."); },
-    solder: () => { setTool("solder"); status("Solder dot: click the crossing to connect its wires."); },
+    port: () => { setTool("port"); status(MSG.portClickAPoint); },
+    label: () => { setTool("label"); status(MSG.labelClickWhereThe); },
+    solder: () => { setTool("solder"); status(MSG.solderDotClickThe); },
     rotate() {
       if (placing) { placing.rotation = (placing.rotation + 90) % 360; if (ghost) ghost.rotation = placing.rotation; render(); return; }
-      if (selection.elements.length) commit(touch(D.rotateElements(doc, pack, selection.elements), selection), `Rotated ${selection.elements.join(", ")}.`);
+      if (selection.elements.length) commit(touch(D.rotateElements(doc, pack, selection.elements), selection), fill(MSG.rotated, { elements: selection.elements.join(", ") }));
     },
     mirror() { mirrorSelection("h"); },
     mirrorv() { mirrorSelection("v"); },
     /** SYM1: link two selected switches with a dashed mechanical link, or unlink them if already linked. */
     link() {
       const [a, b] = selection.elements;
-      if (selection.elements.length !== 2) { status("Link switches: select exactly two switches.", true); return; }
+      if (selection.elements.length !== 2) { status(MSG.linkSwitchesSelectExactly, true); return; }
       const linked = (doc.groups?.mechanical_links ?? []).some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-      if (linked) { commit(D.unlinkSwitches(doc, a, b), `Mechanical link between ${a} and ${b} removed.`); return; }
-      try { commit(D.linkSwitches(doc, pack, a, b), `${a} and ${b} are mechanically linked.`); }
+      if (linked) { commit(D.unlinkSwitches(doc, a, b), fill(MSG.mechanicalLinkBetweenAnd, { a, b })); return; }
+      try { commit(D.linkSwitches(doc, pack, a, b), fill(MSG.andAreMechanicallyLinked, { a, b })); }
       catch (error) { status(error.message, true); }
     },
     delete() {
       if (!total(selection)) return;
       const n = total(selection);
-      commit(D.deleteSelection(doc, pack, selection), `Deleted ${count(n, "item")}.`);
+      commit(D.deleteSelection(doc, pack, selection), fill(MSG.deleted, { n: count(n, "item") }));
       selection = none();
       render();
     },
@@ -1431,14 +1432,14 @@ export async function mount(root, options = {}) {
       if (!total(selection)) return;
       clipboard = D.extractFragment(doc, pack, selection);
       pasteCount = 0;
-      status(`Copied ${count(clipboard.elements.length, "element")} and ${count(clipboard.wires.length, "wire")}.`);
+      status(fill(MSG.copiedAnd, { count: count(clipboard.elements.length, "element"), count2: count(clipboard.wires.length, "wire") }));
       updateUI();
     },
     paste() {
       if (!clipboard) return;
       pasteCount++;
       const r = D.pasteFragment(doc, pack, clipboard, [4 * pasteCount, -4 * pasteCount]);
-      commit(touch(r.doc, r.selection), "Pasted.");
+      commit(touch(r.doc, r.selection), MSG.pasted);
       selection = r.selection;
       render();
     },
@@ -1459,7 +1460,7 @@ export async function mount(root, options = {}) {
       if (timingTool) timingTool.clear(); else { store.remove(TIMING_SOURCE); store.remove(TIMING_SEND); }
       exitToTop();
       selectedFrame = 0;
-      commit(D.newDoc(), "New: the figure and the timing diagram are cleared (Undo brings the figure back)."); selection = none(); loadWarnings = []; view.fit(null); render(); },
+      commit(D.newDoc(), MSG.newTheFigureAnd); selection = none(); loadWarnings = []; view.fit(null); render(); },
     open: () => fileInput.click(),
     /** F22.1b: paste or open SystemVerilog, import it in a Worker, replace the figure after a confirm (one Undo). */
     importsv: () => { if (PARTS.sv) { setView("sv"); return; } svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
@@ -1471,18 +1472,18 @@ export async function mount(root, options = {}) {
       try { saves = JSON.parse(store.get(SAVES) ?? "[]"); } catch { saves = []; }
       saves.unshift({ id: top.id, saved: new Date().toISOString(), text });
       store.set(SAVES, JSON.stringify(saves.slice(0, 20)));
-      status(`Saved ${top.id}.json.`);
+      status(fill(MSG.savedJson, { id: top.id }));
     },
     /** F22.3: the whole file as a SystemVerilog module ("sv") or a testbench that steps through the frames ("tb"). */
     exportsv(kind = "sv") {
       let r;
-      try { r = kind === "tb" ? testbenchFile(topDoc(), pack) : moduleFile(topDoc(), pack); } catch (e) { return status(`Not exported: ${e.message}`, true); }
+      try { r = kind === "tb" ? testbenchFile(topDoc(), pack) : moduleFile(topDoc(), pack); } catch (e) { return status(fill(MSG.notExported, { message: e.message }), true); }
       if (r.problems) {
         const more = r.problems.length - 1;
-        return status(`Not exported: ${problemText(r.problems[0])}${more ? ` (and ${more} more)` : ""}.`, true);
+        return status(fill(MSG.notExported2, { problems: problemText(r.problems[0]), more: more ? fill(MSG.andMore, { more }) : "" }), true);
       }
       download(r.text, r.name, "text/plain");
-      status(kind === "tb" ? `Exported ${r.name}: ${r.steps} steps; it needs ${topDoc().id}.sv beside it.` : `Exported ${r.name}.`);
+      status(kind === "tb" ? fill(MSG.exportedStepsItNeeds, { name: r.name, steps: r.steps, id: topDoc().id }) : fill(MSG.exported, { name: r.name }));
     },
     /** F22.2: open the selected module block, and go back up a level. */
     openblock: () => openBlock(),
@@ -1490,7 +1491,7 @@ export async function mount(root, options = {}) {
     async export(format) {
       if (!format) return moduleCommand("exportWindow") || exportWin.open({ mode: "view" });
       if (format === "sv" || format === "tb") return commands.exportsv(format);
-      if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
+      if (format !== "svg" && format !== "png") return status(MSG.chooseSvgOrPng, true);
       if (opt.view === "timing") {
         if (!timingTool) await mountTiming();
         return format === "svg" ? timingTool.exportSvg() : timingTool.exportPng();
@@ -1501,12 +1502,12 @@ export async function mount(root, options = {}) {
         const name = exportName(doc.id, slide ? "slide" : "schematic", format);
         if (format === "svg") download(text, name, "image/svg+xml");
         else download(await pngOf(text), name, "image/png");
-        status(`Exported ${name}.`);
+        status(fill(MSG.exported, { name }));
       } catch (e) { status(e.message, true); }
     },
     /** Download project (Blake, 2026-11-29): now the Project target of the Export window (PX1.4); the ZIP is built when it is sent. */
     async projectzip() {
-      if (!PARTS.zip) { status("ZIP export is part of the Workbench.", true); return; }
+      if (!PARTS.zip) { status(MSG.zipExportIsPart, true); return; }
       exportWin.open({ mode: "view", target: "project" });
     },
     // PX1.3: Open project (the Workbench only).
@@ -1517,7 +1518,7 @@ export async function mount(root, options = {}) {
       const r = textFiles(item);
       if (r.error) { status(r.error, true); return; }
       for (const f of r.files) download(f.text, f.name, "text/plain");
-      status(`Exported ${r.files.map((f) => f.name).join(", ")}.`);
+      status(fill(MSG.exported, { name: r.files.map((f) => f.name).join(", ") }));
     },
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
@@ -1543,7 +1544,7 @@ export async function mount(root, options = {}) {
     closesplit: () => setView(opt.view),
     openbeside(key) {
       if (!parts.tabs || !workspaceViews.includes(key) || key === opt.view) return;
-      if (editor.clientWidth && parts.tabs.orientationFor(editor.clientWidth, opt.splitChoice) === "single") { status("There is room for one module at this width.", true); return; }
+      if (editor.clientWidth && parts.tabs.orientationFor(editor.clientWidth, opt.splitChoice) === "single") { status(MSG.thereIsRoomFor, true); return; }
       const r = shownNow.length === 2 ? parts.tabs.ratioOf(opt.workspacePanes, shownNow[0], shownNow[1]) : 50;
       setLayout({ [opt.view]: r, [key]: 100 - r });
     },
@@ -1553,49 +1554,49 @@ export async function mount(root, options = {}) {
       setTimeout(() => { window.dispatchEvent(new Event("resize")); timingTool?.render(); }, 50);
     },
     navframes() {
-      if (!framesOf(doc).length) { status("No cycles yet.", true); return; }
+      if (!framesOf(doc).length) { status(MSG.noCyclesYet, true); return; }
       framesWhat.value = opt.view === "timing" ? "timing" : opt.view === "slide" ? "slide" : "schematic";
       return commands.framesexport();
     },
     frameprev: () => stepFrame(-1),
     framenext: () => stepFrame(1),
-    splitsreset() { const s = currentSlide(); if (s.layout in SLIDE_LAYOUTS) setSlide(withLayout(s, s.layout, { reset: true }), "Dividers back to the layout's defaults."); },
+    splitsreset() { const s = currentSlide(); if (s.layout in SLIDE_LAYOUTS) setSlide(withLayout(s, s.layout, { reset: true }), MSG.dividersBackToThe); },
     addschematic: () => addRegion("schematic"),
     addtiming: () => addRegion("timing"),
     addtext: () => addRegion("text"),
     addtruth: () => addRegion("truth"),
     addkmap: () => addRegion("kmap"),
-    levelsreset() { commit(D.setStyleLevels(doc, {}), "Level colours are back to the theme's defaults."); },
+    levelsreset() { commit(D.setStyleLevels(doc, {}), MSG.levelColoursAreBack); },
     framesfromtiming() { populateFromTiming(); },
     framecapture() {
       commit(captureFrame(doc), null);
       const frames = framesOf(doc);
       selectedFrame = frames.length - 1;
-      status(`Captured "${shownName(frames[selectedFrame].name)}" (cycle ${selectedFrame}) from the current levels.`);
+      status(fill(MSG.capturedCycleFromThe, { name: shownName(frames[selectedFrame].name), selectedFrame }));
       renderFrames();
     },
     framerecapture() {
       if (!frameSelected() || selectedFrame === 0) return;
-      commit(recaptureFrame(doc, selectedFrame), `Cycle "${shownName(framesOf(doc)[selectedFrame].name)}" now holds the current levels.`);
+      commit(recaptureFrame(doc, selectedFrame), fill(MSG.cycleNowHoldsThe, { name: shownName(framesOf(doc)[selectedFrame].name) }));
     },
     framerename() {
       if (!frameSelected() || selectedFrame === 0) return;
-      const name = window.prompt("Name of this cycle", shownName(framesOf(doc)[selectedFrame].name));
-      if (name && name.trim()) commit(renameFrame(doc, selectedFrame, name), `Renamed to "${name.trim()}".`);
+      const name = window.prompt(MSG.nameOfThisCycle, shownName(framesOf(doc)[selectedFrame].name));
+      if (name && name.trim()) commit(renameFrame(doc, selectedFrame, name), fill(MSG.renamedTo, { name: name.trim() }));
     },
     frameup() { if (selectedFrame > 1) moveSelected(-1); },
     framedown() { if (selectedFrame > 0) moveSelected(1); },
     framedelete() {
       if (!frameSelected() || selectedFrame === 0) return;
-      commit(removeFrame(doc, selectedFrame), "Cycle deleted.");
+      commit(removeFrame(doc, selectedFrame), MSG.cycleDeleted);
       selectedFrame = Math.min(selectedFrame, framesOf(doc).length - 1);
       renderFrames();
     },
     async framesexport(format) {
       if (!format) return exportWin.open({ mode: "frames" });
-      if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
+      if (format !== "svg" && format !== "png") return status(MSG.chooseSvgOrPng, true);
       const frames = framesOf(doc);
-      if (!frames.length) { status("There are no cycles yet.", true); return; }
+      if (!frames.length) { status(MSG.thereAreNoCycles, true); return; }
       const what = framesWhat.value;
       try {
         const includeBackdrop = what !== "timing" && askBackdrop();
@@ -1614,17 +1615,17 @@ export async function mount(root, options = {}) {
           }
           await new Promise((r) => setTimeout(r, 200));   // so the browser takes every download
         }
-        status(`Exported ${frames.length} ${what === "timing" ? "timing diagrams" : what === "slide" ? "slides" : "schematics"} as ${format.toUpperCase()}.`);
+        status(fill(MSG.exportedAs, { count: frames.length, what: what === "timing" ? MSG.timingDiagrams : what === "slide" ? "slides" : "schematics", format: format.toUpperCase() }));
       } catch (e) { status(e.message, true); }
     },
     async framesslide() {
       const frames = framesOf(doc);
-      if (!frames.length) { status("There are no cycles yet: set the levels and press Capture cycle."); return; }
+      if (!frames.length) { status(MSG.thereAreNoCycles2); return; }
       try {
         const text = await gridNow(frames, askBackdrop());
         download(text, exportName(doc.id, "frames_slide", "svg"), "image/svg+xml");
         download(await pngOf(text), exportName(doc.id, "frames_slide", "png"), "image/png");
-        status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} cycles on one slide, SVG and PNG.`);
+        status(fill(MSG.exportedAndPngCycles, { id: exportName(doc.id, "frames_slide", "svg"), count: frames.length }));
       } catch (e) { status(e.message, true); }
     },
     help() { if (!moduleCommand("help")) shell.keys.toggle(); },
@@ -1634,7 +1635,7 @@ export async function mount(root, options = {}) {
       store.remove(THEME);
       privateRoles = null; applyCanvas();
       render();
-      status("Back to the pack's default theme.");
+      status(MSG.backToThePack);
     },
   };
   /** A PNG at 300 dpi of an SVG sized in px (96 per inch): the truth table and K-maps. */
@@ -1654,33 +1655,33 @@ export async function mount(root, options = {}) {
     const art = xc.art ??= await artifacts({ frame: -1 });
     if (include.circuit) {
       add("figures/circuit.svg", art.circuit, "circuit"); add("figures/circuit.png", await png(art.circuit), "circuit");
-      figures.push({ file: "figures/circuit.png", caption: `Circuit of ${id}.` });
+      figures.push({ file: "figures/circuit.png", caption: fill(MSG.circuitOf, { id }) });
     }
     if (include.timing && timingTool) {
       const t = xc.timing ??= await timingTool.exportAssets();
       if (namesSignals(t.source)) {
         add("figures/timing.svg", t.svg, "timing"); add("figures/timing.png", t.png, "timing");
-        figures.push({ file: "figures/timing.png", caption: `Timing diagram of ${id}.` });
-      } else skipped.push("timing diagram");
+        figures.push({ file: "figures/timing.png", caption: fill(MSG.timingDiagramOf, { id }) });
+      } else skipped.push(MSG.timingDiagram);
     }
     if (include.truth && art.truthTable) {
       add("figures/truth-table.svg", art.truthTable, "truth"); add("figures/truth-table.png", await pngPx(art.truthTable), "truth");
       const { inputs, outputs, rows, tex } = art.design;
-      tables.push({ caption: `Truth table of ${id}.`, latex: R.truthTableTex({ inputs: inputs.map((x) => tex[x]), outputs: outputs.map((x) => tex[x]), rows: rows.map((r) => [...inputs.map((x) => r.inputs[x]), ...outputs.map((x) => r.outputs[x])]) }) });
+      tables.push({ caption: fill(MSG.truthTableOf, { id }), latex: R.truthTableTex({ inputs: inputs.map((x) => tex[x]), outputs: outputs.map((x) => tex[x]), rows: rows.map((r) => [...inputs.map((x) => r.inputs[x]), ...outputs.map((x) => r.outputs[x])]) }) });
     }
     if (include.kmaps) for (const k of art.kmaps) {
       const f = `figures/kmap-${R.fileSafe(k.output)}`;
       add(`${f}.svg`, k.svg, "kmaps"); add(`${f}.png`, await pngPx(k.svg), "kmaps");
-      figures.push({ file: `${f}.png`, captionTex: `K-map of $${art.design.tex[k.output]}$ in ${R.texEscape(id)}.`, width: "0.45\\linewidth" });
+      figures.push({ file: `${f}.png`, captionTex: fill(MSG.kMapOfIn, { output: art.design.tex[k.output], id: R.texEscape(id) }), width: "0.45\\linewidth" });
     }
     if (include.slide && PARTS.slide) {
       const s = await cached("slide", () => slideNow());
       add("figures/slide.svg", s, "slide"); add("figures/slide.png", await png(s), "slide");
-      figures.push({ file: "figures/slide.png", caption: `Slide of ${id}.` });
+      figures.push({ file: "figures/slide.png", caption: fill(MSG.slideOf, { id }) });
     }
     if (include.code) {
       const m = moduleFile(d, pack), tb = testbenchFile(d, pack);
-      if (m.text) add(`code/${m.name}`, m.text, "code"); else skipped.push("SystemVerilog");
+      if (m.text) add(`code/${m.name}`, m.text, "code"); else skipped.push(MSG.systemverilog);
       if (tb.text) add(`code/${tb.name}`, tb.text, "code"); else skipped.push("testbench");
     }
     if (include.data) {
@@ -1692,7 +1693,7 @@ export async function mount(root, options = {}) {
         // K-map LaTeX (TikZ): blank, filled, groups circled, and the final expression, one set per output.
         if (inputs.length >= 2 && inputs.length <= 4) for (const k of art.kmaps) {
           const m = kmapOf({ variables: inputs, outputs: [{ name: k.output, table: rows.map((r) => (r.outputs[k.output] === "0" || r.outputs[k.output] === "1" ? r.outputs[k.output] : "-")).join("") }] }, 0, "sop", 0);
-          if (m.error) { skipped.push(`K-map LaTeX of ${k.output}`); continue; }
+          if (m.error) { skipped.push(fill(MSG.kMapLatexOf, { output: k.output })); continue; }
           for (const kind of KMAP_LATEX_KINDS) add(`data/kmap-${R.fileSafe(k.output)}-${kind.id}.${kind.id === "answer" ? "txt" : "tex"}`, kmapLatex(m, kind.id, k.output, art.design.tex[k.output]), "data");
         }
       }
@@ -1740,15 +1741,15 @@ export async function mount(root, options = {}) {
     if (item === "sv" || item === "tb") {
       let r;
       try { r = item === "tb" ? testbenchFile(d, pack) : moduleFile(d, pack); } catch (e) { return { error: e.message }; }
-      if (r.problems) return { error: `${problemText(r.problems[0])}${r.problems.length > 1 ? ` (and ${r.problems.length - 1} more)` : ""}` };
+      if (r.problems) return { error: `${problemText(r.problems[0])}${r.problems.length > 1 ? fill(MSG.andMore2, { count: r.problems.length - 1 }) : ""}` };
       return { files: [{ name: r.name, text: r.text }] };
     }
     const r = parts.func.exportFiles(item, D.serialize(designDoc(), pack), writtenFunction(), portNames());
     if (r.error) return { error: r.error };
     return { files: r.files.map((f) => ({ name: `${designDoc().id}-${f.file}`, text: f.text })) };
   }
-  const HARDWARE = [["sv", "SystemVerilog"], ["tb", "Testbench"], ["forms-verilog", "Verilog assign", true], ["function-files", "Function file", true]];
-  const DATA = [["table-markdown", "Markdown table"], ["table-latex", "LaTeX table"], ["forms-latex", "LaTeX equations"], ["table-csv", "CSV table"]];
+  const HARDWARE = [["sv", MSG.systemverilog], ["tb", MSG.testbench], ["forms-verilog", MSG.verilogAssign, true], ["function-files", MSG.functionFile, true]];
+  const DATA = [["table-markdown", MSG.markdownTable], ["table-latex", MSG.latexTable], ["forms-latex", MSG.latexEquations], ["table-csv", MSG.csvTable]];
 
   const frameNames = (fmt) => {
     const n = framesOf(doc).length, what = framesWhat.value;
@@ -1765,30 +1766,30 @@ export async function mount(root, options = {}) {
       describe(target) {
         if (target === "project") {
           const d = designDoc(), s = sweep(d, pack), n = portsOf(d).inputs.length, v = xc.values;
-          const why = { truth: s.rows ? "" : s.error, kmaps: !s.rows ? s.error : n < 2 || n > 4 ? `A K-map shows 2 to 4 inputs; this design has ${n}.` : "", slide: PARTS.slide ? "" : "The Slide section is not on this page." };
+          const why = { truth: s.rows ? "" : s.error, kmaps: !s.rows ? s.error : n < 2 || n > 4 ? fill(MSG.aKMapShows, { n }) : "", slide: PARTS.slide ? "" : MSG.theSlideSectionIs };
           const stored = rememberedAuthor.load(store, AUTHOR_KEY);
-          const items = [["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmaps", "K-maps"], ["slide", "Slide"], ["code", "SystemVerilog"], ["data", "Data"]]
+          const items = [["circuit", MSG.circuit], ["timing", MSG.timingDiagram2], ["truth", MSG.truthTable], ["kmaps", "K-maps"], ["slide", MSG.slide], ["code", MSG.systemverilog], ["data", MSG.data]]
             .map(([id, label]) => ({ id, label, checked: true, disabled: !!why[id], why: why[id] }));
           return { items, options: [
-            { kind: "text", name: "title", label: "Title", value: v.title ?? d.id },
-            { kind: "text", name: "author", label: "Author", value: v.author ?? stored.author },
-            { kind: "check", name: "remember", label: "Remember on this device", checked: v.remember ?? stored.remember },
-            { kind: "text", name: "course", label: "Course", value: v.course ?? "" },
-            { kind: "date", name: "date", label: "Date", value: v.date ?? today() },
-            { kind: "area", name: "description", label: "Description", value: v.description ?? "" },
-            { kind: "check", name: "settings", label: "Include layout and view settings", checked: v.settings ?? true },
-            { kind: "check", name: "history", label: "Include earlier saves", checked: v.history ?? false },
+            { kind: "text", name: "title", label: MSG.title, value: v.title ?? d.id },
+            { kind: "text", name: "author", label: MSG.author, value: v.author ?? stored.author },
+            { kind: "check", name: "remember", label: MSG.rememberOnThisDevice, checked: v.remember ?? stored.remember },
+            { kind: "text", name: "course", label: MSG.course, value: v.course ?? "" },
+            { kind: "date", name: "date", label: MSG.date, value: v.date ?? today() },
+            { kind: "area", name: "description", label: MSG.description, value: v.description ?? "" },
+            { kind: "check", name: "settings", label: MSG.includeLayoutAndView, checked: v.settings ?? true },
+            { kind: "check", name: "history", label: MSG.includeEarlierSaves, checked: v.history ?? false },
           ] };
         }
         if (target === "figures") {
-          const n = framesOf(doc).length, what = opt.view === "timing" ? "Timing diagram" : opt.view === "slide" ? "Slide" : "Schematic";
-          const items = exportMode === "frames" ? [] : [{ id: "view", label: `This view (${what})`, checked: true }];
-          items.push({ id: "frames", label: `All cycles (${n})`, checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : "No cycles yet." });
-          return { items, options: [{ kind: "radio", name: "format", label: "Format", value: xc.values.format ?? "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: "PNG, 300 dpi" }] }] };
+          const n = framesOf(doc).length, what = opt.view === "timing" ? MSG.timingDiagram2 : opt.view === "slide" ? MSG.slide : MSG.schematic;
+          const items = exportMode === "frames" ? [] : [{ id: "view", label: fill(MSG.thisView, { what }), checked: true }];
+          items.push({ id: "frames", label: fill(MSG.allCycles, { n }), checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : MSG.noCyclesYet });
+          return { items, options: [{ kind: "radio", name: "format", label: MSG.format, value: xc.values.format ?? "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: MSG.png300Dpi }] }] };
         }
         if (target === "slides") {
           const n = framesOf(doc).length;
-          return { items: [], note: n ? "" : "No cycles yet.", options: [{ kind: "radio", name: "slides", label: "Slides", value: xc.values.slides ?? "one", choices: [{ value: "one", label: "This slide" }, ...(n ? [{ value: "frames", label: `One slide per cycle (${n})` }] : [])] }] };
+          return { items: [], note: n ? "" : MSG.noCyclesYet, options: [{ kind: "radio", name: "slides", label: MSG.slides, value: xc.values.slides ?? "one", choices: [{ value: "one", label: MSG.thisSlide }, ...(n ? [{ value: "frames", label: fill(MSG.oneSlidePerCycle, { n }) }] : [])] }] };
         }
         const list = target === "hardware" ? HARDWARE.filter(([, , fn]) => !fn || PARTS.func) : DATA;
         return { items: list.map(([id, label], i) => { const r = textFiles(id); return { id, label, checked: i === 0 && !r.error, disabled: !!r.error, why: r.error ?? "" }; }), options: [] };
@@ -1798,11 +1799,11 @@ export async function mount(root, options = {}) {
         if (target === "project") {
           if (!s.items.length) return { files: [] };
           const b = await builtProject(s);
-          return { files: b.entries, note: b.skipped.length ? `Not included: ${b.skipped.join(", ")}.` : "" };
+          return { files: b.entries, note: b.skipped.length ? fill(MSG.notIncluded, { skipped: b.skipped.join(", ") }) : "" };
         }
         if (target === "slides") {
           const b = await builtDeck(s);
-          return { files: b.entries, note: b.notes.length ? `Not carried: ${b.notes.join("; ")}.` : "" };
+          return { files: b.entries, note: b.notes.length ? fill(MSG.notCarried, { notes: b.notes.join("; ") }) : "" };
         }
         if (target === "figures") {
           const fmt = s.values.format ?? "svg", names = [...(s.items.includes("view") ? [viewName(fmt)] : []), ...(s.items.includes("frames") ? frameNames(fmt) : [])];
@@ -1812,18 +1813,18 @@ export async function mount(root, options = {}) {
       },
       async run(target, s, progress) {
         if (target === "project") {
-          progress("Writing the project...");
+          progress(MSG.writingTheProject);
           const choice = projectChoice(s);
           rememberedAuthor.save(store, AUTHOR_KEY, choice.values.author, !!s.values.remember);
           const b = await builtProject(s);
           download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
-          return `Wrote ${b.fileName}, ${b.zip.names.length} files${b.skipped.length ? `; not included: ${b.skipped.join(", ")}` : ""}.`;
+          return fill(MSG.wroteFiles, { fileName: b.fileName, count: b.zip.names.length, count2: b.skipped.length ? fill(MSG.notIncluded2, { skipped: b.skipped.join(", ") }) : "" });
         }
         if (target === "slides") {
-          progress("Writing the deck...");
+          progress(MSG.writingTheDeck);
           const b = await builtDeck(s);
           download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
-          return `Wrote ${b.fileName}, ${b.slides} slide${b.slides === 1 ? "" : "s"}${b.notes.length ? `; not carried: ${b.notes.join("; ")}` : ""}.`;
+          return fill(MSG.wroteSlide, { fileName: b.fileName, slides: b.slides, slides2: b.slides === 1 ? "" : "s", count: b.notes.length ? fill(MSG.notCarried2, { notes: b.notes.join("; ") }) : "" });
         }
         if (target === "figures") {
           const fmt = s.values.format ?? "svg";
@@ -1837,7 +1838,7 @@ export async function mount(root, options = {}) {
           if (r.error) throw new Error(`Not exported: ${r.error}.`);
           for (const f of r.files) { progress(f.name); download(f.text, f.name, "text/plain"); written.push(f.name); }
         }
-        return `Exported ${written.join(", ")}.`;
+        return fill(MSG.exported2, { written: written.join(", ") });
       },
     },
   });
@@ -1882,14 +1883,14 @@ export async function mount(root, options = {}) {
     slides,
     svg: () => makeSvg(),
     png: async () => pngOf(await makeSvg()),
-    latex: () => `\\includegraphics{${outputFileName(name(), "png").replace(/\.png$/, "")}}`,
+    latex: () => fill(MSG.includegraphics, { png: outputFileName(name(), "png").replace(/\.png$/, "") }),
     markdown: () => `![${doc.id}](${outputFileName(name(), "png")})`,
   }, { ready: () => Promise.resolve(), doc: () => doc, name: () => doc.id, tool: "schematic-editor", cache: typeset }).mount(output, name, { embed: !!options.embed });
   mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false), () => ({ name: doc.id, unnamed: doc.id === D.newDoc().id, kind: "circuit", source: D.serialize(doc, pack) }));
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
-  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status("Select a cycle in the list first."); return false; };
+  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status(MSG.selectACycleIn); return false; };
   function moveSelected(by) {
     if (!frameSelected() || selectedFrame === 0) return;
     const n = framesOf(doc).length, j = selectedFrame + by;
@@ -1916,7 +1917,7 @@ export async function mount(root, options = {}) {
     const cycleSel = $("[data-nl-cycle]");   // TM7b: the Node levels pane shows which cycle is edited
     if (cycleSel) { cycleSel.options = frames.map((f, i) => [String(i), `${numbered(i, frames.length)} ${shownName(f.name)}`]); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
     const ol = $(".fe-frame-list");
-    ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(shownName(f.name))}</button></li>`).join("") : `<li class="fe-hint">No cycles yet.</li>`;
+    ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(shownName(f.name))}</button></li>`).join("") : `<li class="fe-hint">${MSG.noCyclesYet}</li>`;
   }
   $(".fe-frame-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-frame]");
@@ -1924,7 +1925,7 @@ export async function mount(root, options = {}) {
     selectedFrame = +b.dataset.frame;
     render();
     const f = framesOf(doc)[selectedFrame];
-    const message = selectedFrame === 0 ? "Showing Cycle 0: set initial levels on the canvas." : `Showing cycle "${shownName(f.name)}": its levels are on the canvas.`;
+    const message = selectedFrame === 0 ? MSG.showingCycle0Set : fill(MSG.showingCycleItsLevels, { name: shownName(f.name) });
     commit(applyFrame(doc, f), message, { preserveLevels: true });
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     renderFrames();
@@ -1951,15 +1952,15 @@ export async function mount(root, options = {}) {
     if (!Number.isInteger(step) || step < 0) return;
     if (!timingTool) { pendingTimingSteps.add(step); return; }
     const result = timingTool.setSignalLevels(step, circuitLevelsForTiming());
-    if (result.updated) status(`Updated timing step ${step + 1} from the schematic logic levels.`);
-    else status(result.error ?? "No matching timing signals to update.", true);
+    if (result.updated) status(fill(MSG.updatedTimingStepFrom, { step: step + 1 }));
+    else status(result.error ?? MSG.noMatchingTimingSignals, true);
   }
   function populateFromTiming({ auto = false, quiet = false, clearWhenEmpty = false } = {}) {
     if (!PARTS.timing) return;
     let sent = null;
     try { sent = JSON.parse(store.get(TIMING_SEND) ?? "null"); } catch { sent = null; }
     if (!sent?.signals?.length && !clearWhenEmpty) {
-      if (!auto) status("There is no timing diagram yet.");
+      if (!auto) status(MSG.thereIsNoTiming);
       return;
     }
     const previousFrame = selectedFrame;
@@ -1980,24 +1981,24 @@ export async function mount(root, options = {}) {
     commit(next, null, { preserveLevels: true });
     renderFrames();
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
-    if (!quiet) status(`Cycle 0 and ${r.steps} timing steps are now synced. Drives: ${r.matched.join(", ") || "nothing"}.${r.unmatched.length ? ` No wire, port or element named: ${r.unmatched.join(", ")} (name a wire with its Net label).` : ""}`, !!r.steps && !r.matched.length);
+    if (!quiet) status(fill(MSG.cycle0AndTiming, { steps: r.steps, matched: r.matched.join(", ") || "nothing", count: r.unmatched.length ? fill(MSG.noWirePortOr, { unmatched: r.unmatched.join(", ") }) : "" }), !!r.steps && !r.matched.length);
   }
   function calculateTiming() {
-    if (!timingTool) return status("Open the timing editor first.", true);
-    if (logicModeOf(doc) !== "calculated") return status("Enable calculated logic levels before calculating timing.", true);
+    if (!timingTool) return status(MSG.openTheTimingEditor, true);
+    if (logicModeOf(doc) !== "calculated") return status(MSG.enableCalculatedLogicLevels, true);
     const signals = timingTool.getSignals();
-    if (!signals.length) return status("Add timing signals before calculating.", true);
+    if (!signals.length) return status(MSG.addTimingSignalsBefore, true);
     // Behaviour is circuit-model's simulator (simlevels.js). What it cannot calculate: a level that changes inside a step
     // (a fractional period or shift: each frame holds one level per step), and a calculated signal drawn with a period
     // or a shift (its calculated cells are its own wave characters).
     const inexact = signals.find((signal) => signal.exact === false);
-    if (inexact) return status(`Cannot calculate with ${inexact.name}: with period ${inexact.period}, phase ${inexact.phase || 0} and delay ${inexact.delay || 0} its level changes inside a step, and a cycle holds one level per step.`, true);
+    if (inexact) return status(fill(MSG.cannotCalculateWithWith, { name: inexact.name, period: inexact.period, phase: inexact.phase || 0, delay: inexact.delay || 0 }), true);
     const nets = D.deriveNets(doc, pack);
     // Timing-pane cells set by hand on a driven signal are forces in their frames (F24): record them from the frames.
     const synced = handLevelsFromFrames(framesFromSignals(doc, nets, signals, pack).doc, pack, 1);
     const driven = drivenWireIds(synced, pack);
     const shiftedOutput = signals.find((signal) => (signal.period !== 1 || signal.phase || signal.delay) && targetsOf(synced, nets, signal.name, pack).wires.some((id) => driven.has(id)));
-    if (shiftedOutput) return status(`Cannot calculate ${shiftedOutput.name}: a calculated signal needs period 1 and zero phase and delay.`, true);
+    if (shiftedOutput) return status(fill(MSG.cannotCalculateACalculated, { name: shiftedOutput.name }), true);
     const frames = framesOf(synced);
     let problem = null, results = [], forced = null;
     try {
@@ -2008,9 +2009,9 @@ export async function mount(root, options = {}) {
       }));
       const run = calculateSteps(synced, pack, levels, pulses);
       results = run.results; forced = run.forced;
-      if (run.warnings.length) problem = `Feedback did not settle in ${run.warnings.length === 1 ? "one step" : `${run.warnings.length} steps`}; those outputs are X.`;
+      if (run.warnings.length) problem = fill(MSG.feedbackDidNotSettle, { count: run.warnings.length === 1 ? MSG.oneStep : `${run.warnings.length} steps` });
     } catch (error) {
-      problem = `Calculation stopped: ${error.message}`;
+      problem = fill(MSG.calculationStopped, { message: error.message });
     }
     if (results.length) {
       let next = setCalculatedFrames(synced, results, forced);
@@ -2026,7 +2027,7 @@ export async function mount(root, options = {}) {
       if (Object.keys(updates).length) timingTool.setCalculatedLevels(updates);
       renderFrames();
     }
-    status(problem ? `Calculated ${results.length} timing steps. ${problem}` : `Calculated ${results.length} timing steps.`, !!problem);
+    status(problem ? fill(MSG.calculatedTimingSteps, { count: results.length, problem }) : fill(MSG.calculatedTimingSteps2, { count: results.length }), !!problem);
   }
   function selectTimingFrame(step) {
     if (!Number.isInteger(step) || step < 0) return;
@@ -2066,15 +2067,15 @@ export async function mount(root, options = {}) {
   function namesKey() { return N.namesKey(designDoc()); }
   /** Save an edited label for a signal (empty: back to its port's label), as one undo step. */
   function setSignalLabel(name, text) {
-    if (levels.length) { status("Go back to the top level to edit a signal's label.", true); return; }
-    commit(N.withSignalLabel(doc, name, text), text ? `Label of ${name} set.` : `Label of ${name} cleared.`);
+    if (levels.length) { status(MSG.goBackToThe, true); return; }
+    commit(N.withSignalLabel(doc, name, text), text ? fill(MSG.labelOfSet, { name }) : fill(MSG.labelOfCleared, { name }));
   }
   /** FX2: a timing lane that is a circuit node was renamed: rename the net's label here (one undo step), so there is one name. */
   function renameNode(from, to) {
-    if (levels.length) return { error: "Go back to the top level to rename a net." };
+    if (levels.length) return { error: MSG.goBackToThe2 };
     const r = N.renameNet(doc, pack, from, to);
     if (r.error) return { error: r.error };
-    commit(r.doc, `Renamed the net ${from} to ${to}.`);
+    commit(r.doc, fill(MSG.renamedTheNetTo, { from, to }));
     foldTimingSync = true;   // the lane is renamed right after this returns; its sync is part of the same step
     queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.depth; });
     return { ok: true };
@@ -2119,13 +2120,13 @@ export async function mount(root, options = {}) {
     let next = ensureFrameZero(resolveLogic(convertHandLevels(parsed, pack), pack));   // files from before F24: hand-set levels to scenario fields
     try { drawing(next, pack, { typeset }); D.lint(next, pack); } catch (e) { throw new Error(`the figure could not be drawn (${e.message})`); }   // a dry run: nothing changes if it fails
     loadWarnings = D.netsMatch(nets, D.deriveNets(next, pack)) ? [] :
-      ["The file's nets did not match its drawing. Saving writes the nets the drawing makes."];
+      [MSG.theFileSNets];
     // W3: the Timing Diagram follows the design opened; its frames come in the same undo step as the circuit
     const fresh = timingForDesign(next, record);
     if (fresh?.signals && framesOf(next).length <= 1) next = framesFromSignals(next, D.deriveNets(next, pack), fresh.signals, pack).doc;
     loadingDesign = true;
     try {
-      if (record) { exitToTop(); selectedFrame = 0; commit(next, `Opened ${next.id}.`); }
+      if (record) { exitToTop(); selectedFrame = 0; commit(next, fill(MSG.opened, { id: next.id })); }
       else { levels.length = 0; doc = next; history.clear(); timingTool?.setCircuit(D.serialize(doc, pack)); }
     } finally { loadingDesign = false; }
     if (fresh) setTimingSource(fresh.timing);
@@ -2191,7 +2192,7 @@ export async function mount(root, options = {}) {
     });
     if (destroyed) { timingTool?.destroy?.(); timingTool = null; return; }
     if (!$("[data-do=calculate-timing]")) {   // TM2: in the Logic pane, beside "Calculate logic levels"; shown in the Timing tab
-      $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${shownNow.includes("timing") ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">Calculate timing from schematic</button></div>`);
+      $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${shownNow.includes("timing") ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">${MSG.calculateTimingFromSchematic}</button></div>`);
       $("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
     }
     timingTool.setCircuit(D.serialize(designDoc(), pack));
@@ -2268,7 +2269,7 @@ export async function mount(root, options = {}) {
       const lines = Array.from({ length: rows.length + 1 }, (_, i) => `<path d="M0 ${i * rowH + .5}H${width}"/>`).join("");
       const headings = headerTex.map((tex, col) => glyph(tex, col * cellW + cellW / 2, rowH / 2)).join("");
       const body = rows.slice(1).map((row, r) => row.map((value, col) => glyph(String(value), col * cellW + cellW / 2, (r + 1.5) * rowH)).join("")).join("");
-      return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Truth table" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor"><g stroke-width="1">${lines}</g><g fill="currentColor" stroke="none">${headings}${body}</g></svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${MSG.truthTable}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor"><g stroke-width="1">${lines}</g><g fill="currentColor" stroke="none">${headings}${body}</g></svg>`;
     };
     const truthFormats = {
       latex: () => {
@@ -2317,7 +2318,7 @@ export async function mount(root, options = {}) {
       const outputs = N.signalNames(doc, pack).filter((name) => !inputs.includes(name));
       portList.innerHTML = N.signalNames(doc, pack).map((name) => {
         const port = doc.ports.find((item) => item.id === name);
-        const kind = port?.dir === "in" ? "Input" : port?.dir === "out" ? "Output" : "Net";
+        const kind = port?.dir === "in" ? MSG.input : port?.dir === "out" ? MSG.output : MSG.net;
         return `<option value="${esc(N.plainName(doc, name, pack))}">${kind}</option>`;
       }).join("");
       if (tableMode.value === "arbitrary") return;
@@ -2349,7 +2350,7 @@ export async function mount(root, options = {}) {
       let rows;
       try { rows = parseTable(tableInput.value); }
       catch { tableGrid.replaceChildren(); if (tableActions) tableActions.element.hidden = true; return; }
-      tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="Case ${i + 1}, ${esc(rows[0][j])}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="${fill(MSG.case, { i: i + 1, j: esc(rows[0][j]) })}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const headings = [...tableGrid.querySelectorAll("[data-table-name]")];
       const pairs = headings.map((heading) => {
         try { return [heading, shownTex(realName(heading.dataset.tableName))]; } catch { return [heading, null]; }
@@ -2360,7 +2361,7 @@ export async function mount(root, options = {}) {
           if (!heading.isConnected || !parsed?.ok) continue;
           heading.innerHTML = `<svg role="img" aria-label="${esc(heading.dataset.tableName)}" viewBox="${parsed.left * 1000} ${-parsed.height * 1000} ${parsed.width * 1000} ${(parsed.height + parsed.depth) * 1000}" width="${parsed.width}em" height="${parsed.height + parsed.depth}em"><g color="currentColor">${statusNodesMarkup(parsed.nodes)}</g></svg>`;
         }
-      }).catch((error) => { latexStatus.textContent = `Could not typeset table names: ${error.message}`; latexStatus.setAttribute("data-error", ""); });
+      }).catch((error) => { latexStatus.textContent = fill(MSG.couldNotTypesetTable, { message: error.message }); latexStatus.setAttribute("data-error", ""); });
       if (tableActions) tableActions.element.hidden = false;
       else tableActions = mountOutputActions(tableGrid, { label: truthLabel, formats: truthFormats });
     };
@@ -2381,9 +2382,9 @@ export async function mount(root, options = {}) {
       const passed = result.checks.filter((item) => item.pass).length;
       const unresolved = result.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
       results.removeAttribute("data-error");
-      results.innerHTML = `<p>${passed} of ${result.checks.length} cases match the circuit.${unresolved ? ` ${unresolved} output(s) unresolved (X).` : ""}</p><ol>${result.checks.map((item) => {
-        const detail = item.outputs.map((o) => ({ ...o, name: headingFor(o.name) })).map((output) => output.unresolved ? `${output.name}: UNRESOLVED (expected ${output.expected}, got X)` : output.pass ? `${output.name}: PASS` : `${output.name}: expected ${output.expected}, got ${output.actual}`).join("; ");
-        return `<li data-pass="${item.pass}">Case ${item.case} (${Object.entries(item.inputs).map(([name, value]) => `${esc(headingFor(name))}=${value}`).join(", ")}): ${esc(detail)}</li>`;
+      results.innerHTML = `<p>${fill(MSG.ofCasesMatchThe, { passed, count: result.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" })}</p><ol>${result.checks.map((item) => {
+        const detail = item.outputs.map((o) => ({ ...o, name: headingFor(o.name) })).map((output) => output.unresolved ? fill(MSG.unresolvedExpectedGotX, { name: output.name, expected: output.expected }) : output.pass ? fill(MSG.pass, { name: output.name }) : fill(MSG.expectedGot, { name: output.name, expected: output.expected, actual: output.actual })).join("; ");
+        return `<li data-pass="${item.pass}">${fill(MSG.case2, { case: item.case, value: Object.entries(item.inputs).map(([name, value]) => `${esc(headingFor(name))}=${value}`).join(", "), detail: esc(detail) })}</li>`;
       }).join("")}</ol>`;
     };
     const displayError = (error) => {
@@ -2434,11 +2435,11 @@ export async function mount(root, options = {}) {
         refreshLatex();
         renderTableGrid();
         autoTable = false;
-        latexStatus.textContent = "Loaded this project's saved copy.";
+        latexStatus.textContent = MSG.loadedThisProjectS;
       } catch (error) {
         refreshTableHeader(true);
         refreshLatex();
-        latexStatus.textContent = `Could not load the saved copy: ${error.message}`;
+        latexStatus.textContent = fill(MSG.couldNotLoadThe, { message: error.message });
         latexStatus.setAttribute("data-error", "");
       }
     };
@@ -2514,7 +2515,7 @@ export async function mount(root, options = {}) {
           autoTable = false;
           refreshLatex(); renderTableGrid();
           results.removeAttribute("data-error");
-          results.textContent = `${2 ** inputs.length} cases ready to edit.`;
+          results.textContent = fill(MSG.casesReadyToEdit, { count: 2 ** inputs.length });
         } else if (action === "generate") {
           const inputs = parseNames(inputNames), outputs = parseNames(outputNames);
           validateInputs(inputs); validateOutputs(outputs);
@@ -2535,28 +2536,28 @@ export async function mount(root, options = {}) {
           refreshLatex();
           renderTableGrid();
           results.removeAttribute("data-error");
-          results.innerHTML = `<p>Generated ${generated.frames.length} cases. Edit the table, then check it against the circuit.</p>`;
+          results.innerHTML = `<p>${fill(MSG.generatedCasesEditThe, { count: generated.frames.length })}</p>`;
           autoTable = true;
-          applyResult(generated, `Generated ${generated.frames.length} input cases.`, true);
+          applyResult(generated, fill(MSG.generatedInputCases, { count: generated.frames.length }), true);
         } else if (action === "check") {
           const checked = parseTruthTable(realCsv(tableInput.value), doc, pack);
           showResults(checked);
           const passed = checked.checks.filter((item) => item.pass).length;
           const unresolved = checked.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
-          applyResult(checked, `${passed} of ${checked.checks.length} truth-table cases match the circuit.${unresolved ? ` ${unresolved} output(s) unresolved (X).` : ""}`, false);
+          applyResult(checked, fill(MSG.ofTruthTableCases, { passed, count: checked.checks.length, unresolved: unresolved ? fill(MSG.outputSUnresolvedX, { unresolved }) : "" }), false);
         } else if (action === "save-copy") {
           const latex = refreshLatex();
-          if (!latex) throw new Error(latexStatus.textContent || "Enter a valid truth table before saving a copy.");
+          if (!latex) throw new Error(latexStatus.textContent || MSG.enterAValidTruth);
           const copy = JSON.stringify({ schema: "figure-editor-truth-table/1", mode: tableMode.value, inputs: inputNames.value, outputs: outputNames.value, csv: tableInput.value, latex });
           if (!store.set(storageKey(), copy)) throw new Error("Could not save the truth table copy in this browser (storage may be unavailable or full).");
-          latexStatus.textContent = "Saved the table and LaTeX with this project in this browser.";
-          status("Saved a truth-table copy with this project.");
+          latexStatus.textContent = MSG.savedTheTableAnd;
+          status(MSG.savedATruthTable);
         } else if (action === "export-copy") {
           const latex = refreshLatex();
-          if (!latex) throw new Error(latexStatus.textContent || "Enter a valid truth table before exporting a copy.");
+          if (!latex) throw new Error(latexStatus.textContent || MSG.enterAValidTruth2);
           download(new Blob([latex], { type: "application/x-tex" }), exportName(doc.id, "truth_table", "tex"), "application/x-tex");
-          latexStatus.textContent = `Exported ${doc.id}-truth-table.tex.`;
-          status(`Exported ${doc.id}-truth-table.tex.`);
+          latexStatus.textContent = fill(MSG.exportedTruthTableTex, { id: doc.id });
+          status(fill(MSG.exportedTruthTableTex, { id: doc.id }));
         }
       } catch (error) { displayError(error); status(error.message, true); }
     });
@@ -2566,10 +2567,10 @@ export async function mount(root, options = {}) {
   const writtenFunction = () => topDoc().groups?.function ?? null;
   /** Save a written function with the figure (null: the function follows the circuit again), as one undo step. */
   function setWrittenFunction(list) {
-    if (levels.length) { status("Go back to the top level to change the function.", true); followFunction(); return; }
+    if (levels.length) { status(MSG.goBackToThe3, true); followFunction(); return; }
     const groups = { ...doc.groups };
     if (list) groups.function = list; else delete groups.function;
-    commit({ ...doc, groups }, list ? "" : "The function follows the circuit.", { preserveLevels: true });
+    commit({ ...doc, groups }, list ? "" : MSG.theFunctionFollowsThe, { preserveLevels: true });
   }
   /** A circuit made by a section replaces this one as one undo step; the slide and a written function stay. */
   function replaceCircuit(next, written) {
@@ -2580,7 +2581,7 @@ export async function mount(root, options = {}) {
     fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
   }
   /** Replace the circuit with the one built from the function. */
-  function buildFromFunction(text, list, names, said = "Built the circuit from the function.") {
+  function buildFromFunction(text, list, names, said = MSG.builtTheCircuitFrom) {
     exitToTop();
     const next = D.parse(text).doc;
     // The new ports keep the labels the signals were shown with.
@@ -2610,12 +2611,12 @@ export async function mount(root, options = {}) {
   async function mountBlocks() {
     blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(blocksSection, { save: (f) => ifSection?.save(f), load: (f, t) => ifSection?.load(f, t) }); })();
     try { await blocksMounting; if (ifSection) syncDiagram(); }
-    catch (e) { blocksMounting = null; status(`Could not open the Block Diagram section: ${e.message}`, true); }
+    catch (e) { blocksMounting = null; status(fill(MSG.couldNotOpenThe, { message: e.message }), true); }
   }
   async function mountInterface() {   // SHELL1.11: the same storage key as the Block Diagram, so a fresh page starts from one document
     ifMounting ??= (async () => { ifSection = await parts.interface.mount($(".fe-ifsec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(ifSection, { save: (f) => blocksSection?.save(f), load: (f, t) => blocksSection?.load(f, t) }); })();
     try { await ifMounting; syncDiagram(); }
-    catch (e) { ifMounting = null; status(`Could not open the Interface section: ${e.message}`, true); }
+    catch (e) { ifMounting = null; status(fill(MSG.couldNotOpenThe2, { message: e.message }), true); }
   }
   // BUG28b: the FSM tab follows the circuit until it is edited by hand (as the Function section does). A circuit that is not a
   // state machine leaves the FSM as it is, silently.
@@ -2661,7 +2662,7 @@ export async function mount(root, options = {}) {
   async function mountFsm() {
     fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); if (!destroyed) dock("fsm", [...$(".fe-fsmsec").querySelectorAll(".fe-pane")], true); })();   // BUG30: the FSM Editor rail panes go to the host rail, as the Block Diagram ones do
     try { await fsmMounting; }
-    catch (e) { fsmMounting = null; status(`Could not open the FSM section: ${e.message}`, true); }
+    catch (e) { fsmMounting = null; status(fill(MSG.couldNotOpenThe3, { message: e.message }), true); }
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
@@ -2677,7 +2678,7 @@ export async function mount(root, options = {}) {
         if (!checked.error) { const r = await fetch(checked.url, { credentials: "omit", redirect: "error" }); if (r.ok) simSection.load("scenario", await r.text()); }
       }
     }
-    catch (e) { simMounting = null; status(`Could not open the Simulator section: ${e.message}`, true); }
+    catch (e) { simMounting = null; status(fill(MSG.couldNotOpenThe4, { message: e.message }), true); }
   }
   // ---- SHELL2.14: the module tabs (parts.modules): each tool mounts whole in its section; its panes go to the flyout ----
   const moduleState = new Map();   // key -> { element, tool, panes, ready }
@@ -2707,7 +2708,7 @@ export async function mount(root, options = {}) {
     try { await at.ready; }
     catch (e) {
       at.element.remove(); moduleState.delete(key);
-      status(`Could not open this tab: ${e.message}`, true);
+      status(fill(MSG.couldNotOpenThis, { message: e.message }), true);
       return;
     }
     // BUG26: a module that wants the Workbench's circuit (and timing) gets it each time its tab is shown
@@ -2719,7 +2720,7 @@ export async function mount(root, options = {}) {
     for (const m of modules) {
       if (!m.follows?.includes(from)) continue;
       clearTimeout(followTimers.get(m.key));
-      followTimers.set(m.key, setTimeout(() => { if (!destroyed) try { moduleState.get(m.key)?.tool?.follow?.(); } catch (e) { status(`Could not update ${m.key}: ${e.message}`, true); } }, 1000));   // after the shared autosave (800 ms)
+      followTimers.set(m.key, setTimeout(() => { if (!destroyed) try { moduleState.get(m.key)?.tool?.follow?.(); } catch (e) { status(fill(MSG.couldNotUpdate, { key: m.key, message: e.message }), true); } }, 1000));   // after the shared autosave (800 ms)
     }
   }
   /** BUG35b: the same feed, also after every circuit change while the module is mounted (followFunction), shown or not. */
@@ -2727,13 +2728,13 @@ export async function mount(root, options = {}) {
     const spec = modules.find((m) => m.key === key), at = moduleState.get(key);
     if (!spec?.feed || !at?.tool) return;
     try { await spec.feed(at.tool, { name: designDoc().id, circuit: D.serialize(designDoc(), pack), timing: (() => { try { return localStorage.getItem(TIMING_SOURCE); } catch { return null; } })() }); }
-    catch (e) { status(`Could not pass the circuit on: ${e.message}`, true); }
+    catch (e) { status(fill(MSG.couldNotPassThe, { message: e.message }), true); }
   }
   /** One Export and one Keys button: on a module tab they press the module's own. False elsewhere. */
   function moduleCommand(cmd) {
     if (!moduleKeys.includes(opt.view)) return false;
     const at = moduleState.get(opt.view);
-    if (!forward(at?.element, cmd) && cmd === "exportWindow") status("This tab has nothing to export.");
+    if (!forward(at?.element, cmd) && cmd === "exportWindow") status(MSG.thisTabHasNothing);
     return true;
   }
   // ---- the SystemVerilog section: the host's side of parts.sv -------------------------------------------
@@ -2751,12 +2752,12 @@ export async function mount(root, options = {}) {
           // A written function stays only if it is about the circuit that comes in; else the new one is followed.
           const written = writtenFunction(), stays = !!written && !!parts.func?.writtenFits(D.serialize(next, pack), written, N.displayNames(next, pack));
           replaceCircuit(next, stays ? written : null);
-          status(`Imported ${next.id}. Undo (Ctrl+Z) brings the figure back.${written && !stays ? " The function follows the circuit." : ""}`);
+          status(fill(MSG.importedUndoCtrlZ, { id: next.id, theFunctionFollowsThe2: written && !stays ? MSG.theFunctionFollowsThe2 : "" }));
         },
       });
     })();
     try { await svMounting; svSection.refresh(); }
-    catch (e) { svMounting = null; status(`Could not open the SystemVerilog section: ${e.message}`, true); }
+    catch (e) { svMounting = null; status(fill(MSG.couldNotOpenThe5, { message: e.message }), true); }
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
@@ -2784,7 +2785,7 @@ export async function mount(root, options = {}) {
       });
     })();
     try { await funcMounting; funcSection.refresh(); if (PARTS.timing) { await mountTiming(); setupTruthTable(); } }
-    catch (e) { funcMounting = null; status(`Could not open the Function section: ${e.message}`, true); }
+    catch (e) { funcMounting = null; status(fill(MSG.couldNotOpenThe6, { message: e.message }), true); }
   }
   /**
    * The workspaces are sections of one stack (WB2.1: one per tab in the Workbench): the one in view takes the whole stack, the
@@ -2847,7 +2848,7 @@ export async function mount(root, options = {}) {
     const frames = framesOf(doc);
     if (!frames.length || !Number.isFinite(n)) return;
     selectedFrame = Math.max(0, Math.min(frames.length - 1, Math.round(n)));
-    const message = selectedFrame === 0 ? "Cycle 0: initial levels." : `Cycle ${selectedFrame} of ${frames.length - 1}: ${shownName(frames[selectedFrame].name)}`;
+    const message = selectedFrame === 0 ? MSG.cycle0InitialLevels : fill(MSG.cycleOf, { selectedFrame, count: frames.length - 1, name: shownName(frames[selectedFrame].name) });
     commit(applyFrame(doc, frames[selectedFrame]), message, { preserveLevels: true });
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     renderFrames();
@@ -2882,16 +2883,16 @@ export async function mount(root, options = {}) {
     for (const dark of [false, true]) {
       const bg = dark ? (darkRoles().background ?? loaded.baseTheme.roles.background) : loaded.baseTheme.roles.background;
       const colours = Object.fromEntries(LEVELS.map((l) => [l.value, levelNow(l.value, dark)]));
-      for (const w of levelWarnings(colours, bg)) msgs.push(`${dark ? "Dark" : "Light"} canvas: ${w}`);
+      for (const w of levelWarnings(colours, bg)) msgs.push(`${dark ? SLIDE.dark : SLIDE.light} canvas: ${w}`);
     }
     lcWarn.innerHTML = msgs.map((m) => `<li>${esc(m)}</li>`).join("");
   }
   for (const row of lcRows) {
     row.addEventListener("change", (e) => {
       const inp = e.target.closest("input"); if (!inp) return;
-      commit(D.setStyleLevels(doc, withLevelColour(doc.style?.levels, row.dataset.level, inp.dataset.mode, inp.value)), `Level ${row.dataset.level}: ${inp.dataset.mode} colour set.`);
+      commit(D.setStyleLevels(doc, withLevelColour(doc.style?.levels, row.dataset.level, inp.dataset.mode, inp.value)), fill(SLIDE.levelColourSet, { level: row.dataset.level, mode: inp.dataset.mode }));
     });
-    row.querySelector("button").addEventListener("click", () => commit(D.setStyleLevels(doc, Object.fromEntries(Object.entries(doc.style?.levels ?? {}).filter(([k]) => k !== row.dataset.level))), `Level ${row.dataset.level} is back on the theme default.`));
+    row.querySelector("button").addEventListener("click", () => commit(D.setStyleLevels(doc, Object.fromEntries(Object.entries(doc.style?.levels ?? {}).filter(([k]) => k !== row.dataset.level))), fill(SLIDE.levelIsBackOn, { level: row.dataset.level })));
   }
 
   // ---- the slide (F19) ----
@@ -2909,7 +2910,7 @@ export async function mount(root, options = {}) {
   function addRegion(kind) {
     const s = currentSlide(), a = contentArea(s);
     let n = s.regions.length + 1; while (s.regions.some((r) => r.id === `r${n}`)) n++;
-    setSlide({ ...s, layout: "custom", regions: [...s.regions, { id: `r${n}`, kind, label: KINDS[kind], x: a.x, y: a.y, w: Math.min(16, a.w), h: Math.min(10, a.h) }] }, `Added a ${KINDS[kind].toLowerCase()} region. Drag it into place in the slide view.`);
+    setSlide({ ...s, layout: "custom", regions: [...s.regions, { id: `r${n}`, kind, label: KINDS[kind], x: a.x, y: a.y, w: Math.min(16, a.w), h: Math.min(10, a.h) }] }, fill(SLIDE.addedARegionDrag, { kind: KINDS[kind].toLowerCase() }));
   }
   function syncSlide() {
     if (!PARTS.slide) return;
@@ -2947,11 +2948,11 @@ export async function mount(root, options = {}) {
     if (key !== regionsKey && !regionsEl.contains(document.activeElement)) {
       regionsKey = key;
       regionsEl.innerHTML = s.regions.map((r) => `<li class="fe-region" data-r="${esc(r.id)}">
-        <input class="form-control form-control-sm" data-f="label" value="${esc(r.label)}" aria-label="Label of region ${esc(r.id)}">
-        ${uiSelectHtml({ label: "Kind", options: Object.entries(KINDS), value: r.kind, attrs: { "data-f": "kind" } })}
-        ${r.kind === "schematic" ? uiSelectHtml({ label: "Levels shown", options: [["", "Levels: as on the canvas"], ...frames.map((f, i) => [String(i), `Levels: ${numbered(i, frames.length)} ${shownName(f.name)}`])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
-        <span class="fe-theme-buttons">${r.kind === "text" ? "" : `<button type="button" class="${BUTTON}" data-part="svg">SVG</button><button type="button" class="${BUTTON}" data-part="png">PNG</button>`}<button type="button" class="${BUTTON}" data-part="del" aria-label="Delete region ${esc(r.id)}">Delete</button></span>
-      </li>`).join("") || `<li class="fe-hint">No regions: pick a layout or add one.</li>`;
+        <input class="form-control form-control-sm" data-f="label" value="${esc(r.label)}" aria-label="${fill(SLIDE.labelOfRegion, { id: esc(r.id) })}">
+        ${uiSelectHtml({ label: SLIDE.kind, options: Object.entries(KINDS), value: r.kind, attrs: { "data-f": "kind" } })}
+        ${r.kind === "schematic" ? uiSelectHtml({ label: SLIDE.levelsShown, options: [["", SLIDE.levelsAsOnThe], ...frames.map((f, i) => [String(i), fill(SLIDE.levels, { count: numbered(i, frames.length), name: shownName(f.name) })])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
+        <span class="fe-theme-buttons">${r.kind === "text" ? "" : `<button type="button" class="${BUTTON}" data-part="svg">${SLIDE.svg}</button><button type="button" class="${BUTTON}" data-part="png">${SLIDE.png}</button>`}<button type="button" class="${BUTTON}" data-part="del" aria-label="${fill(SLIDE.deleteRegion, { id: esc(r.id) })}">${SLIDE.delete}</button></span>
+      </li>`).join("") || `<li class="fe-hint">${SLIDE.noRegionsPickA}</li>`;
       hydrateSelects(regionsEl, document);
     }
     if (opt.slideView) renderSlideView();
@@ -2973,7 +2974,7 @@ export async function mount(root, options = {}) {
       <text x="${r.x + 0.3}" y="${r.y + 0.3 + k}" font-size="${k}" font-family="var(--bs-font-monospace)" fill="${roles.accent}">${esc(r.label)}</text>
       <rect data-handle="1" x="${r.x + r.w - 1}" y="${r.y + r.h - 1}" width="1" height="1" fill="${roles.accent}" style="cursor:nwse-resize"/>
     </g>`).join("");
-    slideBar.innerHTML = `<span class="label-mono">Layout</span>${Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === s.layout).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" data-tip="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
+    slideBar.innerHTML = `<span class="label-mono">${SLIDE.layout}</span>${Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === s.layout).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" data-tip="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
     slideView.setAttribute("viewBox", `-1 -1 ${w + 2} ${h + 2}`);
     slideView.innerHTML = `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="${roles.accent}" stroke-width="${lw * 1.5}"/>${body}${outlines}`;
   }
@@ -2992,39 +2993,39 @@ export async function mount(root, options = {}) {
     const up = () => {
       slideView.removeEventListener("pointermove", move);
       const next = slideDraft; slideDraft = null;
-      if (next && JSON.stringify(next) !== JSON.stringify(base)) setSlide(next, resize ? "Region resized." : "Region moved.");
+      if (next && JSON.stringify(next) !== JSON.stringify(base)) setSlide(next, resize ? SLIDE.regionResized : SLIDE.regionMoved);
       else syncSlide();
     };
     slideView.addEventListener("pointermove", move);
     slideView.addEventListener("pointerup", up, { once: true });
   });
-  slideBar?.addEventListener("click", (e) => { const b = e.target.closest("[data-layout]"); if (b) setSlide(withLayout(currentSlide(), b.dataset.layout, { reset: true }), `Layout: ${SLIDE_LAYOUTS[b.dataset.layout].name}.`); });
+  slideBar?.addEventListener("click", (e) => { const b = e.target.closest("[data-layout]"); if (b) setSlide(withLayout(currentSlide(), b.dataset.layout, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[b.dataset.layout].name })); });
   for (const k of Object.keys(SPLITS)) $(`[name="fe-split-${k}"]`).addEventListener("change", (e) => {
     const s = currentSlide();
-    if (!(s.layout in SLIDE_LAYOUTS)) return status("Pick a layout first: dividers belong to a layout.");
+    if (!(s.layout in SLIDE_LAYOUTS)) return status(SLIDE.pickALayoutFirst);
     setSlide(withSplit(s, k, Number(e.target.value)), `${SPLITS[k].name} set.`);
   });
   slideEls.show.addEventListener("change", () => { opt.slideView = slideEls.show.checked; saveOptions(); syncSlide(); });
-  slideEls.format.addEventListener("change", () => setSlide(withLayout({ ...currentSlide(), format: slideEls.format.value }, currentSlide().layout === "custom" ? "over" : currentSlide().layout), "Slide size changed; the layout was fitted again."));
+  slideEls.format.addEventListener("change", () => setSlide(withLayout({ ...currentSlide(), format: slideEls.format.value }, currentSlide().layout === "custom" ? "over" : currentSlide().layout), SLIDE.slideSizeChangedThe));
   for (const k of ["header", "footer"]) slideEls[k].addEventListener("change", () => {
     const s = { ...currentSlide(), [`${k}Cm`]: Number(slideEls[k].value) || 0 };
-    setSlide(s.layout === "custom" ? s : withLayout(s, s.layout), `${k === "header" ? "Header" : "Footer"} height changed.`);
+    setSlide(s.layout === "custom" ? s : withLayout(s, s.layout), fill(SLIDE.heightChanged, { footer: k === "header" ? SLIDE.header : SLIDE.footer }));
   });
-  slideEls.layout.addEventListener("change", () => setSlide(withLayout(currentSlide(), slideEls.layout.value, { reset: true }), `Layout: ${SLIDE_LAYOUTS[slideEls.layout.value].name}.`));
+  slideEls.layout.addEventListener("change", () => setSlide(withLayout(currentSlide(), slideEls.layout.value, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[slideEls.layout.value].name })));
   // W3: panes and arrangement pick one of the combination layouts; the output lists say what the table and K-maps show
   const mixChanged = () => {
     const kinds = [...root.querySelectorAll("[data-mix-kind]:checked")].map((b) => b.dataset.mixKind);
     if (!kinds.length) return syncSlide();
     const want = $('[name="fe-slide-arrangement"]').value, arr = mixArrangements(kinds).some(([k]) => k === want) ? want : "side";
     const id = mixId(kinds, arr);
-    setSlide(withLayout(currentSlide(), id, { reset: true }), `Layout: ${SLIDE_LAYOUTS[id].name}.`);
+    setSlide(withLayout(currentSlide(), id, { reset: true }), fill(SLIDE.layout2, { name: SLIDE_LAYOUTS[id].name }));
   };
   for (const box of root.querySelectorAll("[data-mix-kind]")) box.addEventListener("change", mixChanged);
   $('[name="fe-slide-arrangement"]').addEventListener("change", mixChanged);
   for (const fs of root.querySelectorAll("[data-outputs]")) fs.addEventListener("change", () => {
     const key = fs.dataset.outputs === "table" ? "tableOutputs" : "kmapOutputs";
     const chosen = [...fs.querySelectorAll("[data-output]:checked")].map((b) => b.dataset.output);
-    setSlide({ ...currentSlide(), [key]: chosen }, fs.dataset.outputs === "table" ? "Table columns set." : "K-maps set.");
+    setSlide({ ...currentSlide(), [key]: chosen }, fs.dataset.outputs === "table" ? SLIDE.tableColumnsSet : SLIDE.kMapsSet);
   });
   regionsEl.addEventListener("change", (e) => {
     const li = e.target.closest("[data-r]"), f = e.target.dataset.f;
@@ -3038,17 +3039,17 @@ export async function mount(root, options = {}) {
       if (f === "frame") { if (v === "") delete n.frame; else n.frame = Number(v); }
       return n;
     });
-    setSlide({ ...s, layout: f === "label" || f === "frame" ? s.layout : "custom", regions }, "Region changed.");
+    setSlide({ ...s, layout: f === "label" || f === "frame" ? s.layout : "custom", regions }, SLIDE.regionChanged);
   });
   regionsEl.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-part]"), li = e.target.closest("[data-r]");
     if (!b || !li) return;
     const id = li.dataset.r, s = currentSlide();
-    if (b.dataset.part === "del") { setSlide({ ...s, layout: "custom", regions: s.regions.filter((r) => r.id !== id) }, "Region deleted."); return; }
+    if (b.dataset.part === "del") { setSlide({ ...s, layout: "custom", regions: s.regions.filter((r) => r.id !== id) }, SLIDE.regionDeleted); return; }
     try {
       const text = await slideNow({ only: id, includeBackdrop: askBackdrop() }), name = `${doc.id}_slide_${id}`;
       if (b.dataset.part === "svg") download(text, `${name}.svg`, "image/svg+xml"); else download(await pngOf(text), `${name}.png`, "image/png");
-      status(`Exported ${name}.${b.dataset.part} at the region's size.`);
+      status(fill(SLIDE.exportedAtTheRegion, { name, part: b.dataset.part }));
     } catch (err) { status(err.message, true); }
   });
   syncSlide();
@@ -3079,9 +3080,9 @@ export async function mount(root, options = {}) {
   tagColourInput.checked = opt.levelTagColour;
   tagColourInput.addEventListener("change", () => { opt.levelTagColour = tagColourInput.checked; saveOptions(); render(); });
   canvasInput.value = opt.canvas;
-  canvasInput.addEventListener("change", () => { opt.canvas = canvasInput.value; saveOptions(); applyCanvas(); render(); status(`Canvas: ${canvasInput.options.find(([v]) => v === canvasInput.value)?.[1]}.`); });
+  canvasInput.addEventListener("change", () => { opt.canvas = canvasInput.value; saveOptions(); applyCanvas(); render(); status(fill(MSG.canvas, { value: canvasInput.options.find(([v]) => v === canvasInput.value)?.[1] })); });
   exportDarkInput.checked = opt.exportDark;
-  exportDarkInput.addEventListener("change", () => { opt.exportDark = exportDarkInput.checked; saveOptions(); status(opt.exportDark ? "SVG and PNG exports will use the dark theme." : "SVG and PNG exports will use the default light theme."); });
+  exportDarkInput.addEventListener("change", () => { opt.exportDark = exportDarkInput.checked; saveOptions(); status(opt.exportDark ? MSG.svgAndPngExports : MSG.svgAndPngExports2); });
   for (const [n, k] of [["fe-tmarker", "timingMarker"], ["fe-tcolour", "timingColour"]]) {
     const box = $(`[name="${n}"]`); box.checked = !!opt[k];
     box.addEventListener("change", () => { opt[k] = box.checked; saveOptions(); render(); });
@@ -3094,7 +3095,7 @@ export async function mount(root, options = {}) {
   const bdOpacity = $('[name="fe-bd-opacity"]'), bdScale = $('[name="fe-bd-scale"]'), bdX = $('[name="fe-bd-x"]'), bdY = $('[name="fe-bd-y"]');
   const backdropInput = $(".fe-backdrop-file");
   function askBackdrop() {
-    return !!doc.groups?.backdrop && window.confirm("Include the backdrop in this export?");
+    return !!doc.groups?.backdrop && window.confirm(MSG.includeTheBackdropIn);
   }
   function applyBackdrop() {
     const backdrop = doc.groups?.backdrop;
@@ -3107,7 +3108,7 @@ export async function mount(root, options = {}) {
   }
   function importBackdrop(text, name) {
     const r = sanitizeSvg(text);
-    setBackdrop({ href: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}`, width: r.width, height: r.height, cx: view.cam.cx, cy: view.cam.cy, scale: 1, opacity: 0.5 }, `Loaded ${name} as a backdrop.`);
+    setBackdrop({ href: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}`, width: r.width, height: r.height, cx: view.cam.cx, cy: view.cam.cy, scale: 1, opacity: 0.5 }, fill(MSG.loadedAsABackdrop, { name }));
     $(".fe-backdrop-pane").open = true;
   }
   function setBackdrop(value, message) {
@@ -3116,10 +3117,10 @@ export async function mount(root, options = {}) {
     commit({ ...D.clone(doc), groups }, message, { preserveLevels: true });
   }
   commands.backdropopen = () => backdropInput.click();
-  commands.backdropremove = () => setBackdrop(null, "Backdrop removed.");
-  bdOpacity.addEventListener("change", () => { if (doc.groups?.backdrop && bdOpacity.value !== "") setBackdrop({ ...doc.groups.backdrop, opacity: Math.min(1, Math.max(0, +bdOpacity.value / 100)) }, "Backdrop opacity changed."); });
-  bdScale.addEventListener("change", () => { if (doc.groups?.backdrop && +bdScale.value >= 5) setBackdrop({ ...doc.groups.backdrop, scale: Math.min(20, +bdScale.value / 100) }, "Backdrop scale changed."); else applyBackdrop(); });
-  for (const input of [bdX, bdY]) input.addEventListener("change", () => { if (doc.groups?.backdrop) setBackdrop({ ...doc.groups.backdrop, cx: (+bdX.value || 0) / 2, cy: -(+bdY.value || 0) / 2 }, "Backdrop position changed."); });
+  commands.backdropremove = () => setBackdrop(null, MSG.backdropRemoved);
+  bdOpacity.addEventListener("change", () => { if (doc.groups?.backdrop && bdOpacity.value !== "") setBackdrop({ ...doc.groups.backdrop, opacity: Math.min(1, Math.max(0, +bdOpacity.value / 100)) }, MSG.backdropOpacityChanged); });
+  bdScale.addEventListener("change", () => { if (doc.groups?.backdrop && +bdScale.value >= 5) setBackdrop({ ...doc.groups.backdrop, scale: Math.min(20, +bdScale.value / 100) }, MSG.backdropScaleChanged); else applyBackdrop(); });
+  for (const input of [bdX, bdY]) input.addEventListener("change", () => { if (doc.groups?.backdrop) setBackdrop({ ...doc.groups.backdrop, cx: (+bdX.value || 0) / 2, cy: -(+bdY.value || 0) / 2 }, MSG.backdropPositionChanged); });
   backdropInput.addEventListener("change", async () => {
     const f = backdropInput.files[0]; backdropInput.value = "";
     if (!f) return;
@@ -3135,9 +3136,9 @@ export async function mount(root, options = {}) {
         });
         const img = new Image(); img.src = href; await img.decode();
         if (img.naturalWidth > 16000 || img.naturalHeight > 16000) throw new Error("PNG dimensions exceed 16000 pixels");
-        setBackdrop({ href, width: img.naturalWidth * 2.54 / 96 / 0.5, height: img.naturalHeight * 2.54 / 96 / 0.5, cx: view.cam.cx, cy: view.cam.cy, scale: 1, opacity: 0.5 }, `Loaded ${f.name} as a backdrop.`);
+        setBackdrop({ href, width: img.naturalWidth * 2.54 / 96 / 0.5, height: img.naturalHeight * 2.54 / 96 / 0.5, cx: view.cam.cx, cy: view.cam.cy, scale: 1, opacity: 0.5 }, fill(MSG.loadedAsABackdrop, { name: f.name }));
       } else throw new Error("choose an SVG or PNG image");
-    } catch (error) { status(`Could not load backdrop: ${error.message}`, true); }
+    } catch (error) { status(fill(MSG.couldNotLoadBackdrop, { message: error.message }), true); }
   });
 
   fileInput.addEventListener("change", () => {
@@ -3148,15 +3149,15 @@ export async function mount(root, options = {}) {
   async function openFile(f) {
     const isSvg = /\.svg$/i.test(f.name) || f.type === "image/svg+xml";
     const limit = isSvg ? MAX_SVG_BYTES * 6 : MAX_SVG_BYTES * 5;
-    if (f.size > limit) { status(`Could not open ${f.name}: it is ${(f.size / 1e6).toFixed(1)} MB, over the ${limit / 1e6} MB limit. The figure on the canvas is unchanged.`, true); return; }
+    if (f.size > limit) { status(fill(MSG.couldNotOpenIt, { name: f.name, e6: (f.size / 1e6).toFixed(1), e62: limit / 1e6 }), true); return; }
     try {
       const text = await f.text();
       if (isSvg || /^\s*<(\?xml|svg)/.test(text)) {
         const circuit = circuitFromSvg(text);
-        if (circuit) { load(circuit); status(`Opened ${doc.id} from the circuit inside ${f.name}.`); }
+        if (circuit) { load(circuit); status(fill(MSG.openedFromTheCircuit, { id: doc.id, name: f.name })); }
         else importBackdrop(text, f.name);
       } else load(text);
-    } catch (e) { status(`Could not open ${f.name}: ${e.message}. The figure on the canvas is unchanged.`, true); }
+    } catch (e) { status(fill(MSG.couldNotOpenThe7, { name: f.name, message: e.message }), true); }
   }
   // ---- PX1.3: Open project (the Workbench). Review in a window, then stage the chosen parts; storage is all-or-nothing (projectimport.js).
   const projectImport = PARTS.zip ? (() => {
@@ -3181,7 +3182,7 @@ export async function mount(root, options = {}) {
       review: (bytes) => reviewProject(bytes, { checkCircuit, current: currentParts(), fsmCodec: parts.fsm?.codec }),
       apply: (review, take) => applyProjectIn({ review, take, store, project: parts.project ? { ...parts.project, keysFor: (pre, id) => projectKeys({ prefix: pre, tprefix, id }) } : { domain: undefined, domainFor: () => undefined, prefixFor: () => prefix, keysFor: (pre, id) => keysFor(id) }, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc(), fsmCodec: parts.fsm?.codec }),
       done(result, review) {
-        if (result.switched) { status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}. Switched to ${result.domain}.`); parts.project.switchTo(result.domain); return; }   // WB3.8: the data is already in that domain's storage; its page reads it on mount
+        if (result.switched) { status(fill(MSG.openedProjectSwitchedTo, { name: review.name ?? "", written: result.written.join(", "), domain: result.domain })); parts.project.switchTo(result.domain); return; }   // WB3.8: the data is already in that domain's storage; its page reads it on mount
         const text = (part) => review.parts.find((p) => p.part === part)?.text;
         const taken = new Set(result.written);
         parts.onProject?.(Object.fromEntries([...taken].map((k) => [k, true])));   // BUG13: the host opens the Circuits or Systems workbench the project belongs to
@@ -3202,13 +3203,13 @@ export async function mount(root, options = {}) {
             if (typeof s.view === "string") setView(s.view);
             saveOptions();
           }
-        } catch (e) { status(`Opened the project, but ${e.message}.`, true); return; }
-        status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}.${result.savedPrevious ? " The earlier circuit is in Restore." : ""}`);
+        } catch (e) { status(fill(MSG.openedTheProjectBut, { message: e.message }), true); return; }
+        status(fill(MSG.openedProject, { name: review.name ?? "", written: result.written.join(", "), theEarlierCircuitIs: result.savedPrevious ? MSG.theEarlierCircuitIs : "" }));
         // NB2 (Blake, 2026-12-09): opening a project asks for its name, prefilled with the saved one; Cancel keeps the saved name.
         const asked = resolveName(window.prompt("Project name", review.name ?? figureName(doc.title)));
         if (asked && asked.name !== figureName(doc.title)) {
           const next = D.clone(doc); next.title = asked.name; if (!levels.length) next.id = asked.stem;
-          commit(next, `Name is now ${asked.name}. Files are named ${asked.stem}_….`);
+          commit(next, fill(MSG.nameIsNowFiles, { name: asked.name, stem: asked.stem }));
         }
       },
     });
@@ -3223,7 +3224,7 @@ export async function mount(root, options = {}) {
     const f = themeInput.files[0];
     themeInput.value = "";
     if (!f) return;
-    try { applyTheme(await f.text(), true); render(); status(`Loaded the private theme ${f.name}. It stays in this browser only.`); } catch (e) { status(`Could not use ${f.name} as a theme: ${e.message}`); }
+    try { applyTheme(await f.text(), true); render(); status(fill(MSG.loadedThePrivateTheme, { name: f.name })); } catch (e) { status(fill(MSG.couldNotUseAs, { name: f.name, message: e.message })); }
   });
   // NB2: the title in the toolbar is the project name; typing one sets the title and generates the lowercase_underscore id that every
   // export and the project ZIP are named after. Inside a module the id is the module's name and stays as it is.
@@ -3234,14 +3235,14 @@ export async function mount(root, options = {}) {
       const next = D.clone(doc);
       next.title = name;
       if (!levels.length) next.id = stem;
-      commit(next, levels.length ? `Name is now ${name}.` : `Name is now ${name}. Files are named ${stem}_….`);
+      commit(next, levels.length ? fill(MSG.nameIsNow, { name }) : fill(MSG.nameIsNowFiles, { name, stem }));
     },
   }) : null;
   function setCalculationMode(checked) {
     const mode = checked ? "calculated" : "manual";
     commit(setLogicMode(doc, pack, mode), mode === "manual"
-      ? "Calculated levels cleared. Set logic levels manually."
-      : "Calculated logic levels are on.");
+      ? MSG.calculatedLevelsClearedSet
+      : MSG.calculatedLogicLevelsAre);
   }
   logicCalculationInput.addEventListener("change", () => setCalculationMode(logicCalculationInput.checked));
 
@@ -3286,7 +3287,7 @@ export async function mount(root, options = {}) {
     if (e.button !== 0) return;
     if (tool === "place" && placing) {
       const r = D.addElement(doc, pack, placing.type, snapPart(p), placing.rotation, placing.params);
-      commit(touch(r.doc, { elements: [r.id] }), `Placed ${r.id}.`);
+      commit(touch(r.doc, { elements: [r.id] }), fill(MSG.placed, { id: r.id }));
       selection = { ...none(), elements: [r.id] };
       if (!e.shiftKey) setTool("select"); else render();
       return;
@@ -3300,7 +3301,7 @@ export async function mount(root, options = {}) {
       drag = { kind: "wire-end", ...wireHandle, start: p, base: doc, moved: false };
       gest.begin("wire-end", doc, drag);
       svg.setPointerCapture(e.pointerId);
-      status("Drag the wire end to a pin, port, wire or grid point.");
+      status(MSG.dragTheWireEnd);
       return;
     }
     const handle = blockHandleAt(p);
@@ -3308,7 +3309,7 @@ export async function mount(root, options = {}) {
       drag = { kind: "resize", id: handle.el.id, handle: handle.id, start: p, base: doc, el: handle.el };
       gest.begin("resize", doc, drag);
       svg.setPointerCapture(e.pointerId);
-      status("Drag to resize the block in whole modules. One drag is one undo step.");
+      status(MSG.dragToResizeThe);
       return;
     }
     const hits = targets(p);
@@ -3336,15 +3337,15 @@ export async function mount(root, options = {}) {
         drag = { kind: "segment", id: k, index, horizontal: c[index][1] === c[index + 1][1], start: p, base: doc, d: 0 };
         gest.begin("segment", doc, drag);
         const names = internalNodesForWires(selection.wires);
-        if (names.length) statusWithNodes(names, `selected. Drag sideways to move this run; Delete removes it.`);
-        else status("Unconnected node selected. Drag sideways to move this run; Delete removes it.");
+        if (names.length) statusWithNodes(names, MSG.selectedDragSidewaysTo);
+        else status(MSG.unconnectedNodeSelectedDrag);
       } else {
         drag = { kind: "move", start: p, base: doc, sel: structuredClone(selection), delta: [0, 0] };
         gest.begin("move", doc, drag);
         if (c) {
           const names = internalNodesForWires(selection.wires);
-          if (names.length) statusWithNodes(names, "selected. Drag to move it; Delete removes it.");
-          else status("Unconnected node selected. Drag to move it; Delete removes it.");
+          if (names.length) statusWithNodes(names, MSG.selectedDragToMove);
+          else status(MSG.unconnectedNodeSelectedDrag2);
         }
       }
     } else {
@@ -3437,7 +3438,7 @@ export async function mount(root, options = {}) {
   const endDrag = () => {
     const done = drags.end();   // one history step if the document changed (never for pan or box)
     if (done?.changed) {
-      const msg = { "wire-end": "Moved a wire end.", resize: "Resized the block.", segment: "Moved a wire run.", move: "Moved." }[done.kind];
+      const msg = { "wire-end": MSG.movedAWireEnd, resize: MSG.resizedTheBlock, segment: MSG.movedAWireRun, move: MSG.moved }[done.kind];
       if (msg) changed(msg + jointsLost(done.base, doc), done.base);
     }
     drag = null;
@@ -3493,7 +3494,7 @@ export async function mount(root, options = {}) {
       const tipped = document.activeElement?.closest("[data-tip-at]");
       for (const el of document.querySelectorAll("[data-tip-at]")) el.removeAttribute("data-tip-at");
       if (tipped) { tipped.blur(); svg.focus({ preventScroll: true }); return; }
-      if (wiring) { wiring = null; rubber = null; status("Wire cancelled."); render(); }
+      if (wiring) { wiring = null; rubber = null; status(MSG.wireCancelled); render(); }
       else if (tool !== "select") commands.select();
       else { selection = none(); selectedJunction = null; render(); }
       return;
@@ -3512,7 +3513,7 @@ export async function mount(root, options = {}) {
     if (act?.action === "move") {
       e.preventDefault();
       const [dx, dy] = act.dir, step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
-      commit(touch(D.moveSelection(doc, pack, selection, [dx * step, -dy * step]), selection), "Moved.");   // this tool's y runs up
+      commit(touch(D.moveSelection(doc, pack, selection, [dx * step, -dy * step]), selection), MSG.moved);   // this tool's y runs up
     } else if (act?.action === "pan") { e.preventDefault(); view.panBy(-act.by[0], -act.by[1]); }
   });
 
@@ -3550,12 +3551,12 @@ export async function mount(root, options = {}) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       load(await r.text(), false);
       opened = true;
-      status(`Opened ${doc.id} from ${url.pathname.split("/").pop()}.`);
-    } catch (e) { openError = `Could not open the link: ${e.message}`; status(openError, true); }
+      status(fill(MSG.openedFrom, { id: doc.id, pathname: url.pathname.split("/").pop() }));
+    } catch (e) { openError = fill(MSG.couldNotOpenThe8, { message: e.message }); status(openError, true); }
   }
   const saved = !opened && autosave.read();
   if (saved) {
-    try { load(saved, false); showSaveState("saved"); status("Restored the autosaved figure."); } catch (e) { status(`The autosaved figure could not be read (${e.message}). It is left alone until your next edit replaces it.`, true); }
+    try { load(saved, false); showSaveState("saved"); status(MSG.restoredTheAutosavedFigure); } catch (e) { status(fill(MSG.theAutosavedFigureCould, { message: e.message }), true); }
   }
   // The example: load it, build its truth-table frames and seed the timing source when it is empty. True when it loaded.
   async function loadExample() {
@@ -3576,7 +3577,7 @@ export async function mount(root, options = {}) {
       pickFile: () => fileInput.click(),
       onFile: openFile,
       choose: async (id) => {
-        if (id === "open") { status("Open: drop a .json or .svg file, or choose one."); return; }
+        if (id === "open") { status(MSG.openDropAJson); return; }
         if (id === "example" && await loadExample()) { status(EXAMPLE_STATUS); svg.focus(); maybeTour("example"); return; }
         emptyChosen = true; syncEmptyState(); status(EMPTY_STATUS); svg.focus(); maybeTour("empty");
       },
