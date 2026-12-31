@@ -161,7 +161,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       results.querySelector(`.tt-cell[data-output="${k}"][data-row="${next}"]`)?.focus();
     } : null);
     results.append(table);
-    mountLogicOutput(table, { label: S.tableLabel, formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
+    mountLogicOutput(table, { label: S.tableLabel, slides: `${view().outputs.map((o) => o.name).join(" ")} ${S.tableLabel}`, formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
     // In the chrome the "Enter rows" tab does this.
     if (mode === "expr" && can("rows") && !(shell.inputs && can("mode"))) results.append(el("div", { className: "an-bar" }, button(S.editRows, () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, S.editRowsTitle)));
     if (can("export")) (slot ?? results).append(exportView());
