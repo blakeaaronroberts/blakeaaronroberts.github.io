@@ -1713,3 +1713,15 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-logic | n/a | n/a | n/a | stopped (agent abd91aff3f14fbc4b)
 2026-12-31 | builder-sim | strings onboarding | STR1.15 | sonnet/low
 2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent ae7f0e7c8f1dc917d)
+2026-12-31 | builder-sim | n/a | n/a | n/a | stopped (agent a9af24d7ea377a05e)
+2026-12-31 | builder-sim | n/a | n/a | n/a | stopped (agent a9af24d7ea377a05e)
+2026-12-31 | builder-toys | strings onboarding | STR1 toys | sonnet/low
+2026-12-31 | builder-toys | n/a | n/a | n/a | stopped (agent a4cfd3494c21bd4a3)
+2026-12-31 | builder-site | strings script covers assets/js | STR1 toys prerequisite | sonnet/low
+2026-12-31 | builder-site | n/a | n/a | n/a | stopped (agent aaa2a939c6ac45aab)
+2026-12-31 | builder-toys | strings onboarding (rerun) | STR1 toys | sonnet/low
+2026-12-31 | builder-toys | n/a | n/a | n/a | stopped (agent a3ffc8f807eba1622)
+2026-12-31 | builder-toys | strings onboarding | STR1 toys (Conway, Aftercurrent) | sonnet/low
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a1657895036f06c44)
+2026-12-31 | builder-toys | n/a | n/a | n/a | stopped (agent ae6c42095f5c98ba2)
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a1657895036f06c44)
