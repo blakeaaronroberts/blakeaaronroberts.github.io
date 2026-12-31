@@ -390,6 +390,42 @@ Picture width
 ### `S.importBib`
 Import .bib
 
+### `S.libTitle`
+Library
+
+### `S.libEmpty`
+No saved figures yet.
+
+### `S.libSave`
+Save to library
+
+### `S.libSaved`
+Saved {name} to the library.
+
+### `S.libInsert`
+Insert
+
+### `S.libRemove`
+Remove from library
+
+### `S.libNewer`
+Newer version
+
+### `S.libUpdate`
+Update
+
+### `S.libUpdated`
+Updated {name}.
+
+### `S.libNoCircuit`
+No circuit for {name}: save its circuit to the library too.
+
+### `S.libFailed`
+The library could not be used: {error}
+
+### `S.kindPicture`
+picture
+
 ### `S.addCitation`
 Insert citation
 
