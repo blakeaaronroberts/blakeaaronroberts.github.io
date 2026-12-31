@@ -154,6 +154,21 @@ const diagrams = (t, fn) => each(t, async (page, id) => {
 }, { pages: [["block-diagram", "tools/block-diagram/"], ["workbench, Block Diagram tab", "tools/workbench/" + ADDER]] });
 const tally = (s) => `${s.blocks.length} blocks, ${s.arrows.length} arrows`;
 
+/** Doc Generator helpers for checks 83 to 85. */
+function dg(page) {
+  const hit = async (fk) => { await page.locator(`[data-fk="${fk}"]`).click(); await wait(page); };
+  const type = async (fk, v) => { const f = page.locator(`[data-fk="${fk}"]`); await f.fill(v); await f.press("Tab"); await wait(page); };
+  return {
+    hit, type,
+    edit: () => hit("mode"),
+    pick: async (fk, text) => { await page.locator(`[data-fk="${fk}"]`).click(); await page.locator('[role="option"]:visible').filter({ hasText: text }).first().click(); await wait(page); },
+    tex: () => page.evaluate(() => window.docGenerator.session.result().tex),
+    sections: () => page.evaluate(() => window.docGenerator.session.items().map((i) => i.title)),
+    names: () => page.evaluate(() => [...document.querySelectorAll('[data-fk^="lib-name:"]')].map((e) => e.value)),
+    download: async (go) => { const [d] = await Promise.all([page.waitForEvent("download"), go()]); return { name: d.suggestedFilename(), buffer: fs.readFileSync(await d.path()) }; },
+  };
+}
+
 export const checks = {
   1: ["Pane docked left: rail visible on the right", (t) => dock(t, "left")],
   2: ["Pane docked right: rail visible on the left", (t) => dock(t, "right")],
@@ -846,5 +861,74 @@ export const checks = {
       t.ok(before === after && !page.errors.length, `${id}: cells ${before} before retyping, ${after} after`);
     });
   }],
+  83: ["Doc Generator: an outline saved to My outlines is there after a reload, starts a new document, updates it, and can be renamed, duplicated and deleted (DG2.4)", (t) => one(t, "doc-generator", async (page, id) => {
+    const { hit, type, edit, tex, sections, names } = dg(page);
+    await edit(); await type("title:description", "Purpose"); await type("name", "Lab report"); await hit("lib-save");
+    for (const c of ["undo", "redo", "open"]) t.ok(await page.locator(`.fe-toolbar [data-cmd="${c}"]`).isVisible(), `${id}: the toolbar shows ${c}`);
+    await page.reload(); await ready(page); await edit();
+    t.ok((await names()).join() === "Lab report", `${id}: after a reload My outlines holds ${await names()}`);
+    await edit();   // back to writing
+    await page.locator('[data-fk="outline"]').click(); await page.locator('[role="option"]:visible').filter({ hasText: /^System design document$/ }).click(); await wait(page);
+    t.ok(!(await tex()).includes("{Purpose}"), `${id}: a new default document has the default headings`);
+    await page.locator('[data-fk="outline"]').click(); await page.locator('[role="option"]:visible').filter({ hasText: /^Lab report$/ }).click(); await wait(page);
+    t.ok((await tex()).includes("{Purpose}"), `${id}: a new document from the saved outline has its headings`);
+    await page.locator('textarea[data-sec="description"]').fill("Kept words."); await edit();
+    const [lib] = await page.evaluate(() => window.docGenerator.session.library.list().map((e) => e.id));
+    await type("title:description", "Aim"); await hit("lib-save");
+    await type("title:description", "Scope"); await hit(`lib-update:${lib}`);
+    const now = await sections();
+    t.ok(now.includes("Aim") && !now.includes("Scope") && (await tex()).includes("Kept words."), `${id}: Update from the saved outline restores "Aim" and keeps the text`);
+    await type(`lib-name:${lib}`, "Field report"); await hit(`lib-copy:${lib}`);
+    const two = await names(); t.ok(two.length === 2 && two[0] === "Field report", `${id}: rename and duplicate give ${two}`);
+    await hit(`lib-del:${lib}`); const left = await names(); t.ok(left.length === 1 && left[0] !== "Field report", `${id}: delete leaves ${left}`);
+    t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+  })],
+  84: ["Doc Generator: outline files and the project ZIP carry a custom outline to a fresh session with the same LaTeX; a hostile file is refused (DG2.5)", async (t) => {
+    let file, zip, latex;
+    await one(t, "doc-generator", async (page, id) => {
+      const { hit, type, edit, tex, download } = dg(page);
+      await edit(); await type("title:description", "Purpose"); await type("name", "Lab report"); await hit("lib-save");
+      file = await download(() => page.click('[data-fk="lib-download"]'));
+      const all = JSON.parse((await download(() => page.click('[data-fk="lib-all"]'))).buffer);
+      t.ok(Array.isArray(all) && all.length === 1 && all[0].name === "Lab report", `${id}: Export all writes ${all.length} outline`);
+      await edit(); await page.locator('textarea[data-sec="description"]').fill("Kept words."); await wait(page); latex = await tex();
+      await page.click('[data-cmd="exportWindow"]'); await wait(page, 900); await page.click('[data-target="project"]'); await wait(page);
+      zip = await download(() => page.click("dialog[open] .fe-xw-go"));
+      t.ok(zip.name.endsWith(".zip") && zip.buffer.includes("outline.json"), `${id}: ${zip.name} holds outline.json`);
+    });
+    await one(t, "doc-generator", async (page, id) => {
+      const { tex, edit, hit, sections } = dg(page);
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click('[data-cmd="open"]')]);
+      await chooser.setFiles({ name: zip.name, mimeType: "application/zip", buffer: zip.buffer }); await wait(page, 1200);
+      t.ok((await tex()) === latex, `${id}: the project ZIP reopens with the same LaTeX`);
+      await edit();
+      const load = async (name, text) => { const [c] = await Promise.all([page.waitForEvent("filechooser"), page.click('[data-fk="imp-open"]')]); await c.setFiles({ name, mimeType: "application/json", buffer: Buffer.from(text) }); await wait(page); };
+      await load("bad.outline.json", '{"format":"doc-outline/1","id":"__proto__","name":"x","sections":[{"id":"constructor","title":"a"}]}');
+      const refused = await page.evaluate(() => [document.querySelector('[data-fk="imp-save"]'), document.querySelector(".fe-status, [data-error]")?.textContent ?? ""]);
+      t.ok(!refused[0] && refused[1].length > 0, `${id}: a hostile file is refused: ${refused[1]}`);
+      await load(file.name, file.buffer.toString()); await hit("imp-use");
+      t.ok((await sections()).includes("Purpose"), `${id}: the outline file starts a document with its headings`);
+      t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+    });
+  }],
+  85: ["Doc Generator: autofill outside a repeat is flagged, five levels is the limit, and special characters in titles and labels are escaped (DG2.6)", (t) => one(t, "doc-generator", async (page, id) => {
+    const { hit, type, edit, tex, pick } = dg(page);
+    await edit();
+    await type("title:description", "A & B 50% _x # {y} \\z"); await type("flabel:title", "R&D_1"); await type("hint:description", "50% & #hint");
+    const out = await tex();
+    t.ok(out.includes("A \\& B 50\\% \\_x \\# \\{y\\} \\textbackslash{}z"), `${id}: the title is escaped: ${/section\{A[^\n]*/.exec(out)?.[0]}`);
+    t.ok(!out.includes("#hint"), `${id}: hints stay out of the LaTeX`);
+    await page.locator('[data-fk="options:description"] summary').click(); await pick("auto:description", "block-diagram");
+    t.ok(await page.locator(".dg-outline .ui-err").filter({ hasText: "needs a block" }).count() === 1, `${id}: the options say the autofill needs a block`);
+    t.ok(await page.locator('[data-fk="options:description"]').getByText("Needs a Block Diagram or Interface Definition.").count() === 1, `${id}: the adapter says what it reads`);
+    await edit(); const badge = await page.evaluate(() => document.querySelector('textarea[data-sec="description"]').closest(".dg-sec").querySelector(".dg-badge").textContent);
+    t.ok(badge === "Needs a block", `${id}: the section is marked "${badge}"`);
+    await edit();
+    let key = "description";
+    for (let i = 0; i < 4; i++) { await hit(`addsub:${key}`); key = await page.evaluate((k) => [...document.querySelectorAll('[data-fk^="title:"]')].map((e) => e.dataset.fk.slice(6)).find((x) => x.startsWith(k + "/") && x.split("/").length === k.split("/").length + 1), key); }
+    t.ok(key.split("/").length === 5 && await page.locator(`[data-fk="addsub:${key}"]`).isDisabled(), `${id}: at level ${key.split("/").length} Add subsection is off`);
+    t.ok((await tex()).includes("\\subparagraph{"), `${id}: level five is a subparagraph`);
+    t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+  })],
 };
 Object.assign(checks, mergedChecks({ ADDER, OWN, fillIn, each, one, read, wait, rail, list, diagrams }));

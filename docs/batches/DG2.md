@@ -1,6 +1,6 @@
 # DG2
 
-Status: DG2.1 to DG2.3 merged. DG2.4 to DG2.6 done on branch dg2-4 (75 tests pass; not rendered or browser-checked). New UI strings, unapproved: the `DG2.4 to DG2.6` block in `tools/doc-generator/src/strings.js`, `customOutline`, and the library/import error messages in `library.js` and `outline-io.js`.
+Status: DG2.1 to DG2.3 merged. DG2.4 to DG2.6 done on branch dg2-4 (merged). Browser-checked 2026-12-31 on branch dg2check: checks 49 and 83 to 85 pass; fixed missing Undo, Redo, Open buttons. New UI strings, unapproved: the `DG2.4 to DG2.6` block in `tools/doc-generator/src/strings.js`, `customOutline`, and the library/import error messages in `library.js` and `outline-io.js`.
 
 Intent: Doc Generator users edit the outline (add, rename, reorder, nest, remove sections; hints; reset to default) and save, reuse and share their own outlines. Default outline (system-doc) applies to every document; no per-class outlines.
 

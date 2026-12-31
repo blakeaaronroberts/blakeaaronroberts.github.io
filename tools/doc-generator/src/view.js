@@ -8,6 +8,7 @@ import { diffOutlines, MAX_FILE, parseOutlineFile, serializeOutline, serializeOu
 import { needsBlock } from "./outline-edit.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec } from "../../shared/src/editor/shell/form.js";
+import { arrangeTopRail } from "../../shared/src/editor/shell/top-rail.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 import { leaving } from "../../shared/src/embed.js";
 import { docProvider } from "./export-provider.js";
@@ -76,6 +77,7 @@ export function createView(root, session, options = {}) {
   spec.resizer = "";
   spec.status.keys = spec.status.keys.filter(([k]) => k !== "Ctrl+B");
   const shell = createShell(root, spec, { embed, win, doc });
+  arrangeTopRail(root);   // DG2: with no panes the rail stays hidden, so Undo, Redo and Open move to the toolbar
   shell.el.classList.add("dg-shell");
   if (embedded) shell.el.setAttribute("data-embedded", "");
   const work = root.querySelector(".dg-main");
