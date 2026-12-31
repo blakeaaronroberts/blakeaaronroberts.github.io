@@ -145,5 +145,5 @@ toc: false
     <p>All levels feed a shared output, so begin quietly when layering sounds. <strong>Stop all</strong> stops the sequencer, layers, and playing samples. The display is not a calibrated sound-level meter.</p>
   </dialog>
 </section>
-<script type="module" src="../assets/js/harmonic-loom.js"></script>
+<script type="module" src="../assets/js/toys/harmonic-loom/harmonic-loom.js"></script>
 ```

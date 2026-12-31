@@ -1,6 +1,6 @@
 // Resonance Studio's sound maths.
-import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "../../assets/js/harmonic-engine.js";
-import { spectrumBands, surfaceDisplacement } from "../../assets/js/harmonic-surface.js";
+import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "../../assets/js/toys/harmonic-loom/harmonic-engine.js";
+import { spectrumBands, surfaceDisplacement } from "../../assets/js/toys/harmonic-loom/harmonic-surface.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const close = (a, b) => Math.abs(a - b) < 1e-8;

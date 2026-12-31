@@ -2,7 +2,8 @@
 // Life music input (toybench-v1). Sound maths is in harmonic-engine.js, surface maths in harmonic-surface.js.
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "./harmonic-engine.js";
 import { spectrumBands, surfaceDisplacement } from "./harmonic-surface.js";
-import { TOY_PROTOCOL, lifeNote } from "./toy-protocol.js";
+import { S, fill } from "./strings.js";
+import { TOY_PROTOCOL, lifeNote } from "../../toy-protocol.js";
 
 const $ = id => document.getElementById(id);
 const status = $("studioStatus");
@@ -18,7 +19,7 @@ const originalEnabled = new Set([0, 3, 4, 7, 8, 11, 12, 15]);
 const steps = originalOffsets.map((offset, index) => ({ note: 45 + offset, enabled: originalEnabled.has(index) }));
 const keys = ["1", "2", "3", "4", "Q", "W", "E", "R", "A", "S", "D", "F", "Z", "X", "C", "V"];
 const codes = ["Digit1", "Digit2", "Digit3", "Digit4", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyA", "KeyS", "KeyD", "KeyF", "KeyZ", "KeyX", "KeyC", "KeyV"];
-const factoryNames = keys.map((_, index) => `${["Kick", "Snare", "Hat", "Clap"][index % 4]} ${Math.floor(index / 4) + 1}`);
+const factoryNames = keys.map((_, index) => `${S.drums[index % 4]} ${Math.floor(index / 4) + 1}`);
 const sampleNames = [...factoryNames];
 const sampleBuffers = Array(16).fill(null);
 const sampleRequests = Array(16).fill(0);
@@ -249,7 +250,7 @@ function makeBuffer(samples) {
 function createGraph() {
   if (context) return;
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextConstructor) throw new Error("Web Audio is not available in this browser.");
+  if (!AudioContextConstructor) throw new Error(S.noWebAudio);
   context = new AudioContextConstructor();
   master = context.createGain();
   master.gain.value = 0.8;
@@ -277,7 +278,7 @@ async function ensureAudio() {
   createGraph();
   const graph = context;
   await graph.resume();
-  if (graph !== context || graph.state !== "running") throw new Error("Audio could not be started.");
+  if (graph !== context || graph.state !== "running") throw new Error(S.audioNotStarted);
   if (animationFrame === null) animationFrame = requestAnimationFrame(animate);
 }
 
@@ -287,7 +288,7 @@ async function withAudio(action) {
     await ensureAudio();
     if (epoch === audioEpoch) action();
   } catch (error) {
-    if (epoch === audioEpoch) setStatus(error instanceof Error ? `Audio unavailable: ${error.message}` : "Audio unavailable.");
+    if (epoch === audioEpoch) setStatus(error instanceof Error ? fill(S.audioUnavailableReason, { reason: error.message }) : S.audioUnavailable);
   }
 }
 
@@ -362,8 +363,8 @@ function stopSequence() {
     }
   }
   stepButtons.forEach(button => button.parentElement.classList.remove("is-current"));
-  $("sequencePosition").textContent = "Ready";
-  $("seqTransport").textContent = "Start";
+  $("sequencePosition").textContent = S.ready;
+  $("seqTransport").textContent = S.start;
   $("seqTransport").setAttribute("aria-pressed", "false");
 }
 
@@ -376,13 +377,13 @@ async function startSequence() {
     sequencePlaying = true;
     nextStep = 0;
     nextStepTime = context.currentTime + 0.04;
-    $("seqTransport").textContent = "Stop";
+    $("seqTransport").textContent = S.stop;
     $("seqTransport").setAttribute("aria-pressed", "true");
     scheduler();
     schedulerTimer = window.setInterval(scheduler, 25);
-    setStatus("Sequencer running.");
+    setStatus(S.sequencerRunning);
   } catch (error) {
-    if (request === sequenceRequest) setStatus(error instanceof Error ? `Audio unavailable: ${error.message}` : "Audio unavailable.");
+    if (request === sequenceRequest) setStatus(error instanceof Error ? fill(S.audioUnavailableReason, { reason: error.message }) : S.audioUnavailable);
   } finally {
     if (request === sequenceRequest) $("seqTransport").disabled = false;
   }
@@ -391,8 +392,8 @@ async function startSequence() {
 function setStep(index) {
   const { note, enabled } = steps[index];
   stepButtons[index].setAttribute("aria-pressed", String(enabled));
-  stepButtons[index].setAttribute("aria-label", `Step ${index + 1}, ${noteName(note + value("seqTranspose"))}, ${enabled ? "on" : "off"}`);
-  stepButtons[index].textContent = `${String(index + 1).padStart(2, "0")} ${enabled ? "ON" : "OFF"}`;
+  stepButtons[index].setAttribute("aria-label", fill(S.stepLabel, { step: index + 1, note: noteName(note + value("seqTranspose")), state: enabled ? S.on : S.off }));
+  stepButtons[index].textContent = `${String(index + 1).padStart(2, "0")} ${enabled ? S.stepOn : S.stepOff}`;
   stepSelects[index].value = String(note);
   stepButtons[index].parentElement.classList.toggle("is-outside", index >= value("seqLength"));
 }
@@ -406,7 +407,7 @@ function buildSteps() {
     button.className = "ui-btn";
     select.className = "ui-select";
     button.type = "button";
-    select.setAttribute("aria-label", `Step ${index + 1} note`);
+    select.setAttribute("aria-label", fill(S.stepNote, { step: index + 1 }));
     for (let note = 36; note <= 84; note++) {
       const option = document.createElement("option");
       option.value = String(note);
@@ -440,7 +441,7 @@ function createNoise() {
   source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
   source.start();
   noiseChain = { source, filter, gain };
-  $("noiseToggle").textContent = "Stop noise";
+  $("noiseToggle").textContent = S.stopNoise;
   $("noiseToggle").setAttribute("aria-pressed", "true");
 }
 
@@ -450,7 +451,7 @@ function stopNoise() {
   noiseChain = null;
   chain.gain.gain.setTargetAtTime(0, context.currentTime, 0.015);
   chain.source.stop(context.currentTime + 0.1);
-  $("noiseToggle").textContent = "Start noise";
+  $("noiseToggle").textContent = S.startNoise;
   $("noiseToggle").setAttribute("aria-pressed", "false");
 }
 
@@ -483,7 +484,7 @@ function createPad() {
   });
   padChain = { gain, oscillators };
   updatePad();
-  $("padToggle").textContent = "Stop pad";
+  $("padToggle").textContent = S.stopPad;
   $("padToggle").setAttribute("aria-pressed", "true");
 }
 
@@ -497,26 +498,26 @@ function stopPad() {
     oscillator.stop(context.currentTime + 0.8);
   }
   chain.oscillators[0].addEventListener("ended", () => chain.gain.disconnect(), { once: true });
-  $("padToggle").textContent = "Start pad";
+  $("padToggle").textContent = S.startPad;
   $("padToggle").setAttribute("aria-pressed", "false");
 }
 
 function stopAll() {
   audioEpoch++;
   lifeMusicEnabled = false;
-  $("lifeMusic").textContent = "Enable Life music";
+  $("lifeMusic").textContent = S.enableLife;
   $("lifeMusic").setAttribute("aria-pressed", "false");
   stopSequence();
   $("seqTransport").disabled = false;
   stopNoise();
   stopPad();
   for (const source of sampleSources) source.stop();
-  setStatus("All audio stopped.");
+  setStatus(S.allStopped);
 }
 
 function updateSampleLabel(index) {
   padButtons[index].querySelector("span").textContent = sampleNames[index];
-  padButtons[index].setAttribute("aria-label", `Pad ${index + 1}, key ${keys[index]}, ${sampleNames[index]}`);
+  padButtons[index].setAttribute("aria-label", fill(S.padLabel, { pad: index + 1, key: keys[index], sample: sampleNames[index] }));
 }
 
 function playSample(index) {
@@ -545,7 +546,7 @@ function buildPads() {
     $("samplePads").append(button);
     padButtons.push(button);
     option.value = String(index);
-    option.textContent = `Pad ${index + 1} · ${keys[index]}`;
+    option.textContent = fill(S.padOption, { pad: index + 1, key: keys[index] });
     $("sampleTarget").append(option);
     updateSampleLabel(index);
   }
@@ -618,9 +619,9 @@ $("studioInfoClose").addEventListener("click", () => $("studioInfo").close());
 $("studioStopAll").addEventListener("click", stopAll);
 $("visualMode").addEventListener("change", () => {
   const loom = $("visualMode").value === "loom";
-  surface.setAttribute("aria-label", loom ? "Audio spectrum harmonic loom" : "Speaker-like audio spectrum surface");
+  surface.setAttribute("aria-label", loom ? S.loomLabel : S.surfaceLabel);
   $("surfaceRingsControl").hidden = loom;
-  $("visualLegend").textContent = loom ? "MAGNITUDE → RADIUS" : "MAGNITUDE → BRIGHTNESS + HEIGHT";
+  $("visualLegend").textContent = loom ? S.loomLegend : S.surfaceLegend;
   if (animationFrame === null) drawSurface();
 });
 if (document.documentElement.classList.contains("toy-embedded")) {
@@ -628,16 +629,16 @@ if (document.documentElement.classList.contains("toy-embedded")) {
   $("lifeMusic").addEventListener("click", async () => {
     if (lifeMusicEnabled) {
       lifeMusicEnabled = false;
-      $("lifeMusic").textContent = "Enable Life music";
+      $("lifeMusic").textContent = S.enableLife;
       $("lifeMusic").setAttribute("aria-pressed", "false");
-      setStatus("Life music stopped.");
+      setStatus(S.lifeStopped);
       return;
     }
     await withAudio(() => {
       lifeMusicEnabled = true;
-      $("lifeMusic").textContent = "Disable Life music";
+      $("lifeMusic").textContent = S.disableLife;
       $("lifeMusic").setAttribute("aria-pressed", "true");
-      setStatus("Life music enabled; waiting for a generation.");
+      setStatus(S.lifeWaiting);
     });
   });
   window.addEventListener("message", event => {
@@ -648,7 +649,7 @@ if (document.documentElement.classList.contains("toy-embedded")) {
     if (note === null || context.currentTime - lastLifeNote < 1 / 12) return;
     lastLifeNote = context.currentTime;
     playNote(note, context.currentTime, 0.1);
-    setStatus(`Life generation ${event.data.generation}: ${noteName(note)}.`);
+    setStatus(fill(S.lifeGeneration, { generation: event.data.generation, note: noteName(note) }));
   });
 }
 $("surfaceReset").addEventListener("click", () => {
@@ -657,7 +658,7 @@ $("surfaceReset").addEventListener("click", () => {
   syncControls();
 });
 $("seqTransport").addEventListener("click", () => {
-  if (sequencePlaying) { stopSequence(); setStatus("Sequencer stopped."); }
+  if (sequencePlaying) { stopSequence(); setStatus(S.sequencerStopped); }
   else startSequence();
 });
 $("seqRandom").addEventListener("click", () => {
@@ -671,13 +672,13 @@ $("seqReset").addEventListener("click", () => {
   for (const [id, initial] of Object.entries({ seqTempo: 112, seqLength: 16, seqSwing: 0, seqGate: 80, seqTranspose: 0 })) $(id).value = initial;
   steps.forEach((step, index) => { step.enabled = originalEnabled.has(index); step.note = 45 + originalOffsets[index]; });
   syncControls();
-  setStatus("Sequence reset.");
+  setStatus(S.sequenceReset);
 });
 $("noiseToggle").addEventListener("click", async () => {
-  if (noiseChain) { stopNoise(); setStatus("Noise stopped."); }
+  if (noiseChain) { stopNoise(); setStatus(S.noiseStopped); }
   else {
     $("noiseToggle").disabled = true;
-    try { await withAudio(() => { createNoise(); setStatus("Noise running."); }); }
+    try { await withAudio(() => { createNoise(); setStatus(S.noiseRunning); }); }
     finally { $("noiseToggle").disabled = false; }
   }
 });
@@ -685,10 +686,10 @@ $("noiseColor").addEventListener("change", () => {
   if (noiseChain) { stopNoise(); createNoise(); }
 });
 $("padToggle").addEventListener("click", async () => {
-  if (padChain) { stopPad(); setStatus("Pad stopped."); }
+  if (padChain) { stopPad(); setStatus(S.padStopped); }
   else {
     $("padToggle").disabled = true;
-    try { await withAudio(() => { createPad(); setStatus("Pad running."); }); }
+    try { await withAudio(() => { createPad(); setStatus(S.padRunning); }); }
     finally { $("padToggle").disabled = false; }
   }
 });
@@ -698,16 +699,16 @@ $("sampleFile").addEventListener("change", async event => {
   const index = value("sampleTarget");
   const request = ++sampleRequests[index];
   try {
-    if (file.size > 20 * 1024 * 1024) throw new Error("Choose an audio file of 20 MB or less.");
+    if (file.size > 20 * 1024 * 1024) throw new Error(S.fileTooBig);
     createGraph();
     const buffer = await context.decodeAudioData(await file.arrayBuffer());
     if (request !== sampleRequests[index]) return;
     sampleBuffers[index] = buffer;
     sampleNames[index] = file.name;
     updateSampleLabel(index);
-    setStatus(`Loaded ${file.name} into pad ${index + 1}; it stays in this tab.`);
+    setStatus(fill(S.sampleLoaded, { file: file.name, pad: index + 1 }));
   } catch (error) {
-    if (request === sampleRequests[index]) setStatus(error instanceof Error ? `Could not load sample: ${error.message}` : "Could not load sample.");
+    if (request === sampleRequests[index]) setStatus(error instanceof Error ? fill(S.sampleFailedReason, { reason: error.message }) : S.sampleFailed);
   } finally {
     event.target.value = "";
   }
@@ -718,7 +719,7 @@ $("sampleRestore").addEventListener("click", () => {
   sampleBuffers[index] = null;
   sampleNames[index] = factoryNames[index];
   updateSampleLabel(index);
-  setStatus(`Pad ${index + 1} restored to its factory sound.`);
+  setStatus(fill(S.padRestored, { pad: index + 1 }));
 });
 document.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || $("studioInfo").open) return;
@@ -745,7 +746,7 @@ window.addEventListener("pagehide", () => {
   timeData = null;
   voices.clear();
   sampleSources.clear();
-  if (previous && previous.state !== "closed") previous.close().catch(error => setStatus(`Could not close audio: ${error.message}`));
+  if (previous && previous.state !== "closed") previous.close().catch(error => setStatus(fill(S.closeFailed, { reason: error.message })));
 });
 
 buildSteps();
