@@ -52,7 +52,7 @@ Deno.test("every tab in SECTIONS has a map entry, and no others", async () => {
   const { TAB_CSS } = await loader();
   const tabsSrc = read("tools/figure-editor/src/tabs.js");
   const line = tabsSrc.split("\n").find((l) => l.startsWith("export const SECTIONS"));
-  const keys = [...line.matchAll(/\["([a-z]+)", "/g)].map((m) => m[1]);
+  const keys = [...line.matchAll(/\["([a-z]+)",/g)].map((m) => m[1]);
   eq(sorted(Object.keys(TAB_CSS)), sorted(keys), "TAB_CSS keys vs SECTIONS keys");
 });
 
