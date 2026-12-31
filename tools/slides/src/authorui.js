@@ -79,7 +79,7 @@ export function installAuthoring(env) {
     const buttons = [["row+", S.addRow], ["row-", S.removeRow], ["col+", S.addColumn], ["col-", S.removeColumn]].map(([id, name]) => `<button type="button" class="${BUTTON}" data-size="${id}">${esc(name)}</button>`).join("");
     ask(S.tableEditor, input("title", S.tableTitle, found?.title ?? "") + `<div class="slides-grid" data-grid></div><div class="slides-actions">${buttons}</div>`, found ? S.apply : S.insert, async () => {
       read();
-      const table = writeTable({ title: f("title").value, rows });
+      const table = writeTable({ title: f("title").value, rows, align: found?.align });
       if (!found) return add(table);
       await env.apply(applyEdit(env.text(), { from: found.from, to: found.to, insert: table }));
     });
@@ -110,8 +110,8 @@ export function installAuthoring(env) {
     if (!entries.length) return env.say(S.emptyBib);
     if (!citeAt(env.text(), at, i, entries[0].key)) return env.say(S.notOnRefs);
     const options = entries.map((e) => [e.key, `${e.key}: ${e.title}`]);
-    ask(S.addCitation, `<span class="slides-field">${esc(S.reference)} ${uiSelectHtml({ label: S.reference, options, value: entries[0].key, attrs: { "data-f": "key" } })}</span>`, S.insert,
-      async () => { await references(applyEdit(env.text(), citeAt(env.text(), at, i, f("key").value))); });
+    ask(S.addCitation, `<span class="slides-field">${esc(S.reference)} ${uiSelectHtml({ label: S.reference, options, value: entries[0].key, attrs: { "data-f": "key" } })}</span>` + input("loc", S.citeLocator), S.insert,
+      async () => { await references(applyEdit(env.text(), citeAt(env.text(), at, i, f("key").value, f("loc").value))); });
   }
 
   const actions = {

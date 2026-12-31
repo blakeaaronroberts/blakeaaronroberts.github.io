@@ -107,6 +107,12 @@ Code title
 ### `S.styleBullet`
 Bullet
 
+### `S.styleBullet2`
+Bulleted item, level 2
+
+### `S.styleBullet3`
+Bulleted item, level 3
+
 ### `S.styleNumber`
 Numbered
 
@@ -434,6 +440,9 @@ Update references
 
 ### `S.reference`
 Reference
+
+### `S.citeLocator`
+Pages or chapter (optional)
 
 ### `S.bibOpened`
 Opened {name}: {n} reference(s).

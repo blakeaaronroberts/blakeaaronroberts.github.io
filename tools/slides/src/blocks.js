@@ -122,14 +122,18 @@ export function writeBlock(md, block, value) {
 }
 
 /** The styles the bar offers a text block. */
-export const STYLES = ["text", "h1", "h2", "h3", "h4", "h5", "h6", "bullet", "number"];
-const PREFIX = { text: "", h1: "# ", h2: "## ", h3: "### ", h4: "#### ", h5: "##### ", h6: "###### ", bullet: "- ", number: "1. " };
+export const STYLES = ["text", "h1", "h2", "h3", "h4", "h5", "h6", "bullet", "bullet2", "bullet3", "number"];
+const PREFIX = { text: "", h1: "# ", h2: "## ", h3: "### ", h4: "#### ", h5: "##### ", h6: "###### ", bullet: "- ", bullet2: "  - ", bullet3: "    - ", number: "1. " };
 
 /** Which of STYLES a block has now. */
 export function styleOf(md, block) {
   const line = linesOf(md)[block.first].text;
   if (block.kind === "heading") return `h${Math.min(6, /#+/.exec(line)?.[0].length ?? 1)}`;
-  if (block.kind === "item") return /^\s*\d/.test(line) ? "number" : "bullet";
+  if (block.kind === "item") {
+    if (/^\s*\d/.test(line)) return "number";
+    const depth = Math.min(3, 1 + Math.floor(line.search(/\S/) / 2));
+    return depth > 1 ? `bullet${depth}` : "bullet";
+  }
   return "text";
 }
 
@@ -137,7 +141,9 @@ export function styleOf(md, block) {
 export function changeStyle(md, block, style) {
   if (block.mode !== "rich" || block.value.includes("\n") || !(style in PREFIX)) return md;
   const lines = linesOf(md), line = lines[block.first];
-  return md.slice(0, line.at) + PREFIX[style] + block.value + md.slice(line.at + line.text.length);
+  // "*" (one at a time) stays "*"
+  const prefix = style.startsWith("bullet") && /^\s*\*\s/.test(line.text) ? PREFIX[style].replace("-", "*") : PREFIX[style];
+  return md.slice(0, line.at) + prefix + block.value + md.slice(line.at + line.text.length);
 }
 
 /** Delete a block's lines, and the blank line it leaves doubled. */
