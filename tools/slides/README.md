@@ -174,6 +174,10 @@ M2.5 (`src/insert.js`, no DOM): the Insert figure dialog writes a `figure` block
 
 M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" write and read one ZIP (shared `zipStore` and `readZip`); "Open deck folder" and, where the browser has it, "Save deck folder" do the same with a folder. Layout: `deck/deck.md`, `deck/sources/<name>.json` (circuit), `deck/sources/<name>.wavedrom.json` (timing diagram), `deck/images/<file>`, the same `deck/` folder a project ZIP uses (PX1.5: roles `deck`, `source`, `image`; a deck ZIP is a project ZIP with `project.json`, so the Workbench opens it; an older M2.6 deck ZIP with no `project.json` still opens). Opening finds the shallowest `deck.md`, so a flat folder, a named folder or a `deck/` inside a larger one all open; stray or bad files are listed and the rest opens. "Edit figure" (Figures list) mounts the Workbench in a drawer through tool interface 1 with its own storage prefix (`slides/edit/...`), so it never touches the Workbench's autosave; each circuit change redraws only the blocks that name that source. Timing edits are read when the drawer closes. "Replace source" swaps a circuit or timing JSON for a chosen file. Limits: attached sources and edits live in memory (the draft keeps only the Markdown), so save the deck to keep them; the short `circuit` block has no Edit button.
 
+## Citations (S2c)
+
+Insert pane: Import .bib, Insert citation, Update references. `src/cite.js` (no DOM; the BibTeX reader and IEEE formatter of `decks/marp_template/ieee-references.html`) numbers `[@key]` in order of first use and rebuilds the references slide(s). The `.bib` text is kept with the draft and travels as `deck/refs.bib` in the deck ZIP or folder. Tests: `test/s2c.test.js`, browser check 53.
+
 ## Tests
 
 `quarto run tools/slides/test/run.js` (Deno, no network, no real DOM; see [test/README.md](test/README.md)). In CI. Rebuild the bundle: `quarto run tools/slides/scripts/build-marp.js`.
