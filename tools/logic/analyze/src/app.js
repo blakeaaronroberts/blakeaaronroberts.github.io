@@ -163,9 +163,9 @@ const line = (label, latex, cost) => el("li", {}, el("span", { className: "an-la
 function stepsFor(fn, lazy = false) {
   return ["sop", "pos"].map((kind) => {
     const box = el("details", { className: "st-fold" }, el("summary", { textContent: fill(S.steps, { kind: kind === "sop" ? "SOP" : "POS" }) }));
-    const fill = () => box.append(stepsView(stepsOf(fn.variables, fn.table, kind, 0), { heading: false }));
-    if (!lazy) fill();
-    else box.addEventListener("toggle", () => { if (box.open && box.childElementCount === 1) fill(); });   // a machine has many equations: built when opened
+    const show = () => box.append(stepsView(stepsOf(fn.variables, fn.table, kind, 0), { heading: false }));
+    if (!lazy) show();
+    else box.addEventListener("toggle", () => { if (box.open && box.childElementCount === 1) show(); });   // a machine has many equations: built when opened
     return box;
   });
 }
