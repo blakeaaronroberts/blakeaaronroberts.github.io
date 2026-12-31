@@ -441,6 +441,9 @@ Newer version
 ### `S.libUpdate`
 Update
 
+### `S.libOverwrite`
+{name} was edited in this deck. Replace it with the library copy?
+
 ### `S.libUpdated`
 Updated {name}.
 

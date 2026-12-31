@@ -146,6 +146,7 @@ export const S = {
   libRemove: "Remove from library",
   libNewer: "Newer version",
   libUpdate: "Update",
+  libOverwrite: "{name} was edited in this deck. Replace it with the library copy?",
   libUpdated: "Updated {name}.",
   libNoCircuit: "No circuit for {name}: save its circuit to the library too.",
   libFailed: "The library could not be used: {error}",
