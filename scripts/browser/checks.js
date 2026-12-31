@@ -614,6 +614,30 @@ export const checks = {
     t.ok(/```figure\nsource: mine/.test(await md()), `slides: Insert writes a figure block: ${JSON.stringify(await md())}`);
     t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
   }],
+  107: ["Slides: Update asks before it replaces a library figure that was edited in the deck (SLIDES2 S2h)", (t) => one(t, "slides", async (page) => {
+    const BOX = "textarea.slides-source", lib = ".slides-library";
+    const show = async (id) => { const b = page.locator(`${rail(id)}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); } };
+    const put = (source) => page.evaluate(async ([base, source]) => { const { openLibrary } = await import(`${base}tools/shared/src/library.js`); await openLibrary().put({ name: "mine", kind: "circuit", source }); }, [t.base, source]);
+    const circuit = fs.readFileSync(new URL("../../tools/schematic-editor/examples/full-adder.json", import.meta.url), "utf8");
+    await put(circuit);
+    await page.fill(BOX, "# One"); await wait(page, 900);
+    await show("figures"); await page.hover(lib); await wait(page, 700);
+    await page.click(`${lib} [data-lib-insert]`); await wait(page, 2000);
+    await show("insert");
+    await page.setInputFiles("[data-circuit]", { name: "mine.json", mimeType: "application/json", buffer: Buffer.from(`${circuit}\n`) }); await wait(page, 700);
+    await put(`${circuit} `);
+    await show("figures"); await page.hover(lib); await wait(page, 700);
+    let asked = "", accept = false;
+    page.removeAllListeners("dialog");
+    page.on("dialog", (d) => { asked = d.message(); return accept ? d.accept() : d.dismiss(); });
+    await page.click(`${lib} [data-lib-update]`); await wait(page, 1000);
+    t.ok(/edited in this deck/.test(asked), `slides: Update asks: ${JSON.stringify(asked)}`);
+    t.ok((await page.locator(`${lib} [data-newer]:visible`).count()) === 1, "slides: refusing keeps the deck's copy and the badge");
+    accept = true;
+    await page.click(`${lib} [data-lib-update]`); await wait(page, 1500);
+    t.ok(!(await page.locator(`${lib} [data-newer]:visible`).count()), "slides: agreeing updates the copy");
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`);
+  })],
   38: ["Block Diagram: an open arrow's interface follows its free end's name; at an outside block it can be made", (t) => diagrams(t, async (d, id) => {
     const type = async (field, text) => { const f = d.page.locator(`[data-field="${field}"]:visible`).first(); await f.fill(text); await f.press("Enter"); await wait(d.page); };
     const act = async (action) => { await d.page.locator(`[data-action="${action}"]:visible`).first().click(); await wait(d.page); };
