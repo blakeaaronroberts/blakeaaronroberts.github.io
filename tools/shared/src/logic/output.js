@@ -47,9 +47,39 @@ function mathsOf(output) {
   return new Map([...items].map((m) => [m.typesetRoot, { tex: m.math, display: m.display }]));
 }
 
+/**
+ * Run `fn` (synchronous) with the page in its light look, then put it back, all before anything is painted. An exported
+ * figure lands on a white slide or page, so a dark site must not colour it. The colours still come from themes/.
+ */
+export function inLight(doc, fn) {
+  const cl = doc?.body?.classList;
+  if (!cl?.contains("quarto-dark")) return fn();
+  const root = doc.documentElement, names = ["data-bs-theme", "data-shell-theme", "data-canvas"];
+  const kept = names.map((n) => root.getAttribute(n));
+  const sheets = [...doc.querySelectorAll("link.quarto-color-alternate")].map((l) => l.sheet).filter((x) => x && !x.disabled);
+  const still = doc.createElement("style");
+  still.textContent = "*, *::before, *::after { transition: none !important; }";   // a transition would report the dark start colour
+  doc.head.append(still);
+  const look = (dark) => { cl.toggle("quarto-dark", dark); cl.toggle("quarto-light", !dark); for (const x of sheets) x.disabled = !dark; };
+  try {
+    look(false);
+    for (const n of names) root.setAttribute(n, "light");
+    return fn();
+  } finally {
+    look(true);
+    names.forEach((n, i) => { if (kept[i] == null) root.removeAttribute(n); else root.setAttribute(n, kept[i]); });
+    void doc.body.offsetWidth;   // settle the dark styles while transitions are still off
+    still.remove();
+  }
+}
+
 export function svgForOutput(output, label = "Output") {
+  return inLight(output?.ownerDocument, () => lightSvg(output, label));
+}
+
+function lightSvg(output, label) {
   const map = output.querySelector?.("svg.km-svg");
-  if (map) return svgForOutput(map, label);
+  if (map) return lightSvg(map, label);
   if (output?.matches?.("svg")) {
     const clone = output.cloneNode(true);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
