@@ -270,13 +270,16 @@ function build(deck, bibText) {
   /* 1. Take the old reference slides and old link lines out. */
   const m0 = mask(src), starts = slideStarts(src).concat(src.length + 1);
   const isRef = (s) => /<!--[^]*?_class:[^\n]*\breferences\b[^]*?-->/.test(s);
+  /* A generated link points a reference slide from a cited key; any other #n link is the user's own. */
+  const cited = new Set([...m0.matchAll(CITE)].filter((c) => c[4] !== undefined).map((c) => c[4].toLowerCase()));
+  const generated = (d) => /^#\d+$/.test(d[2]) && (lower.has(d[1].toLowerCase()) || cited.has(d[1].toLowerCase()));
   let head = src.slice(0, starts[0]), at = -1, title = "# REFERENCES", kept = [], slides = [], count = 0, gone = [];
   for (let n = 0; n < starts.length - 1; n++) {
     const end = starts[n + 1];
     let body = src.slice(starts[n], end), sep = "";
     if (n < starts.length - 2) { const cut = body.replace(/\n$/, "").lastIndexOf("\n") + 1; sep = body.slice(cut); body = body.slice(0, cut); }
     const masked = m0.slice(starts[n], starts[n] + body.length).split("\n");
-    const lines = body.split("\n").filter((l, k) => { const d = DEF.exec(masked[k]); return !(d && /^#\d+$/.test(d[2])); });
+    const lines = body.split("\n").filter((l, k) => { const d = DEF.exec(masked[k]); return !(d && generated(d)); });
     body = lines.join("\n");
     if (isRef(body)) {
       count++;
