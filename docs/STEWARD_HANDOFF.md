@@ -178,7 +178,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | E3 | Timing Diagram as a WYSIWYG diagram maker; plan merged, built in steps E3.1 to E3.6. | E3.1 merged (661bc23, no UI change). E3.2 merged (beta: Blake tries it). E3.3 merged. E3.4 merged. E3.5 merged 2026-12-04. Strings unapproved: see batch file. [Detail](batches/E3.md) | 2026-12-03 |
 | REVFIX-L | REVIEW-0730 items 3-4. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
 | REVFIX-E | REVIEW-0730 items 1-2. | Merged, live 2026-12-30. [Detail](batches/REVFIX.md) | 2026-12-30 |
-| SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f. | S2a merged, live 2026-12-30; S2b next. New strings unapproved. [Detail](batches/SLIDES2.md) | 2026-12-30 |
+| SLIDES2 | Slides matches decks/marp_template through the UI; S2a-S2f. | S2a merged, live 2026-12-30; S2b In progress 2026-12-31. New strings unapproved. [Detail](batches/SLIDES2.md) | 2026-12-30 |
+| DGFIX | Shared form-card.css:28 drops the select dropdown arrow. | In progress 2026-12-31 (branch dgfix). | Blake 2026-12-31 |
 | BDARROW | Block Diagram open-arrow names in the system view. | Merged, pushed, live 2026-12-30. | 2026-12-30 |
 | CHECKRUN | Full browser run on main. | Done 2026-12-30: 57 pass, 0 fail, 29 skipped. | 2026-12-30 |
 | UXFB1a | Shell: slim icon strip, content-fit panes, slimmer top bar. | Merged, pushed, live 2026-12-30; Blake verifies live. [Detail](batches/UXFB1.md) | 2026-12-30 |

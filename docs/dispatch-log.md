@@ -1664,3 +1664,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent aee689537e2d8c124)
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent addabf0aa001017ac)
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent aee689537e2d8c124)
+2026-12-31 | n/a | n/a | n/a | n/a | stopped (agent a8d5d9734d959aea5)
+2026-12-31 | builder-editor | select arrow fix | DGFIX | sonnet/low
+2026-12-31 | builder-slides | editing UI | SLIDES2 S2b | sonnet/low
