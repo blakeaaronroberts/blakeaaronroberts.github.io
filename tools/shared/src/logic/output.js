@@ -1,4 +1,5 @@
 // EX1B: the current logic result in four lecture-ready formats, for the shared copy and export controls.
+import { S, fill } from "./strings.js";
 import { mountOutputActions } from "../output-actions.js";
 import { pngOfPx } from "../svg-png.js";
 import { blocksOf, blocksLatex, blocksMarkdown, blocksSvg, escapeLatex } from "./blocks.js";
@@ -73,7 +74,7 @@ export function inLight(doc, fn) {
   }
 }
 
-export function svgForOutput(output, label = "Output") {
+export function svgForOutput(output, label = S.common.output) {
   return inLight(output?.ownerDocument, () => lightSvg(output, label));
 }
 
@@ -137,14 +138,14 @@ export function logicFormats(output, label, formats = {}) {
 export const slidesRecord = (name, formats) => async () => ({ name, unnamed: true, kind: "svg", svg: await formats.svg() });
 
 /** The shared copy and export controls beside a logic output. `slides`, a figure name, adds "Save to slides". */
-export function mountLogicOutput(output, { label = "Output", formats, slides } = {}) {
+export function mountLogicOutput(output, { label = S.common.output, formats, slides } = {}) {
   const all = logicFormats(output, label, formats);
   return mountOutputActions(output, { label, formats: all, slides: slides && slidesRecord(slides, all) });
 }
 
 /** Add one control pair to every currently visible number-system step and answer. */
 export function mountStepOutputActions(root, label) {
-  [...root.querySelectorAll(".ns-step")].forEach((step, i) => mountLogicOutput(step, { label: `${label}, step ${i + 1}` }));
+  [...root.querySelectorAll(".ns-step")].forEach((step, i) => mountLogicOutput(step, { label: fill(S.common.stepLabel, { label, n: i + 1 }) }));
   const answer = root.querySelector(".ns-strip");
-  if (answer) mountLogicOutput(answer, { label: `${label}, answer` });
+  if (answer) mountLogicOutput(answer, { label: fill(S.common.answerLabel, { label }) });
 }

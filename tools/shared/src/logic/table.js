@@ -4,6 +4,7 @@
 // State: { variables: ["A","B"], outputs: [{ name: "F", table: "0110", expression?: "A ^ B" }] }
 // `table` has one character per row, "0", "1" or "-" (don't care); row r gives variables[0] the most significant bit.
 
+import { S, fill, plural as many } from "./strings.js";
 import { parse, variablesOf, truthTable, fromTable, checkFunction, sigma, pi } from "./model/logic/index.mjs";
 import { compareNames, isVariableName } from "./model/logic/expr.mjs";
 import { MAX_INPUTS } from "./model/analyze/index.mjs";
@@ -18,10 +19,10 @@ const rowsOf = (n) => 1 << n;
 /** "A, B C" or "A B C" to ["A","B","C"]. Returns { variables } or { error }. */
 export function parseVariableList(text) {
   const names = String(text).split(/[\s,;]+/).filter(Boolean);
-  if (!names.length) return { error: "Name at least one input, for example  A B C." };
-  for (const n of names) if (!isVariableName(n)) return { error: `"${n}" is not an input name: use a letter, then digits if you like (A, B, X1).` };
-  if (new Set(names).size !== names.length) return { error: "Two inputs have the same name." };
-  if (names.length > CAP) return { error: `${names.length} inputs is too many: this tool takes at most ${CAP}.` };
+  if (!names.length) return { error: S.table.nameOne };
+  for (const n of names) if (!isVariableName(n)) return { error: fill(S.table.badInput, { name: n }) };
+  if (new Set(names).size !== names.length) return { error: S.table.sameInput };
+  if (names.length > CAP) return { error: fill(S.table.tooMany, { n: names.length, max: CAP }) };
   return { variables: names };
 }
 
@@ -37,23 +38,23 @@ export function fromExpressions(text, { variables } = {}) {
     const m = /^([^=]+?)\s*=\s*(.+)$/.exec(line);
     const name = m ? m[1].trim() : null;
     const body = m ? m[2] : line;
-    if (m && !OUTPUT_NAME.test(name)) return { error: `Line ${i + 1}: "${name}" is not an output name (letters, digits and _).` };
-    try { parsed.push({ name, text: body, expr: parse(body) }); } catch (e) { return { error: `Line ${i + 1}: ${e.message}` }; }
+    if (m && !OUTPUT_NAME.test(name)) return { error: fill(S.table.line, { n: i + 1 }) + fill(S.table.badOutput, { name }) };
+    try { parsed.push({ name, text: body, expr: parse(body) }); } catch (e) { return { error: fill(S.table.line, { n: i + 1 }) + e.message }; }
   }
   let vars = [...new Set(parsed.flatMap((p) => variablesOf(p.expr)))].sort(compareNames);
   if (variables) {
     const missing = vars.filter((v) => !variables.includes(v));
-    if (missing.length) return { error: `The expressions use ${missing.join(", ")}, which is not in the input list.` };
+    if (missing.length) return { error: fill(S.table.missing, { names: missing.join(", ") }) };
     vars = variables;
   }
   if (vars.length === 0) vars = ["A"];   // constants only: a one-input table, so there is a row to show
-  if (vars.length > CAP) return { error: `These expressions use ${vars.length} inputs; this tool takes at most ${CAP}.` };
+  if (vars.length > CAP) return { error: fill(S.table.uses, { n: vars.length, max: CAP }) };
   const bare = parsed.filter((p) => !p.name).length;
   let k = 0;
   const outputs = parsed.map((p) => ({ name: p.name ?? (bare === 1 ? "F" : `F${++k}`), table: truthTable(p.expr, vars), expression: p.text }));
   const names = outputs.map((o) => o.name);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
-  if (dup) return { error: `Two lines are named ${dup}.` };
+  if (dup) return { error: fill(S.table.sameLine, { name: dup }) };
   return { state: { variables: vars, outputs } };
 }
 
@@ -110,9 +111,9 @@ export function retyping() {
 
 /** Rename the outputs (a list of names, one per column; blank names get F, F1 ...). Returns { state } or { error }. */
 export function setOutputNames(state, names) {
-  if (names.length !== state.outputs.length) return { error: "Internal: wrong number of names." };
-  for (const n of names) if (!OUTPUT_NAME.test(n)) return { error: `"${n}" is not an output name (letters, digits and _).` };
-  if (new Set(names).size !== names.length) return { error: "Two outputs have the same name." };
+  if (names.length !== state.outputs.length) return { error: S.table.names };
+  for (const n of names) if (!OUTPUT_NAME.test(n)) return { error: fill(S.table.badOutput, { name: n }) };
+  if (new Set(names).size !== names.length) return { error: S.table.sameOutput };
   return { state: { ...state, outputs: state.outputs.map((o, i) => ({ ...o, name: names[i] })) } };
 }
 
@@ -167,28 +168,28 @@ const cellsOf = (line) => {
 export function fromPasted(text, idOf = (name) => name) {
   const rows = String(text ?? "").split(/\r?\n/).filter((l) => l.trim()).map(cellsOf)
     .filter((cells) => !cells.every((c) => /^:?-+:?$/.test(c)));   // a Markdown rule line
-  if (!rows.length) return { error: "Paste a table: a heading row of names, then one row per input combination." };
+  if (!rows.length) return { error: S.table.paste };
   const [shownHead, ...data] = rows;
   const head = shownHead.map(idOf);
-  if (head.every((c) => /^[01xX-]$/.test(c))) return { error: "Start the table with a heading row of names, for example  A B F ." };
+  if (head.every((c) => /^[01xX-]$/.test(c))) return { error: S.table.heading };
   const n = Math.log2(data.length);
-  if (!Number.isInteger(n) || n < 1) return { error: `${plural(data.length, "row was", "rows were")} pasted. A truth table has one row per combination of its inputs: 2, 4, 8, 16 ... rows.` };
-  if (n >= head.length) return { error: `${data.length} rows means ${n} inputs, so the table needs at least one output column after them.` };
+  if (!Number.isInteger(n) || n < 1) return { error: many(S.table.rowCount, data.length) };
+  if (n >= head.length) return { error: fill(S.table.noColumn, { rows: data.length, inputs: n }) };
   const v = parseVariableList(head.slice(0, n).join(" "));
   if (v.error) return v;
   const names = head.slice(n);
-  for (const name of names) if (!OUTPUT_NAME.test(name)) return { error: `"${name}" is not an output name (letters, digits and _).` };
-  if (new Set(head).size !== head.length) return { error: "Two columns have the same name." };
+  for (const name of names) if (!OUTPUT_NAME.test(name)) return { error: fill(S.table.badOutput, { name }) };
+  if (new Set(head).size !== head.length) return { error: S.table.sameColumn };
   const tables = names.map(() => Array(data.length).fill(null));
   for (const [i, cells] of data.entries()) {
-    if (cells.length !== head.length) return { error: `Row ${i + 1} has ${cells.length} values; the heading has ${head.length}.` };
+    if (cells.length !== head.length) return { error: fill(S.table.width, { row: i + 1, n: cells.length, head: head.length }) };
     const bits = cells.slice(0, n);
     const bad = bits.find((c) => c !== "0" && c !== "1");
-    if (bad !== undefined) return { error: `Row ${i + 1}: an input is "${bad}"; inputs are 0 or 1.` };
+    if (bad !== undefined) return { error: fill(S.table.bit, { row: i + 1, bad }) };
     const r = parseInt(bits.join(""), 2);
-    if (tables[0][r] !== null) return { error: `The inputs ${bits.join(" ")} appear twice (row ${i + 1}).` };
+    if (tables[0][r] !== null) return { error: fill(S.table.twice, { bits: bits.join(" "), row: i + 1 }) };
     for (const [k, c] of cells.slice(n).entries()) {
-      if (!/^[01xX-]$/.test(c)) return { error: `Row ${i + 1}: "${c}" is not 0, 1 or X.` };
+      if (!/^[01xX-]$/.test(c)) return { error: fill(S.table.value, { row: i + 1, value: c }) };
       tables[k][r] = /[xX-]/.test(c) ? "-" : c;
     }
   }
@@ -224,19 +225,19 @@ export function toFunctions(state, schema) {
 
 /** Read function files (parsed JSON). All must share their inputs. Returns { state } or { error }. */
 export function fromFunctions(list, schema) {
-  if (!list.length) return { error: "No function file given." };
+  if (!list.length) return { error: S.table.noFile };
   const outputs = [];
   for (const [i, fn] of list.entries()) {
-    const label = list.length > 1 ? `File ${i + 1}: ` : "";
-    if (!fn || typeof fn !== "object") return { error: `${label}this is not a function file.` };
+    const label = list.length > 1 ? fill(S.table.file, { n: i + 1 }) : "";
+    if (!fn || typeof fn !== "object") return { error: fill(S.table.notFunction, { label }) };
     const problems = checkFunction(schema, fn);
-    if (problems.length) return { error: `${label}${problems[0]}${problems.length > 1 ? ` (and ${problems.length - 1} more)` : ""}` };
-    if (i > 0 && fn.variables.join(" ") !== list[0].variables.join(" ")) return { error: `${label}the inputs (${fn.variables.join(", ")}) differ from the first file's (${list[0].variables.join(", ")}), so they cannot share one table.` };
+    if (problems.length) return { error: `${label}${problems[0]}${problems.length > 1 ? fill(S.table.more, { n: problems.length - 1 }) : ""}` };
+    if (i > 0 && fn.variables.join(" ") !== list[0].variables.join(" ")) return { error: fill(S.table.differ, { label, these: fn.variables.join(", "), first: list[0].variables.join(", ") }) };
     outputs.push({ name: fn.output ?? fn.id, table: fn.table, ...(fn.expression ? { expression: fn.expression } : {}) });
   }
   const names = outputs.map((o) => o.name);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
-  if (dup) return { error: `Two files are both named ${dup}.` };
+  if (dup) return { error: fill(S.table.sameFile, { name: dup }) };
   return { state: { variables: list[0].variables.slice(), outputs } };
 }
 

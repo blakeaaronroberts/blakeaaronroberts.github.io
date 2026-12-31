@@ -6,6 +6,8 @@
 //   "file"  the download: self-contained SVG, colours resolved from the page's roles, labels as <text> in the figure font.
 // Every string from the machine goes through esc(). No DOM here, so tests run in Deno.
 
+import { S, fill } from "./strings.js";
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const R2 = (n) => Math.round(n * 100) / 100;
 const FONT = "STIX Two Text, serif";
@@ -14,7 +16,7 @@ const FONT = "STIX Two Text, serif";
 const paintFor = (mode, roles) => (name) => (mode === "page" ? `var(--fig-${name})` : roles?.[name] ?? (name === "background" ? "none" : "currentColor"));
 
 /** The state diagram as SVG text. options: { mode: "page" | "file", roles: { ink, muted, background, font }, title } */
-export function diagramSvg(layout, { mode = "page", roles = {}, title = "State diagram" } = {}) {
+export function diagramSvg(layout, { mode = "page", roles = {}, title = S.common.stateDiagram } = {}) {
   const paint = paintFor(mode, roles), ink = paint("ink"), muted = paint("muted"), bg = paint("background");
   const font = mode === "page" ? "var(--fig-font, serif)" : roles.font ?? FONT, em = layout.em, sw = 1.5;
   const out = [];
@@ -55,7 +57,7 @@ export function diagramSvg(layout, { mode = "page", roles = {}, title = "State d
 export function outputLegend(fsm, names) {
   if (!fsm.outputs.length) return "";
   const shown = fsm.outputs.map((o) => names?.[o]?.text || o).join(", ");
-  return fsm.kind === "moore" ? `Under each state: its code, then its outputs (${shown}).` : `After each slash: the outputs (${shown}).`;
+  return fsm.kind === "moore" ? fill(S.fsm.moore, { shown }) : fill(S.fsm.mealy, { shown });
 }
 
 /** The file name of the download. */

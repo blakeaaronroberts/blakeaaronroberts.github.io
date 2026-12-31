@@ -1,15 +1,11 @@
 // HF4.1: exact rounding of a ratio of integers, and exact decimal text. No DOM. Shared by fixedpoint.js and ieee754.js.
 // Everything is BigInt, so a 64-bit result is exact and nothing passes through a floating-point number.
 
+import { S, fill } from "./strings.js";
+
 /** The IEEE 754 rounding directions. */
 export const MODES = ["nearest-even", "nearest-away", "toward-zero", "up", "down"];
-export const MODE_NAMES = {
-  "nearest-even": "Round to nearest, ties to even",
-  "nearest-away": "Round to nearest, ties away from zero",
-  "toward-zero": "Round toward zero (truncate the magnitude)",
-  up: "Round toward +infinity",
-  down: "Round toward -infinity",
-};
+export const MODE_NAMES = S.rounding.modes;
 
 const floorDiv = (a, b) => { const q = a / b; return (a % b !== 0n && (a < 0n) !== (b < 0n)) ? q - 1n : q; };
 
@@ -44,14 +40,14 @@ export function parseRational(text) {
   const frac = /^([+-]?)(\d+)\/(\d+)$/.exec(s);
   if (frac) {
     const den = BigInt(frac[3]);
-    if (den === 0n) return { error: "A fraction cannot have 0 as its denominator." };
+    if (den === 0n) return { error: S.rounding.zeroDen };
     const n = BigInt(frac[2]);
     return { num: frac[1] === "-" ? -n : n, den, negativeZero: frac[1] === "-" && n === 0n };
   }
   const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(s);
-  if (!m || (m[2] === "" && (m[3] ?? "") === "")) return { error: `"${String(text).trim()}" is not a number. Use digits with an optional point, such as 3.14 or -2.5e-3, or a fraction such as 1/3.` };
+  if (!m || (m[2] === "" && (m[3] ?? "") === "")) return { error: fill(S.rounding.notNumber, { text: String(text).trim() }) };
   const digits = (m[2] + (m[3] ?? "")) || "0", scale = (m[3] ?? "").length - Number(m[4] ?? 0);
-  if (Math.abs(scale) > 5000) return { error: "That exponent is too large for this tool." };
+  if (Math.abs(scale) > 5000) return { error: S.rounding.bigExponent };
   let num = BigInt(digits), den = 1n;
   if (scale >= 0) den = 10n ** BigInt(scale); else num *= 10n ** BigInt(-scale);
   const neg = m[1] === "-";

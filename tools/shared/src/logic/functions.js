@@ -1,14 +1,15 @@
 // W2: the `function` format as text, for the logic tools' load and save (tools/shared/src/tool.js). No DOM.
 // One function/0.1 object, or a JSON array of them (one per output, sharing their inputs).
 
+import { S, fill } from "./strings.js";
 import { functionFile } from "./export.js";
 
 /** The function objects in `text`. Throws, with the reason, when it is not JSON or not function objects. */
 export function functionsOf(text) {
   let value;
-  try { value = JSON.parse(String(text)); } catch (e) { throw new Error(`This is not valid JSON: ${e.message}`); }
+  try { value = JSON.parse(String(text)); } catch (e) { throw new Error(fill(S.common.badJson, { message: e.message })); }
   const list = Array.isArray(value) ? value : [value];
-  if (!list.length || list.some((fn) => !fn || typeof fn !== "object" || Array.isArray(fn))) throw new Error("This is not a function file.");
+  if (!list.length || list.some((fn) => !fn || typeof fn !== "object" || Array.isArray(fn))) throw new Error(S.common.notFunction);
   return list;
 }
 

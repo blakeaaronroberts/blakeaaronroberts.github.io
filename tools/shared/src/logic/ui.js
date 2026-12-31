@@ -1,6 +1,7 @@
 // Small page helpers shared by the logic tools, and the one MathJax loader every logic tool uses.
 // Text from the person typing always goes in with textContent, never as HTML.
 
+import { S } from "./strings.js";
 import { MATHJAX, LOADER } from "../mathjax.js";
 import { floatField } from "../editor/float-field.js";
 
@@ -24,8 +25,8 @@ export const fileName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 export const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 export function copyText(text, b) {
-  const done = () => { const was = b.textContent; b.textContent = "Copied"; setTimeout(() => { b.textContent = was; }, 1200); };
-  const fallback = () => { const t = el("textarea", { value: text }); document.body.append(t); t.select(); try { document.execCommand("copy"); done(); } catch { b.textContent = "Copy failed"; } t.remove(); };
+  const done = () => { const was = b.textContent; b.textContent = S.common.copied; setTimeout(() => { b.textContent = was; }, 1200); };
+  const fallback = () => { const t = el("textarea", { value: text }); document.body.append(t); t.select(); try { document.execCommand("copy"); done(); } catch { b.textContent = S.common.copyFailed; } t.remove(); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
@@ -43,7 +44,7 @@ export function download(name, text, type = "application/json") {
 export const MATH_CONFIG = { loader: LOADER, startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
 
 /** Shown when the bundle cannot be fetched; the equations then stay as TeX text. */
-export const MATH_NOTE = "Equations are shown as TeX text because the MathJax maths library could not be loaded. Check the connection and reload the page to try again.";
+export const MATH_NOTE = S.common.mathNote;
 
 let mathjax = null;
 export function loadMathJax() {

@@ -9,10 +9,11 @@
 // kind "sop" works on the 1s (product terms, cubes read "1" = the variable); "pos" works on the 0s (sum terms, cubes read "1" = the
 // variable's complement). X rows join the combining table but never have to be covered.
 
+import { S, fill } from "./strings.js";
 import { minimize, rowsOf, cubeMinterms, literalCount, sopFromCubes, posFromCubes, toString, parse, truthTable } from "./model/logic/index.mjs";
 import { latexExpr, plainExpr, renameVars } from "./forms.js";
 
-const names3 = { sop: ["Minterms", "Canonical SOP", "Minimal SOP"], pos: ["Maxterms", "Canonical POS", "Minimal POS"] };
+const names3 = { sop: Object.values(S.steps.sop), pos: Object.values(S.steps.pos) };
 
 /** "A'B'C" or "(A + B)(C)" in display names, plain and LaTeX. */
 function shown(e, names) {
@@ -29,7 +30,7 @@ export function stepsOf(variables, table, kind = "sop", cover = 0, names = null)
   const n = variables.length, build = kind === "sop" ? sopFromCubes : posFromCubes;
   const { on, off, dc } = rowsOf(table), listed = kind === "sop" ? on : off;
   let q;
-  try { q = minimize(table)[kind]; } catch (e) { return { error: `Could not find the smallest form: ${e.message}` }; }
+  try { q = minimize(table)[kind]; } catch (e) { return { error: fill(S.steps.failed, { message: e.message }) }; }
   const index = Math.min(cover, q.covers.length - 1), chosenCubes = q.covers[index];
   const term = (cube) => shown(build([cube], variables), names);
   const dcSet = new Set(dc);
@@ -38,7 +39,7 @@ export function stepsOf(variables, table, kind = "sop", cover = 0, names = null)
 
   // The check: the cover agrees with the table everywhere that is not X, and every row it uses beyond the listed ones is an X.
   const t = truthTable(build(chosenCubes, variables), variables);
-  for (let r = 0; r < table.length; r++) if (table[r] !== "-" && table[r] !== t[r]) return { error: `The form ${whole.text} did not match the table (row ${r}), so its steps are not shown. This is a fault in the tool; please report the table.` };
+  for (let r = 0; r < table.length; r++) if (table[r] !== "-" && table[r] !== t[r]) return { error: fill(S.steps.mismatch, { form: whole.text, row: r }) };
 
   // The combining table: each pass lists its entries by the number of 1s in the cube, with whether the entry combined into the next pass.
   const columns = q.columns.map((col, i) => {

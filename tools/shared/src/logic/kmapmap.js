@@ -5,6 +5,7 @@
 // Scope: 2 to 4 variables (1 also works). The pinned library lays out maps for 1 to 4 variables; a 5 or 6 variable map (two or four
 // 4x4 layers) needs circuit-model to add that layout, so it is out of scope here.
 
+import { S, fill } from "./strings.js";
 import { latexExpr, plainExpr, shownName } from "./forms.js";
 import { stepsOf } from "./steps.js";
 import { kmap, minimize, parse, truthTable, toLatex } from "./model/logic/index.mjs";
@@ -55,13 +56,13 @@ function openSides(rects, rowsTotal, colsTotal) {
  */
 export function mapOf(state, output, kind = "sop", cover = 0) {
   const { variables } = state;
-  if (variables.length > MAX_VARS) return { error: `A K-map here takes up to ${MAX_VARS} inputs; this function has ${variables.length}. Maps for 5 and 6 inputs are not built (circuit-model has no layout for them yet).` };
+  if (variables.length > MAX_VARS) return { error: fill(S.kmap.tooMany, { max: MAX_VARS, n: variables.length }) };
   const o = state.outputs[output];
   const m = libMap(variables, o.table);
   const covers = m[kind];
   const c = covers[Math.min(cover, covers.length - 1)];
   const check = verifyCover(variables, o.table, c.expression, kind);
-  if (!check.ok) return { error: `The form ${c.expression} did not match the table (rows ${check.rows.join(", ")}), so it is not shown. This is a fault in the tool; please report the table.` };
+  if (!check.ok) return { error: fill(S.kmap.mismatch, { form: c.expression, rows: check.rows.join(", ") }) };
   const rows = m.rowCodes.length, cols = m.colCodes.length;
   const groups = c.groups.map((g, i) => ({
     number: i + 1,

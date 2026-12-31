@@ -39,3 +39,4 @@ Step 10 built on str10: Timing Diagram strings in tools/timing/strings.md, text 
 Step 9 built on str1e 9d76df6a: FSM editor strings in tools/fsm-editor/strings.md, text unchanged; ux2f test now expects field(UI.name. Left in code: exported worked-step/table headings (allow list), thrown error and analysis flag messages, tool meta name. Steps 10 and 11 not started.
 
 Steps 11, 12 built on str11 (ae3acdd7, c3fa6dd6), text unchanged. Left in code: project-name prompt, ids, data attributes, LaTeX, thrown errors; other schematic src files literals are in the strings.json allow list (step 13). Script-extracted, so some slot names in strings.md are odd (e.g. {e6}) and some keys hold data-like text.
+Steps 6 and 7 built on str1l: analyzer and shared logic (`tools/shared/src/logic/strings.md`) onboarded. Left in code: engine errors, generated Markdown/LaTeX/CSV/Verilog text (two literals on the shared allow list).
