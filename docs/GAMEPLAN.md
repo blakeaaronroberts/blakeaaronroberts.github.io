@@ -1,11 +1,11 @@
 # Gameplan (2026-12-30)
 
-**Where we are:** Pushed: ten audit-fix branches, then Slides, editor, toy, K-map and minimiser fixes (`ac08e53d`, model-v0.21.2). Browser checks 55 passed, 0 failed, picture check skipped.
+**Where we are:** Live: two review fixes, slimmer panes and top bar, Slides lecture theme and class layouts, Block Diagram arrow names. Full browser run 57 passed, 0 failed, picture check skipped.
 
-**Next:** UXFB1 (your picture review, `docs/batches/UXFB1.md`): shell and panes first, then prompts and outputs, dark mode and setup-hold.
+**Next:** editor and timing audit fixes, MathJax extension fixes, then Slides editing tools (S2b).
 
-**Later:** REVFIX (converter citation build error, MathJax hang), EDFIX2, SITEFIX (MathJax extensions), TIMFIX2, design brainstorm, Slides features, fresh baseline pictures.
+**Later:** Slides citations and shared figure library (S2c to S2f), prompt and output restyle, dark timing diagrams, design brainstorm, fresh baseline pictures.
 
-**Needs you:** cap stored Conway runs (50?); "X or Z" note wording; adder page intro; D1 deck facts; edit new strings.
+**Needs you:** check the new panes and Slides layouts live; keep or reset saved pane sides; Slides strings; "X or Z" note; adder intro; D1 deck facts.
 
-**Known issues:** side panes too wide and some top bars clip; timing diagrams stay light in dark mode.
+**Known issues:** the wrench can still hide the icon strip; orange border finding not reproduced; timing diagrams stay light in dark mode.
