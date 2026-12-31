@@ -191,3 +191,8 @@ mountOutputActions(output, { label, formats, exports, embed })
 | `logic/` (with `model/`) | [logic](logic/README.md) |
 | `sim/` | [sim](sim/README.md) (circuit-model's own README, a pinned file listed in `sim/MANIFEST.json`; not edited here) |
 | `sv/` | [sv](sv/README.md) |
+
+## library.js (figure library)
+
+What: figures (`{name, kind, source, svg, hash, updated}`) kept in IndexedDB for reuse across tools; also a tool's own files across reloads.
+Use: `openLibrary({ own })`, then `put({name, kind, source, svg})`, `get(kind, name)`, `list()`, `remove(kind, name)`, `getState(key)`, `setState(key, value)`. Kinds: `circuit`, `wavedrom`, `svg`. Disconnected and `?embed` pages use a separate database.
