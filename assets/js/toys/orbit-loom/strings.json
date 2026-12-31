@@ -1,0 +1,1 @@
+{ "exports": ["S"], "allow": ["i × ${multiplier.toFixed(2)} mod ${count}"] }
