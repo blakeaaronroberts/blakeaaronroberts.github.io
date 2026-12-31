@@ -4211,8 +4211,10 @@ scenarios.timingRenameUndo = async (ctx) => {
     res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `one Redo restores both: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await ctrl("z", "KeyZ", 90);
     await ctrl("z", "KeyZ", 90);
-    res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `a second Undo has nothing more to revert: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
-    await ctrl("y", "KeyY", 89);
+    res.push([await page.eval(lanes) === "" && await page.eval(labels) === "", `a second Undo reverts Use this source, not the net label: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    // The diagram is empty here, so its grid is hidden and takes no keys: the Redo button, twice (Use this source, then the rename).
+    for (let i = 0; i < 2; i++) { await page.eval(`document.querySelector('[data-do="redo"]').click()`); await page.sleep(400); }
+    res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `two Redos restore the source and the rename: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await page.eval(`document.querySelector('[data-tab="figure"]').click()`);   // the editor's Undo is pressed on the schematic tab
     await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
