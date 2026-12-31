@@ -1,25 +1,19 @@
 // Aftercurrent's lattice model: parameters, starting states, brushes, the CPU solver, and snapshot files. Each cell is a
 // complex oscillator coupled to its four neighbours; `z` holds real and imaginary parts in turn. No DOM.
 // Parameters: [label, minimum, maximum, step].
+import { S } from "./toys/aftercurrent/strings.js";
 export const ranges = {
-  mu: ["Gain μ", -1, 2, .01],
-  omega: ["Natural ω", -5, 5, .01],
-  sigma: ["Disorder σ", 0, 2, .01],
-  beta: ["Nonlinear β", -4, 4, .01],
-  K: ["Coupling K", 0, 2, .01],
-  alpha: ["Reactive α", -4, 4, .01],
-  F: ["Drive F", 0, 3, .01],
-  wd: ["Drive ωd", -5, 5, .01],
-  dt: ["Step Δt", .005, .1, .005],
+  mu: [S.range.mu, -1, 2, .01],
+  omega: [S.range.omega, -5, 5, .01],
+  sigma: [S.range.sigma, 0, 2, .01],
+  beta: [S.range.beta, -4, 4, .01],
+  K: [S.range.K, 0, 2, .01],
+  alpha: [S.range.alpha, -4, 4, .01],
+  F: [S.range.F, 0, 3, .01],
+  wd: [S.range.wd, -5, 5, .01],
+  dt: [S.range.dt, .005, .1, .005],
 };
-export const presets = [
-  "Counter-rotating spirals",
-  "Synchronization",
-  "Spiral formation",
-  "Wave interference",
-  "Turbulence",
-  "Vortex ring",
-];
+export const presets = S.preset;
 export const sizes = [64, 96, 128, 256];
 export const artModes = [
   "Electric Nebula",
@@ -33,10 +27,10 @@ export const projection = (mode) =>
   mode === "Mathematical Hallucination" || mode === "Crystal";
 // Display settings: [label, minimum, maximum, step]. They never change the simulation.
 export const visuals = {
-  persistence: ["Persistence", 0, .96, .01],
-  intensity: ["Intensity", .1, 3, .01],
-  contrast: ["Contrast", .2, 3, .01],
-  offset: ["Phase offset", -3.15, 3.15, .01],
+  persistence: [S.visual.persistence, 0, .96, .01],
+  intensity: [S.visual.intensity, .1, 3, .01],
+  contrast: [S.visual.contrast, .2, 3, .01],
+  offset: [S.visual.offset, -3.15, 3.15, .01],
 };
 /** A new world: preset `id` (index in presets), size `n`, and a seed that makes its random start repeatable. */
 export function make(id, n, seed = 7021) {

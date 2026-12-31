@@ -1,4 +1,5 @@
 // Aftercurrent's canvases on the page: the field with its probes and legend, and the instrument charts. Browser only.
+import { S, fill } from "./toys/aftercurrent/strings.js";
 import { viewport } from "./aftercurrent-camera.js";
 import { drawProbe } from "./aftercurrent-probe.js";
 import { artModes, projection } from "./aftercurrent-model.js";
@@ -68,17 +69,12 @@ export function field(
   const label = diff
     ? "|A − B|  ·  RMS " + fmt(data.separation)
     : artModes.includes(s.view.mode)
-    ? s.view.mode + " · " +
-      [
-        "phase current",
-        "voltage relief",
-        "folded phase",
-        "neighbor coupling",
-      ][artModes.indexOf(s.view.mode)]
+    ? S.mode[s.view.mode] + " · " +
+      S.legend.art[artModes.indexOf(s.view.mode)]
     : s.view.mode === "Crystal"
-    ? "log(1 + |FFT|)  ·  cycles / lattice"
+    ? S.legend.crystal
     : s.view.mode === "Storm"
-    ? "|dz/dt|  ·  + / − winding"
+    ? S.legend.storm
     : "−π     ·     0     ·     +π     /     |z| max " +
       fmt(data.metrics[index].max, 2);
   if (legend.textContent !== label) legend.textContent = label;
@@ -233,10 +229,8 @@ export function instruments($, data, hist, i, pal, opt) {
       "AB"[j] + "  x " + fmt(v.x) + "  y " + fmt(v.y) + "  |z| " + fmt(v.r) +
       "\n   φ " + fmt(v.phi) + "  ω " + fmt(v.w) + "  δω " + fmt(v.detune)
     ).join("\n") +
-    "\nR " + fmt(m.R) + "  M " + m.M + "  defects +" + m.plus + " / −" +
-    m.minus + "\n⟨A⟩ " + fmt(m.A) + "  ⟨A²⟩ " + fmt(m.Q) + "\nk (" + m.kx +
-    ", " + m.ky + ")  λ " + (m.wave === Infinity ? "∞" : fmt(m.wave, 1)) +
-    " cells";
+    "\nR " + fmt(m.R) + "  M " + m.M + "  " + fill(S.scopeText.defects, { plus: m.plus, minus: m.minus }) + "\n⟨A⟩ " + fmt(m.A) + "  ⟨A²⟩ " + fmt(m.Q) + "\nk (" + m.kx +
+    ", " + m.ky + ")  λ " + fill(S.scopeText.cells, { value: m.wave === Infinity ? "∞" : fmt(m.wave, 1) });
   let rows = hist.slice(-Math.round(opt.window / dt));
   let time = "t " + fmt(rows[0]?.t, 2) + " – " + fmt(rows.at(-1)?.t, 2);
   function chart(id, sets, scale, caption, portrait = false) {
@@ -314,7 +308,7 @@ export function instruments($, data, hist, i, pal, opt) {
         " · f ≤ " + fmt(.5 / dt, 1) +
         "\nA / B " + spec.map((v) => fmt(v.f)).join(" / ") + " cycles/t" +
         ($("log").checked ? " · dB" : "")
-      : "Collecting samples",
+      : S.scopeText.collecting,
   );
   let delta = rows.map((r) => {
     let d = r.values[i][0].phi - r.values[i][1].phi;

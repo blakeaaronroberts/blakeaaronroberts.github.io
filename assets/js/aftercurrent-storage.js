@@ -1,4 +1,5 @@
 // Aftercurrent's snapshot dialog: named copies in IndexedDB on this device, and JSON files. Browser only.
+import { S, fill } from "./toys/aftercurrent/strings.js";
 import { save, validate } from "./aftercurrent-model.js";
 /** Wire the dialog. `capture` resolves to the current worlds; `load` receives validated ones. */
 export function storage($, capture, load) {
@@ -45,10 +46,10 @@ export function storage($, capture, load) {
   });
   action("save", async () => {
     let key = name(), data = save(await capture(), key);
-    if (await request("get", key) && !confirm("Replace " + key + "?")) return;
+    if (await request("get", key) && !confirm(fill(S.storage.replace, { name: key }))) return;
     await request("put", data, key);
     await refresh(key);
-    $("fileStatus").textContent = "Saved";
+    $("fileStatus").textContent = S.storage.saved;
   });
   for (let id of ["restore", "delete", "duplicate", "rename"]) {
     action(id, async () => {
@@ -57,7 +58,7 @@ export function storage($, capture, load) {
         throw Error("Select a snapshot");
       }
       if (id === "delete") {
-        if (confirm("Delete " + key + "?")) await request("delete", key);
+        if (confirm(fill(S.storage.delete, { name: key }))) await request("delete", key);
         return refresh();
       }
       let data = await request("get", key);

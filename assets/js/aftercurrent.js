@@ -1,5 +1,6 @@
 // Aftercurrent page code (toys/aftercurrent.qmd): controls, pointer and keys, the frame loop and the worker's messages.
 // The simulation runs in aftercurrent-worker.js; the module graph is in assets/js/README.md.
+import { S, fill } from "./toys/aftercurrent/strings.js";
 import { viewport } from "./aftercurrent-camera.js";
 import {
   make,
@@ -83,7 +84,7 @@ function event(action, extra = {}) {
 function run(value) {
   running = value;
   elapsed = 0;
-  $("run").textContent = value ? "Pause" : "Run";
+  $("run").textContent = value ? S.button.pause : S.button.run;
   event(value ? "run" : "pause");
   if (!value) {
     sound(null, false, opt);
@@ -93,7 +94,7 @@ function run(value) {
 function clear() {
   history = [];
   frozen = null;
-  $("freeze").textContent = "Freeze";
+  $("freeze").textContent = S.button.freeze;
 }
 function load(list) {
   revision++;
@@ -134,8 +135,8 @@ function button(container, label, fn, cls = "ui-btn") {
   $(container).append(btn);
   return btn;
 }
-function select(id, entries) {
-  $(id).replaceChildren(...entries.map((x) => new Option(x, x)));
+function select(id, entries, labels = {}) {
+  $(id).replaceChildren(...entries.map((x) => new Option(labels[x] ?? x, x)));
 }
 function segment(id, entries, fn) {
   let buttons = entries.map((v, i) =>
@@ -162,7 +163,7 @@ function sliders(id, spec, get, update) {
       if (type === "number") input.className = "ui-field";
       input.setAttribute(
         "aria-label",
-        label + (type === "range" ? " slider" : ""),
+        type === "range" ? fill(S.slider, { label }) : label,
       );
       input[type === "range" ? "oninput" : "onchange"] = () => {
         let v = input.valueAsNumber;
@@ -192,17 +193,17 @@ sliders("transport", { speed: ["Speed ×", .1, 10, .1] }, () => opt);
 sliders("brush", {
   radius: ["Radius", 1, 50, 1],
   strength: ["Strength", -3, 3, .01],
-  phase: ["Phase", -3.15, 3.15, .01],
+  phase: [S.brush.phase, -3.15, 3.15, .01],
 }, () => brush);
 sliders("scope", {
-  window: ["Window t", 1, 120, 1],
-  scale: ["Scale · 0 auto", 0, 6, .1],
-  length: ["Portrait t", 1, 120, 1],
-  trail: ["Trail fade", 0, 1, .01],
+  window: [S.scope.window, 1, 120, 1],
+  scale: [S.scope.scale, 0, 6, .1],
+  length: [S.scope.length, 1, 120, 1],
+  trail: [S.scope.trail, 0, 1, .01],
 }, () => opt);
 sliders("levels", {
-  rate: ["t / second", 100, 5000, 10],
-  gain: ["Gain", 0, .4, .01],
+  rate: [S.levels.rate, 100, 5000, 10],
+  gain: [S.levels.gain, 0, .4, .01],
 }, () => opt);
 function view(k, v) {
   for (let s of targets($("linkViews").checked)) s.view[k] = v;
@@ -212,18 +213,12 @@ for (let k of ["probes", "markers", "legend"]) {
   let l = document.createElement("label"), c = document.createElement("input");
   c.type = "checkbox";
   c.onchange = () => view(k, c.checked);
-  l.append(c, k);
+  l.append(c, S.visibility[k]);
   $("visibility").append(l);
   bindings.push(() => c.checked = current().view[k]);
 }
 for (
-  let [id, name] of Object.entries({
-    trace: "Oscilloscope",
-    portrait: "Phase portrait",
-    frequency: "Frequency spectrum",
-    phase: "Phase difference",
-    coherence: "Synchronization",
-  })
+  let [id, name] of Object.entries(S.plot)
 ) {
   let d = document.createElement("details");
   d.open = id === "trace";
@@ -243,7 +238,7 @@ function tab(id) {
 tabs.forEach((v, i) =>
   button(
     "tabs",
-    ["System", "Measure", "Compare", "Sound"][i],
+    S.tabs[i],
     () => tab(v),
     "ui-tab",
   ).setAttribute("role", "tab")
@@ -256,7 +251,7 @@ select("tool", [
   "Detune",
   "Erase",
   "Inspect",
-]);
+], S.tool);
 select("size", sizes);
 let probe = 0;
 const setProbe = segment("probeChoice", ["A", "B"], (i) => {
@@ -264,9 +259,9 @@ const setProbe = segment("probeChoice", ["A", "B"], (i) => {
   $("tool").value = "Probe";
   redraw();
 });
-select("modes", modes);
+select("modes", modes, S.mode);
 $("modes").onchange = () => view("mode", $("modes").value);
-const target = segment("target", ["A", "B", "Both"], (i) => {
+const target = segment("target", ["A", "B", S.target.both], (i) => {
   index = i === 1 ? 1 : 0;
   both = i === 2;
   sync();
@@ -328,7 +323,7 @@ function expand(open) {
   cursor = null;
   $("panel").classList.toggle("compact", !open);
   $("instruments").setAttribute("aria-expanded", open);
-  $("instruments").textContent = open ? "Less" : "Instruments";
+  $("instruments").textContent = open ? S.button.less : S.button.instruments;
   redraw();
 }
 $("instruments").onclick = () =>
@@ -336,7 +331,7 @@ $("instruments").onclick = () =>
 $("fit").onclick = () => {
   const fit = $("fit").getAttribute("aria-pressed") !== "true";
   $("fit").setAttribute("aria-pressed", fit);
-  $("fit").textContent = fit ? "Fill" : "Fit grid";
+  $("fit").textContent = fit ? S.button.fill : S.button.fitGrid;
   dirty = true;
   $("ac").classList.toggle("fitted", fit);
   cursor = null;
@@ -366,8 +361,8 @@ $("guideOutline").onclick = () => {
 };
 $("guide").addEventListener("toggle", () => {
   $("guideOutline").textContent = chapters.some((ch) => ch.open)
-    ? "Outline"
-    : "Expand all";
+    ? S.button.outline
+    : S.button.expandAll;
 }, true);
 $("guide").addEventListener("scroll", () => {
   const edge = $("guideBar").getBoundingClientRect().bottom + 14;
@@ -399,36 +394,22 @@ function guide() {
     samples = data.samples[index];
   const difference = worlds.length === 2 && $("layout").value === "Difference";
   $("reading").textContent =
-    (worlds.length === 2 ? "World " + "AB"[index] + " · " : "") + presets[id] +
-    " · " + (difference ? "Difference" : view.mode);
+    (worlds.length === 2 ? fill(S.guide.world, { world: "AB"[index] }) : "") + presets[id] +
+    " · " + (difference ? S.guide.difference : S.mode[view.mode]);
   $("guideSamples").textContent = samples.map(({ r, w }, i) =>
     "AB"[i] + "   |z| " + fmt(r) + "   ·   ω " + fmt(w) + " rad/t"
   ).join("\n");
   $("guideReference").textContent = p.mu > 0
-    ? "Isolated reference at the current settings, with zero detuning, drive and coupling. The attracting radius is " +
-      fmt(Math.sqrt(p.mu)) + " and the steady angular frequency is " +
-      fmt(p.omega - p.beta * p.mu) +
-      " rad/t. Compare the probe rates above with this prediction."
-    : "At this gain, a nonzero isolated oscillator without forcing decays toward zero. The late-time phase becomes unreliable as the amplitude vanishes.";
-  $("population").textContent = (n * n).toLocaleString("en-US") +
-    " oscillators · " + (m.plus + m.minus) + " winding detections (+" + m.plus +
-    " / −" + m.minus + ")";
+    ? fill(S.guide.reference, { radius: fmt(Math.sqrt(p.mu)), frequency: fmt(p.omega - p.beta * p.mu) })
+    : S.guide.decay;
+  $("population").textContent = fill(S.guide.population, { count: (n * n).toLocaleString("en-US"), total: m.plus + m.minus, plus: m.plus, minus: m.minus });
   $("guideMode").textContent = difference
-    ? "Each pixel encodes the magnitude of the local complex voltage difference. Section 12 derives the RMS measurement. The readings above describe the selected world."
-    : [
-      "Blue and pink filaments pick out different parts of each voltage cycle. The faint trails follow the local change in phase. Texture and glow help separate the wavefronts.",
-      "Slopes in the voltage surface catch the light. A ripple marks a change in the voltages of neighboring cells.",
-      "Eight mirrored sectors sample the same field. A single change appears in many places. Switch to Flow to locate the original cell.",
-      "Each trace follows a local phase gradient. Its color changes as the cells move through their cycles. The paths show which way phase changes fastest.",
-      "Color follows the angle of the oscillator. Brightness depends on both phase and amplitude. Look for places where every hue meets.",
-      "Brightness tracks the magnitude of the voltage derivative. Even a perfectly steady oscillation has a nonzero derivative. The signs indicate the direction of spatial phase winding.",
-      "The central Fourier coefficient is the sum of all complex cell voltages. Peaks farther out correspond to more closely spaced waves. Return to Flow to edit individual cells.",
-    ][modes.indexOf(view.mode)];
+    ? S.guide.differenceMode
+    : S.guide.modes[modes.indexOf(view.mode)];
   const d = samples[0].phi - samples[1].phi;
   $("phaseReading").textContent = Number.isFinite(d)
-    ? "Phase difference  " +
-      fmt(Math.atan2(Math.sin(d), Math.cos(d)) * 180 / Math.PI, 0) + "°"
-    : "Phase undefined at low amplitude";
+    ? fill(S.guide.phaseDifference, { degrees: fmt(Math.atan2(Math.sin(d), Math.cos(d)) * 180 / Math.PI, 0) })
+    : S.guide.phaseUndefined;
 }
 $("experiments").onclick = () => $("library").showModal();
 presets.forEach((name, i) => {
@@ -436,14 +417,7 @@ presets.forEach((name, i) => {
   button(
     "choices",
     name + " · " +
-      [
-        "Opposite winding · detuning ±0.09",
-        "Random phases",
-        "Single winding",
-        "Two coherent drives",
-        "Disordered phases",
-        "Eight alternating spiral cores",
-      ][i] + " · μ " + p.mu + " · K " + p.K + " · α " + p.alpha + " · β " +
+      S.presetNote[i] + " · μ " + p.mu + " · K " + p.K + " · α " + p.alpha + " · β " +
       p.beta,
     () => {
       load([make(i, current().n)]);
@@ -499,7 +473,7 @@ $("layout").onchange = () => {
 };
 $("freeze").onclick = () => {
   frozen = frozen ? null : history.slice();
-  $("freeze").textContent = frozen ? "Resume" : "Freeze";
+  $("freeze").textContent = frozen ? S.button.resume : S.button.freeze;
   redraw();
 };
 $("reset").onclick = () => load([make(current().id, current().n)]);
@@ -620,7 +594,7 @@ canvas.onpointerdown = (e) => {
     sync();
   }
   if (projection(current().view.mode)) {
-    warn("Select a spatial view to edit cells");
+    warn(S.warn.selectSpatial);
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -748,7 +722,7 @@ worker.onmessage = ({ data: r }) => {
     run(false);
     dirty = false;
     manual = 0;
-    warn(r.error + " · Restore checkpoint");
+    warn(fill(S.warn.restore, { error: r.error }));
     capture?.reject(Error(r.error));
     capture = null;
     return;
