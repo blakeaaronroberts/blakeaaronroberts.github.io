@@ -20,7 +20,7 @@ import { mountOutputActions } from "../output-actions.js";
 import { pngOfPx } from "../svg-png.js";
 import { buildProject } from "../project.js";
 
-export function createExports(spec = {}, { ready, doc, untypeset, name = () => "diagram", tool = "editor", cache }) {
+export function createExports(spec = {}, { ready, doc, untypeset, name = () => "diagram", tool = "editor", cache, unnamed = () => false }) {
   const settled = async () => {
     await ready();
     const n = untypeset?.(doc()) ?? 0;
@@ -31,7 +31,7 @@ export function createExports(spec = {}, { ready, doc, untypeset, name = () => "
   const svg = via(spec.svg);
   const png = spec.png ? via(spec.png) : svg && (async () => pngOfPx(await svg()));
   const formats = Object.fromEntries(Object.entries({ latex: via(spec.latex), markdown: via(spec.markdown), svg, png }).filter(([, v]) => v));
-  const slides = typeof spec.slides === "function" ? via(spec.slides) : spec.slides && svg && (async () => ({ name: name(), kind: "svg", svg: await svg() }));
+  const slides = typeof spec.slides === "function" ? via(spec.slides) : spec.slides && svg && (async () => ({ name: name(), unnamed: unnamed(), kind: "svg", svg: await svg() }));
   return {
     formats, svg, png, settled, ...(slides ? { slides } : {}),
     async project(extra = []) {

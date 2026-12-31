@@ -2,6 +2,7 @@
 //
 //   const lib = openLibrary()                     // { own: true } for a disconnected tool; ?embed pages get their own store anyway
 //   await lib.put({ name, kind, source, svg })    // kind: "circuit" | "wavedrom" | "svg"; returns the record, with hash and updated
+//   await lib.put(figure, { keep: true })         // default names: a different figure under the name stays, this one gets name_2, ...
 //   await lib.list()   await lib.get(kind, name)   await lib.remove(kind, name)
 //   await lib.getState(key)   await lib.setState(key, value)    // a tool's own files, kept across reloads
 //
@@ -53,10 +54,15 @@ export function openLibrary({ own = false, win = globalThis, indexedDB = globalT
   const key = (kind, name) => `${kind}:${cleanName(name)}`;
   return {
     database,
-    async put({ name, kind, source = "", svg = "" }) {
+    async put({ name, kind, source = "", svg = "" }, { keep = false } = {}) {
       if (!cleanName(name) || !kind) throw new Error("A figure needs a name and a kind.");
-      const record = { name: cleanName(name), kind, source, svg, hash: await hashOf(`${source}\n${svg}`), updated: Date.now() };
-      await db.put("figures", key(kind, name), record);
+      const hash = await hashOf(`${source}\n${svg}`), base = cleanName(name);
+      // The same figure: the same source, or for a picture-only figure the same picture.
+      const other = (old) => old && (source ? old.source !== source : old.svg !== svg);
+      let free = base;
+      for (let n = 2; keep && other(await db.get("figures", key(kind, free))); n++) free = `${base}_${n}`;
+      const record = { name: free, kind, source, svg, hash, updated: Date.now() };
+      await db.put("figures", key(kind, free), record);
       return record;
     },
     get: async (kind, name) => (await db.get("figures", key(kind, name))) ?? null,

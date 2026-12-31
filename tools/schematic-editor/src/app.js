@@ -1885,7 +1885,7 @@ export async function mount(root, options = {}) {
     latex: () => `\\includegraphics{${outputFileName(name(), "png").replace(/\.png$/, "")}}`,
     markdown: () => `![${doc.id}](${outputFileName(name(), "png")})`,
   }, { ready: () => Promise.resolve(), doc: () => doc, name: () => doc.id, tool: "schematic-editor", cache: typeset }).mount(output, name, { embed: !!options.embed });
-  mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false), () => ({ name: doc.id, kind: "circuit", source: D.serialize(doc, pack) }));
+  mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false), () => ({ name: doc.id, unnamed: doc.id === D.newDoc().id, kind: "circuit", source: D.serialize(doc, pack) }));
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------

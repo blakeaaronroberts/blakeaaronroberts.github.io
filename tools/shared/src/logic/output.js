@@ -104,7 +104,7 @@ export function logicFormats(output, label, formats = {}) {
 }
 
 /** "Save to slides" (SLIDES2 S2e): Slides cannot redraw logic outputs, so the SVG is stored, built at click time. */
-export const slidesRecord = (name, formats) => async () => ({ name, kind: "svg", svg: await formats.svg() });
+export const slidesRecord = (name, formats) => async () => ({ name, unnamed: true, kind: "svg", svg: await formats.svg() });
 
 /** The shared copy and export controls beside a logic output. `slides`, a figure name, adds "Save to slides". */
 export function mountLogicOutput(output, { label = "Output", formats, slides } = {}) {
