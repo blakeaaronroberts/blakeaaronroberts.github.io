@@ -490,7 +490,7 @@ export async function mount(element, options = {}) {
   const focusText = () => (mode === "slides" ? frame.contentWindow.focus?.() : source.focus());
 
   installAuthoring({
-    root: q(".slides-work"), text: () => source.value, index: () => nav.index, selected: () => canvas.selected, apply, goSlide, images, addImage, focusText: () => focusText(),
+    root: element, text: () => source.value, index: () => nav.index, selected: () => canvas.selected, apply, goSlide, images, addImage, focusText: () => focusText(),
     themes: () => deck.themes(), say: (m) => { status.textContent = m; },
   });
 
