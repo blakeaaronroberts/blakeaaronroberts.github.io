@@ -28,6 +28,6 @@ verified: 229276cf
 - Simulator to Timing: `options.sendToTiming` and `schematic-editor/src/sendtiming.js`.
 - `shell()` must give `data-slot="right"` for the Selection pane (SHELL5).
 - Look (Blake, 2026-12-02): understated, academic; roles only.
-- New strings are unapproved; list them in Status.
+- New strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Tests.** `quarto run tools/figure-editor/test/run.js`; `quarto run tools/workbench/test/run.js`; `quarto run tools/shared/test/run.js`. Layout: `skills/workbench/layout`.

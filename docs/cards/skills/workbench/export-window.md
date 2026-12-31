@@ -31,7 +31,7 @@ Styles: the `.fe-xw*` block in `editor.css`.
 - `ui.css` is not loaded on editor pages, so style in `editor.css`. Keep `.fe-export-*`: the import window uses it.
 - Changing the DOM breaks old browser scenarios (`exportwin`, `projectZip`, `menus`, `exports`, `frames`): update them.
 - Per-figure Copy and Export go through the shared `createExports` (SCH2); the window's provider is unchanged.
-- Strings are unapproved; list new ones in Status.
+- New strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Tests.** `quarto run tools/schematic-editor/test/run.js` (`exportdialog.test.js`, `projectfiles.test.js`,
 `projectimport.test.js`); browser scenarios `exportwin`, `projectZip`.

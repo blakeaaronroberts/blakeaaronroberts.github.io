@@ -49,8 +49,7 @@ circuit-model, `VISION.md`, `docs/` and `CHANGELOG.md`. Anything outside your pa
 
 **Rules.** Only approved elements in finished figures. Wires stay anchored to pins. Every edit is one Undo step. Exports
 carry no theme colour except ink and level roles. Understated, old-school, academic look: square corners, hairlines, no
-shadows. Each Workbench section is an instance of its own module; never copy logic into the host. New on-screen strings are
-unapproved: list them in your Status cell.
+shadows. Each Workbench section is an instance of its own module; never copy logic into the host. New on-screen strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Model.** sonnet, low effort. Never spawn subagents.
 

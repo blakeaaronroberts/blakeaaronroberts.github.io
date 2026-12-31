@@ -20,6 +20,6 @@ verified: 229276cf
 - Arcs store no ports; rims, bends and loops are worked out when drawn.
 - Exports: SVG, PNG, LaTeX (figure plus state-encoding and transition tables), project ZIP (`fsm.json`, `fsm-layout.json`, `<name>_fsm.svg`, `<name>_fsm.tex` when complete).
 - Core behaviour (history, gestures, store, keys) belongs to `tools/shared/src/editor/`; change it there, not here.
-- New on-screen strings are unapproved; list them in Status.
+- New on-screen strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Tests.** `quarto run tools/fsm-editor/test/run.js`

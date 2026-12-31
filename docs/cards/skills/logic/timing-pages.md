@@ -22,6 +22,6 @@ verified: 229276cf
 **Rules and gotchas.**
 - Formulas are in the READMEs; change both together. Hand-check every test value.
 - Open question: `setup-hold` adds clock skew to the setup time needed. See its README before editing.
-- Strings are unapproved and have no `strings.md` yet.
+- New strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Tests.** `quarto run tools/logic/adder-delay/test/run.js`, `quarto run tools/logic/setup-hold/test/run.js`, `quarto run tools/logic/adder-flagship/test/run.js`.

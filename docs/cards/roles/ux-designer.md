@@ -21,7 +21,7 @@ verified: 40841dc
 
 **Never touch.** Code, config, `VISION.md`.
 
-**Rules.** Theme roles, never colours, for light and dark. Stops for the Steward's ruling on open questions. New on-screen strings are unapproved until Blake approves them (`docs/STRINGS_TO_APPROVE.md`).
+**Rules.** Theme roles, never colours, for light and dark. Stops for the Steward's ruling on open questions. New on-screen strings need no approval: put them in the module's strings.md, which Blake edits (STR1).
 
 **Model.** haiku, low effort. Opus only with Blake's explicit yes. Never spawn subagents.
 

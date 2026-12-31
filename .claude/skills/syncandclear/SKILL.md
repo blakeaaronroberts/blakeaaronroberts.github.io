@@ -14,7 +14,7 @@ clear. Never clear with unsaved work.
    Leave only in-progress work uncommitted, and say exactly what (files, why).
 2. Write your state: Status cell and Messages line in `docs/STEWARD_HANDOFF.md`,
    and your batch file `docs/batches/<ID>.md`: done, in progress (exact next
-   step), blocked (one decision for Blake), files touched, unapproved strings.
+   step), blocked (one decision for Blake), files touched.
 3. Reply in at most three lines: `Saved: <ID>. Next: <step>. Blocked: <none|decision>.`
    Add `UNCOMMITTED: <files>` whenever anything is left uncommitted; the Steward
    flags it to Blake, who may want to wait before clearing.
