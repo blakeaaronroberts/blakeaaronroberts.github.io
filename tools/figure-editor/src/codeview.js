@@ -20,6 +20,7 @@
 // at the start of that line. Text assigned from code (a file opened, the circuit changed) drops the marks; the owner
 // sets them again if they still apply.
 
+import { MARKS, fill } from "./strings.js";
 import { tokenizeLines } from "./svtokens.js";
 import { describe, lineOffset, remapMarks, summary } from "./svmarks.js";
 import { matchAt } from "./svmatch.js";
@@ -54,8 +55,8 @@ export function codeView(textarea) {
     if (!m) { paired.textContent = ""; return; }
     const text = textarea.value, word = text.slice(m.ranges[0].start, m.ranges[0].end);
     paired.textContent = m.matched
-      ? `${word} pairs with ${text.slice(m.partner.start, m.partner.end)} on line ${lineAt(text, m.partner.start)}.`
-      : `${word} has no match.`;
+      ? fill(MARKS.pairs, { word, partner: text.slice(m.partner.start, m.partner.end), line: lineAt(text, m.partner.start) })
+      : fill(MARKS.noMatch, { word });
   }
 
   /** The caret to the start of a marked line, and that line scrolled into the box. */

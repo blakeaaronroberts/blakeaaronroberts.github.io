@@ -8,6 +8,7 @@
 //
 // Points are in SVG modules (y down, 0.5 cm a module), as the drawing is.
 
+import { LAYOUT } from "./strings.js";
 import { MODULE_CM } from "../../schematic-editor/src/index.js";
 
 /** Slide sizes in cm (PowerPoint's own): held in tools/shared/src/slide-layout.js since M2.1. */
@@ -16,9 +17,9 @@ export { FORMATS };
 
 /** Where the timing diagram goes, and how much of the frame the schematic keeps. */
 export const LAYOUTS = {
-  schematic: { name: "Schematic only" },
-  below: { name: "Timing diagram below the schematic", split: 0.6 },
-  beside: { name: "Timing diagram beside the schematic", split: 0.55 },
+  schematic: { name: LAYOUT.schematic },
+  below: { name: LAYOUT.below, split: 0.6 },
+  beside: { name: LAYOUT.beside, split: 0.55 },
 };
 
 export const defaultFrame = () => ({ show: false, format: "16:9", layout: "schematic", x: 0, y: 0 });

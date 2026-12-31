@@ -4,7 +4,7 @@
 // A tool whose import fails breaks only its own tab, which shows the error (loadTab).
 
 import { toolbarShows } from "./tabs.js";
-import { W } from "./strings.js";
+import { W, BAR, fill } from "./strings.js";
 
 const SOLVER = () => import("../../logic/solver/src/index.js");
 const NUMBERS = () => import("../../logic/number-systems/src/index.js");
@@ -23,7 +23,7 @@ const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.j
  */
 export async function loadTab(key, load, onError = () => {}) {
   try { return await load(); }
-  catch (e) { onError(`The ${key} tab could not load: ${e?.message ?? e}`); return null; }
+  catch (e) { onError(fill(BAR.tabFail, { key, message: e?.message ?? e })); return null; }
 }
 /** The tab's stand-in when its tool did not load: nothing to save, load or destroy. */
 const failedTool = () => ({ panes: [], on() {}, off() {}, save() {}, load() {}, destroy() {}, follow() { return false; } });
@@ -88,8 +88,8 @@ export function lendToolbar(element, key) {
   const view = editor.closest("[data-workspace]")?.dataset.workspace;
   const lent = [], tagged = [];
   const place = (g) => { g.dataset.tb = key; g.classList.add("fe-mod-pane"); g.hidden = !toolbarShows(key, view); lent.push(g); };
-  const before = [...bar.children].find((g) => g.getAttribute("aria-label") === "File") ?? null;
-  for (const g of [...own.children].filter((x) => ["Tool", "Edit", "Clipboard", "View", "Machine menus"].includes(x.getAttribute("aria-label")))) {
+  const before = [...bar.children].find((g) => g.getAttribute("aria-label") === BAR.file) ?? null;
+  for (const g of [...own.children].filter((x) => [BAR.tool, BAR.edit, BAR.clipboard, BAR.view, BAR.machineMenus].includes(x.getAttribute("aria-label")))) {
     place(g); before ? before.before(g) : bar.append(g); bar.watchGroup?.(g);
   }
   const files = element.ownerDocument.createElement("div");

@@ -13,8 +13,9 @@
 //   toolbarShows(group, view)           whether a toolbar group shows on a tab (WB2.4): drawing tools only on the Schematic tab
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
+import { TABS } from "./strings.js";
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function Lab"], ["fsm", "State Machine"], ["sv", "SystemVerilog"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Engineering Requirements"], ["interface", "Interface Definition"], ["blocks", "Block Diagram"], ["document", "Doc Generator"], ["solver", "Solver"], ["numbers", "Number systems"], ["slide", "Slide"]];   // BUG13: Circuits tabs first, then the Systems tabs (domains.js WORKBENCHES); SPICE and Waveforms are placeholders
+export const SECTIONS = [["figure", TABS.figure], ["timing", TABS.timing], ["sim", TABS.sim], ["function", TABS.function], ["fsm", TABS.fsm], ["sv", TABS.sv], ["spice", TABS.spice], ["waveforms", TABS.waveforms], ["requirements", TABS.requirements], ["interface", TABS.interface], ["blocks", TABS.blocks], ["document", TABS.document], ["solver", TABS.solver], ["numbers", TABS.numbers], ["slide", TABS.slide]];   // BUG13: Circuits tabs first, then the Systems tabs (domains.js WORKBENCHES); SPICE and Waveforms are placeholders
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {

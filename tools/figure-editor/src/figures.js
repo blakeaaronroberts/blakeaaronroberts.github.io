@@ -5,6 +5,7 @@
 //   const parts = await figureParts({ circuit, wavedrom, pack, frame, outputs, typeset, figureRoles })
 //   await drawPart("kmap S", { ...same })   ->  { svg } or { cannot: { view, code, message } }
 
+import { STEP, fill } from "./strings.js";
 import { applyFrame, convertHandLevels, ensureFrameZero, exportSvg, framesOf, levelRoles, parseCircuit, portsOf, resolveLogic, shownTex, slideTiming, sweep, texNeeded, timingNames, typesetAll as loadTypeset, vectorOfFrame } from "../../schematic-editor/src/index.js";
 import { arrowLabelSizeOf, labelsOf, lineWidthOf, parseEdge, signalNameSizeOf, textSizeOf, timingSvg } from "../../timing/src/index.js";
 import { defaultSlide, slideOf, slideSvg } from "./slide.js";
@@ -126,6 +127,6 @@ export async function drawPart(part, options) {
   if (svg) return { svg };
   const mode = options.mode ?? null, key = kind === "truth" ? "no-part:truth" : `no-part:${kind}`;
   const said = mode ? (all.hidden?.includes(view) ? nextStep("hidden-part", mode) : nextStep(key, mode)) : null;   // EMB1.6: a next step, not "has no"
-  const cannot = all.cannot.find((c) => c.view === view) ?? { view, code: kind === "timing" ? "no-wavedrom" : "no-part", message: kind === "timing" ? "No WaveDrom source was given." : said ?? `This design has no ${part}.` };
+  const cannot = all.cannot.find((c) => c.view === view) ?? { view, code: kind === "timing" ? "no-wavedrom" : "no-part", message: kind === "timing" ? STEP.noWavedrom : said ?? fill(STEP.designHasNo, { part }) };
   return { cannot };
 }
