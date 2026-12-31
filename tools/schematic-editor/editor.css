@@ -202,6 +202,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 :root { interpolate-size: allow-keywords; }
 .fe-pane::details-content, .fe-cat::details-content { block-size: 0; overflow: clip; transition: block-size .22s ease, content-visibility .22s ease allow-discrete; }
 .fe-pane[open]::details-content, .fe-cat[open]::details-content { block-size: auto; }
+.fe-export-pane[open]::details-content { overflow: visible; }   /* the Export menu opens past the pane (S2e) */
 @media (prefers-reduced-motion: reduce) { .fe-pane::details-content, .fe-cat::details-content { transition: none; } }
 
 /* ---- the frame stepper in the navbar ---- */

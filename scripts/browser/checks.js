@@ -755,6 +755,30 @@ export const checks = {
     const mine = after.documents.flatMap((d) => d.layout.text.map((i) => (i < 0 ? "" : after.strings[i]))).join(""), own = [...mine.matchAll(/Fig\. (\d+)\./g)].map((m) => m[1]).join(",");
     t.ok(/_class: split truth out2 -->/.test(md) && own === "1,2", `${id}: the Layout window writes ${/_class:[^>]*/.exec(md)?.[0] ?? "no class"}; the lecture theme numbers Fig. ${own}`);
   })],
+  // S2e. One browser context, so the four editors and Slides share one figure library.
+  73: ["Save to slides: a figure saved in each editor is listed in the Slides library and inserts (SLIDES2 S2e)", (t) => one(t, "schematic-editor", async (page, id) => {
+    const save = async (what) => {
+      const trigger = page.locator('button[aria-label="Export output"]:visible').first();
+      if (!(await trigger.count())) { await page.click(rail("export")); await wait(page); }
+      await trigger.click(); await page.locator('[data-output-format="slides"]:visible').first().click(); await wait(page, 2000);
+      const said = await page.locator(".fe-output-actions [role=status]").allTextContents();
+      t.ok(said.some((s) => /^Saved .+ to the slides library\./.test(s)), `${what}: ${said.filter(Boolean).join("; ") || "no status"}`);
+    };
+    await save("schematic");
+    for (const tool of ["timing-diagram", "fsm-editor", "block-diagram"]) { await page.goto(`${t.base}tools/${tool}/`); await ready(page); await wait(page, 2000); await save(tool); }
+    await page.goto(`${t.base}tools/slides/`); await ready(page); await wait(page, 2000);
+    const b = page.locator(`${rail("figures")}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); }
+    const rows = await page.locator(".slides-library li .slides-figure-name").allTextContents();
+    t.ok(rows.length === 4, `slides: the library lists ${list(rows)}`);
+    await page.fill("textarea.slides-source", "# Saved"); await wait(page, 900);
+    const n = await page.locator(".slides-library [data-lib-insert]").count();
+    for (let i = 0; i < n; i++) { await page.locator(".slides-library [data-lib-insert]").nth(i).click(); await wait(page, 1500); }
+    await wait(page, 4000);
+    const md = await page.locator("textarea.slides-source").inputValue(), inner = await (await page.$("iframe.slides-preview")).contentFrame();
+    const bad = await inner.locator(".slide-error").allTextContents(), pictures = await inner.locator('img[src^="data:image"]').count();
+    t.ok(n === 4 && pictures === 4 && !bad.length, `slides: ${n} inserted, ${pictures} drawn, errors ${list(bad)}; deck ${JSON.stringify(md)}`);
+    t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join("; ")}`);
+  }, { query: ADDER })],
   80: ["A new wire does not take a deleted wire's net name (SCHFIX)", (t) => each(t, async (page, id) => {
     const app = (fn) => page.evaluate(fn), names = () => app(() => window.figureEditor.doc.groups?.wire_labels ?? {}), wires = () => app(() => window.figureEditor.doc.wires.map((w) => w.id));
     await app(() => { const d = JSON.parse(window.figureEditor.save()); for (const k of ["elements", "ports", "nets", "junctions", "labels"]) d[k] = []; d.wires = [0, 6, 12].map((y, i) => ({ id: `w${i + 1}`, from: [0, y], to: [16, y] })); d.annotations = { "schematic-editor": { wire_labels: { w1: "N", w3: "N" } } }; window.figureEditor.load(JSON.stringify(d)); });

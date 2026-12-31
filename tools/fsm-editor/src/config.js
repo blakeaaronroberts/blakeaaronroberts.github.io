@@ -308,6 +308,7 @@ export const createConfig = (pack = plainPack, host = {}) => { const run = creat
   exportKind: "fsm",
   outputLabel: (d) => `${projectSlug(d.machine.title)}_fsm`,
   exports: {
+    slides: true,
     svg: (d, { cache }) => diagramSvg(d, { pack, typeset: cache }),
     latex: (d) => latexOf(d, `${projectSlug(d.machine.title)}_fsm`),
     projectFiles(d, { cache }) {

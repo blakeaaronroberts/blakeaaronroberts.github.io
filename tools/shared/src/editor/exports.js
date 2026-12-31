@@ -2,7 +2,8 @@
 // the typeset queue has finished. output-actions.js, svg-png.js and project.js are used as they are.
 //
 //   const x = createExports(spec, { ready, doc, untypeset, name })
-//     spec      { svg(doc), png?(doc), latex?(doc), markdown?(doc), projectFiles?(doc) -> [{ path, role, data }] }
+//     spec      { svg(doc), png?(doc), latex?(doc), markdown?(doc), projectFiles?(doc) -> [{ path, role, data }], slides? }
+//               slides adds "Save to slides": true keeps the SVG under name() (Slides cannot redraw these kinds); a function gives the record
 //               each may be async; svg returns text. Without png, PNG is rasterised from svg (`pngOfPx`).
 //     ready()   a promise that settles when the typeset queue is idle
 //     doc()     the current document
@@ -30,13 +31,14 @@ export function createExports(spec = {}, { ready, doc, untypeset, name = () => "
   const svg = via(spec.svg);
   const png = spec.png ? via(spec.png) : svg && (async () => pngOfPx(await svg()));
   const formats = Object.fromEntries(Object.entries({ latex: via(spec.latex), markdown: via(spec.markdown), svg, png }).filter(([, v]) => v));
+  const slides = typeof spec.slides === "function" ? via(spec.slides) : spec.slides && svg && (async () => ({ name: name(), kind: "svg", svg: await svg() }));
   return {
-    formats, svg, png, settled,
+    formats, svg, png, settled, ...(slides ? { slides } : {}),
     async project(extra = []) {
       const d = await settled();
       const files = [...(await spec.projectFiles?.(d, { cache }) ?? []), ...extra];
       return buildProject({ name: name(), tool, files });
     },
-    mount: (output, label = "Output", { embed } = {}) => mountOutputActions(output, { label, formats, embed }),
+    mount: (output, label = "Output", { embed } = {}) => mountOutputActions(output, { label, formats, slides, embed }),
   };
 }

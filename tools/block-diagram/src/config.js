@@ -446,6 +446,7 @@ const build = (pack, edits, workbench) => ({
   exportKind: "block_diagram",   // file names: <id>_block_diagram.svg (filenames: shell/export-helpers.js)
   outputLabel: (d) => `${projectSlug(d.title)}_block_diagram`,
   exports: {
+    slides: true,
     svg: (d, { cache }) => diagramSvg(d, { pack, typeset: cache }),
     latex: (d) => exportFormats(() => d, { stem: projectSlug(d.title) }).latex(),
     markdown: (d) => exportFormats(() => d, { stem: projectSlug(d.title) }).markdown(),
