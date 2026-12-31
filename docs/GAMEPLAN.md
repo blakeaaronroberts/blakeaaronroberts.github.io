@@ -1,11 +1,11 @@
-# Gameplan (2026-12-30)
+# Gameplan (2026-12-31)
 
-**Where we are:** Live: two review fixes, slimmer panes and top bar, Slides lecture theme and class layouts, Block Diagram arrow names. Full browser run 57 passed, 0 failed, picture check skipped.
+**Where we are:** Live: Slides does the lecture template through the UI (deck settings, block styles, citations, figure library); save-to-slides from six tools; strings documents for every tool and toy. Full browser run 79 passed, 0 failed, picture check skipped.
 
-**Next:** editor and timing audit fixes, MathJax extension fixes, then Slides editing tools (S2b).
+**Next:** you try Slides live; fix the Conway layout check; FSM2.13 repin once you say.
 
-**Later:** Slides citations and shared figure library (S2c to S2f), prompt and output restyle, dark timing diagrams, design brainstorm, fresh baseline pictures.
+**Later:** prompt and output restyle, dark timing diagrams, design brainstorm, fresh baseline pictures, equation editor if wanted.
 
-**Needs you:** check the new panes and Slides layouts live; keep or reset saved pane sides; Slides strings; "X or Z" note; adder intro; D1 deck facts.
+**Needs you:** check Slides and the new figure library; keep the "Save to library" button?; phone access to the Timing size controls?; D1 deck facts; adder intro; FSM2.13.
 
-**Known issues:** the wrench can still hide the icon strip; orange border finding not reproduced; timing diagrams stay light in dark mode.
+**Known issues:** LaTeX maths in slides is still typed; Conway browser check fails on one layout assert; timing diagrams stay light in dark mode.
