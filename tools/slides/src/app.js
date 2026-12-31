@@ -34,6 +34,7 @@ import { ICONS } from "../../shared/src/icons.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { S } from "./strings.js";
 import { AUTHOR_BUTTONS, installAuthoring } from "./authorui.js";
+import { bibList } from "./cite.js";
 import { imageBoxAt, setImageBox } from "./imagebox.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { syncFloat } from "../../shared/src/editor/float-field.js";
@@ -64,7 +65,7 @@ const SPEC = {
   label: S.appName, openable: true,   // SHELL3: Undo, Redo and Open are the rail's; Open runs "Open .md"
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
-    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}${AUTHOR_BUTTONS.map(([id, name]) => button(`data-author="${id}"`, name)).join("")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}${AUTHOR_BUTTONS.map(([id, name]) => button(`data-author="${id}"`, name)).join("")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}${attach(esc(S.importBib), "data-bib", ".bib", "")}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" data-figures hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
     { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
@@ -489,7 +490,19 @@ export async function mount(element, options = {}) {
   setMode(modeStore.get(), false);
   const focusText = () => (mode === "slides" ? frame.contentWindow.focus?.() : source.focus());
 
+  // S2c: the .bib file is kept with the draft, so that a reload can still number the citations.
+  const bibStore = draftStore(own("slides-bib"));
+  let bib = bibStore.get() ?? "";
+  const setBib = (content) => { bib = content; bibStore.set(content); };
+  async function importBib(file) {
+    const content = await file.text(), { entries, errors } = bibList(content);
+    if (entries.length) setBib(content);
+    status.textContent = [entries.length ? fill(S.bibOpened, { name: file.name, n: entries.length }) : S.emptyBib, ...errors].join(" ");
+  }
+  q("[data-bib]").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await importBib(f); });
+
   installAuthoring({
+    bib: () => bib, caret: () => { canvas.finish(); return source.selectionStart ?? source.value.length; },
     root: element, text: () => source.value, index: () => nav.index, selected: () => canvas.selected, apply, goSlide, images, addImage, focusText: () => focusText(),
     themes: () => deck.themes(), say: (m) => { status.textContent = m; },
   });
@@ -523,6 +536,7 @@ export async function mount(element, options = {}) {
     for (const f of files) {
       if (imageType(f.name || "")) await addImage(f, insert);
       else if (/\.json$/i.test(f.name)) await attach(f.name, await f.text());
+      else if (/\.bib$/i.test(f.name)) await importBib(f);
       else if (/\.(md|markdown|txt)$/i.test(f.name)) { canvas.finish(); commit(); source.value = await f.text(); commit(); store.set(source.value); }
       else status.textContent = fill(S.notUsed, { name: f.name });
     }
@@ -730,7 +744,7 @@ export async function mount(element, options = {}) {
 
   // ---- the deck as a folder or ZIP (M2.6) ----
   let project = null;   // an opened project's other files and details (PX1.5); a save writes them back unchanged
-  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images, project });
+  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images, bib, project });
   /** Replace the whole deck: the text, the attached sources and the pictures. */
   async function useDeck(d, from) {
     closeEditor();
@@ -740,6 +754,7 @@ export async function mount(element, options = {}) {
     for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
     for (const [n, u] of d.images) images.set(n, u);
     project = d.project ?? null;
+    setBib(d.bib ?? "");
     source.value = committed = d.markdown; store.set(source.value);
     historyState();
     await update();

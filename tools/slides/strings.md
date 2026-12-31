@@ -386,3 +386,36 @@ Bullets appear together.
 
 ### `S.pictureWidth`
 Picture width
+
+### `S.importBib`
+Import .bib
+
+### `S.addCitation`
+Insert citation
+
+### `S.updateRefs`
+Update references
+
+### `S.reference`
+Reference
+
+### `S.bibOpened`
+Opened {name}: {n} reference(s).
+
+### `S.noBib`
+Import a .bib file first.
+
+### `S.emptyBib`
+No references found in the .bib file.
+
+### `S.notOnRefs`
+Pick a slide other than the references slide.
+
+### `S.refsBuilt`
+{n} citation(s) on {slides} references slide(s).
+
+### `S.noCitations`
+There are no citations in the deck.
+
+### `S.unknownKeys`
+Not in the .bib file: {keys}.

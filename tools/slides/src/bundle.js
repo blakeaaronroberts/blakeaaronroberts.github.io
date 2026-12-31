@@ -6,8 +6,8 @@
 // from the Workbench (its other files are kept as they were and written back by the next save), or a deck ZIP saved by M2.6
 // (no project.json). `deck.project` carries what a save must write back besides the deck.
 //
-//   const bytes = await buildDeckZip({ markdown, circuits, waves, images })     circuits, waves: Map name -> text; images: Map file name -> data URL
-//   const deck = await openDeckZip(bytes)                                        { markdown, circuits, waves, images, problems }
+//   const bytes = await buildDeckZip({ markdown, circuits, waves, images, bib })  bib: the text of deck/refs.bib;     circuits, waves: Map name -> text; images: Map file name -> data URL
+//   const deck = await openDeckZip(bytes)                                        { markdown, circuits, waves, images, bib, problems }
 //   openDeckFiles([{ name, data }])                                              the same, from a picked folder or the entries of a project
 
 import { readZip } from "../../shared/src/zip-read.js";
@@ -39,9 +39,10 @@ export const stemsOf = (map) => new Map([...map].filter(([k]) => !/\.json$/i.tes
 const byName = (map) => [...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 /** The files of a deck, in a fixed order, each `{ path, role, data }` (data: text or bytes). Paths begin with `deck/`. */
-export function deckFiles({ markdown, circuits = new Map(), waves = new Map(), images = new Map() }) {
+export function deckFiles({ markdown, circuits = new Map(), waves = new Map(), images = new Map(), bib = "" }) {
   return [
     { path: `${DECK_DIR}deck.md`, role: "deck", data: String(markdown) },
+    ...(bib ? [{ path: `${DECK_DIR}refs.bib`, role: "source", data: bib }] : []),
     ...byName(circuits).map(([n, t]) => ({ path: `${DECK_DIR}sources/${n}.json`, role: "source", data: t })),
     ...byName(waves).map(([n, t]) => ({ path: `${DECK_DIR}sources/${n}${WAVE}`, role: "source", data: t })),
     ...byName(images).map(([n, url]) => ({ path: `${DECK_DIR}images/${n}`, role: "image", data: imageBytes(url) })),
@@ -66,7 +67,7 @@ export async function openDeckFiles(files) {
   const heads = all.filter((f) => f.name === "deck.md" || f.name.endsWith("/deck.md")).sort((a, b) => a.name.split("/").length - b.name.split("/").length);
   if (!heads.length) throw new Error("This is not a deck: there is no deck.md in it.");
   const prefix = heads[0].name.slice(0, -"deck.md".length);
-  const out = { markdown: "", circuits: new Map(), waves: new Map(), images: new Map(), problems: [], used: [] };
+  const out = { markdown: "", bib: "", circuits: new Map(), waves: new Map(), images: new Map(), problems: [], used: [] };
   const say = (m) => out.problems.push(m);
   const read = (f) => { try { return text.decode(bytesOf(f.data)); } catch { return null; } };
   for (const f of all) {
@@ -76,6 +77,10 @@ export async function openDeckFiles(files) {
       const t = read(f);
       if (t === null) throw new Error("deck.md is not text.");
       out.markdown = t; out.used.push(f.name);
+    } else if (rest === "refs.bib") {
+      const t = read(f);
+      if (t === null) say(`Not used: ${rest} (not text).`);
+      else { out.bib = t; out.used.push(f.name); }
     } else if (dir === "sources" && tail.length === 1) {
       const file = tail[0], isWave = file.endsWith(WAVE), stem = file.replace(isWave ? WAVE : /\.json$/i, "");
       const t = /\.json$/i.test(file) ? read(f) : null, kind = t === null ? null : kindOfJson(t);

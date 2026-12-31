@@ -543,6 +543,28 @@ export const checks = {
     t.ok(before >= 2 && after === before - 1, `slides: the exported file hides ${before} bullets, ${after} after one press`);
     t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await out.close(); await page.context().close();
   }],
+  53: ["Slides: a .bib file is imported, citations are numbered in order of first use with a references slide, and a picked picture's width is set (SLIDES2 S2b, S2c)", async (t) => {
+    const BOX = "textarea.slides-source", page = await open(t.browser, `${t.base}tools/slides/`);
+    const md = () => page.inputValue(BOX), dlg = "[data-author-dialog]";
+    const bib = "@book{alpha, author={Ann Able}, title={First Book}, publisher={Pub}, year=2001}\n@book{beta, author={Bob Baker}, title={Second Book}, publisher={Pub}, year=2002}";
+    await page.fill(BOX, "# One\n\nWords here"); await wait(page, 1200);
+    const pane = page.locator(`${rail("insert")}:visible`).first(); if ((await pane.getAttribute("aria-pressed")) !== "true") { await pane.click(); await wait(page, 600); }
+    await page.setInputFiles("[data-bib]", { name: "refs.bib", mimeType: "text/plain", buffer: Buffer.from(bib) }); await wait(page, 500);
+    for (const key of ["beta", "alpha"]) {
+      await page.click('[data-author="cite"]'); await wait(page, 400);
+      await page.click(`${dlg} [data-f="key"] button`); await page.click(`${dlg} [role="option"]:has-text("${key}:")`);
+      await page.click(`${dlg} button[type="submit"]`); await wait(page, 900);
+    }
+    const out = await md();
+    t.ok(/\[\[1\]\]\[beta\] \[\[2\]\]\[alpha\]/.test(out) && /_class: references/.test(out) && /1\. B\. Baker/.test(out), `slides: citations numbered in order of use: ${JSON.stringify(out)}`);
+    await page.fill(BOX, "# Pic\n\n![w:200 A](none.png)"); await wait(page, 1500);
+    const frame = await (await page.$("iframe.slides-preview")).contentFrame();
+    await frame.locator('img').first().click({ force: true }); await wait(page, 600);
+    const width = page.locator("[data-width]"), shown = await width.inputValue();
+    await width.fill("320"); await width.press("Enter"); await wait(page, 900);
+    t.ok(shown === "200" && /w:320/.test(await md()), `slides: width box showed "${shown}", deck is ${JSON.stringify(await md())}`);
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
+  }],
   38: ["Block Diagram: an open arrow's interface follows its free end's name; at an outside block it can be made", (t) => diagrams(t, async (d, id) => {
     const type = async (field, text) => { const f = d.page.locator(`[data-field="${field}"]:visible`).first(); await f.fill(text); await f.press("Enter"); await wait(d.page); };
     const act = async (action) => { await d.page.locator(`[data-action="${action}"]:visible`).first().click(); await wait(d.page); };

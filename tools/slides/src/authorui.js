@@ -5,10 +5,13 @@ import { boxed, codeBlock, columns, frontValue, LANGUAGES, pair, setFront, table
 import { themeEdit } from "./themes.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
+import { bibList, citeAt, updateReferences } from "./cite.js";
 import { S } from "./strings.js";
 
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (slot, key) => values[key] ?? slot);
+
 /** The pane's buttons: [id, name]. */
-export const AUTHOR_BUTTONS = [["settings", S.deckSettings], ["columns", S.addColumns], ["pair", S.addPair], ["grid", S.tableEditor], ["code", S.addCode], ["boxed", S.addBoxed], ["reveal", S.oneAtATime]];
+export const AUTHOR_BUTTONS = [["settings", S.deckSettings], ["columns", S.addColumns], ["pair", S.addPair], ["grid", S.tableEditor], ["code", S.addCode], ["boxed", S.addBoxed], ["reveal", S.oneAtATime], ["cite", S.addCitation], ["refs", S.updateRefs]];
 
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const input = (name, label, value = "", type = "text") => `<label class="slides-field">${esc(label)} <input class="ui-input" type="${type}" data-f="${name}" value="${esc(value)}"></label>`;
@@ -17,7 +20,7 @@ const select = (name, label, options, value) => `<span class="slides-field">${es
 const area = (name, label, value = "") => `<label class="slides-field">${esc(label)} <textarea class="code-entry" data-f="${name}" rows="8" spellcheck="false">${esc(value)}</textarea></label>`;
 
 /**
- * @param env {root, text(), index(), selected(), apply(next), goSlide(i), themes(), addImage(file), images, say(msg), focusText()}
+ * @param env {root, text(), index(), selected(), apply(next), goSlide(i), themes(), addImage(file), images, say(msg), focusText(), bib(), caret()}
  */
 export function installAuthoring(env) {
   const { root } = env;
@@ -92,7 +95,28 @@ export function installAuthoring(env) {
     });
   }
 
+  /** Number the citations of `md` and rebuild the references slides, as one undo step; say what was left out. */
+  async function references(md) {
+    const r = updateReferences(md, env.bib()), i = env.index();
+    const said = r.ok ? fill(S.refsBuilt, { n: r.order.length, slides: r.slides }) : r.missing.length ? "" : S.noCitations;
+    const notes = [said, r.missing.length ? fill(S.unknownKeys, { keys: r.missing.join(", ") }) : "", ...r.notes].filter(Boolean).join(" ");
+    const next = r.ok ? r.deck : md;
+    if (next !== env.text()) { await env.apply(next); env.goSlide(i); }
+    env.say(notes);
+  }
+  function cite() {
+    if (!env.bib().trim()) return env.say(S.noBib);
+    const at = env.caret(), { entries } = bibList(env.bib()), i = env.index();
+    if (!entries.length) return env.say(S.emptyBib);
+    if (!citeAt(env.text(), at, i, entries[0].key)) return env.say(S.notOnRefs);
+    const options = entries.map((e) => [e.key, `${e.key}: ${e.title}`]);
+    ask(S.addCitation, `<span class="slides-field">${esc(S.reference)} ${uiSelectHtml({ label: S.reference, options, value: entries[0].key, attrs: { "data-f": "key" } })}</span>`, S.insert,
+      async () => { await references(applyEdit(env.text(), citeAt(env.text(), at, i, f("key").value))); });
+  }
+
   const actions = {
+    cite,
+    refs: () => (env.bib().trim() ? references(env.text()) : env.say(S.noBib)),
     settings,
     grid,
     columns: () => addSplit(columns("- Item", "- Item")),
