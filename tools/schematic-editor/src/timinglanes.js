@@ -27,7 +27,7 @@ export function nodeLevelRows(doc, pack) {
 
 /** {lane name: {step: level}} for every row that is not unconnected; `extra` lanes (name -> ids) override. */
 export function calculatedLevelUpdates(doc, pack, results, extra = new Map()) {
-  const candidates = new Map(nodeLevelRows(doc, pack).filter((row) => !row.name.startsWith(LANES.unconnected2)).map((row) => [row.name, [...row.wires, ...row.ports]]));
+  const candidates = new Map(nodeLevelRows(doc, pack).filter((row) => !row.name.startsWith(LANES.unconnectedPrefix)).map((row) => [row.name, [...row.wires, ...row.ports]]));
   for (const [name, ids] of extra) candidates.set(name, ids);
   const updates = {};
   for (const [name, ids] of candidates) for (const [step, generated] of results.entries()) {

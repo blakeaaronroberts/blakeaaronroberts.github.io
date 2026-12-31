@@ -41,8 +41,8 @@ export function portsOf(doc) {
  */
 export const STATEFUL_NEXT_STEP = SWEEP.thisCircuitStoresStateSwitch;
 const stateful = (mode) => mode === "combinational" ? STATEFUL_NEXT_STEP
-  : mode === "sequential" ? SWEEP.theCircuitCanStoreA
-  : SWEEP.theCircuitCanStoreA2;
+  : mode === "sequential" ? SWEEP.canStoreLevel
+  : SWEEP.canStoreNoTruthTable;
 
 /** Simulate every input combination. Returns rows for the truth table, or { code, error } with a sentence for the user. */
 export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null, mode = null } = {}) {

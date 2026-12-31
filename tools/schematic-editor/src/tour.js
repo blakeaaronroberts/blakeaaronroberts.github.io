@@ -5,9 +5,9 @@
 import { TOUR } from "./strings.js";
 
 export const DONE_TOAST = TOUR.youReSetPressAny;
-export const SKIP_TOAST = TOUR.tourSkippedReplayItFrom;   // U1.5, not approved by Blake
+export const SKIP_TOAST = TOUR.tourSkipped;   // U1.5, not approved by Blake
 
-const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: TOUR.placeElements, body: TOUR.pickAnElementOnThe };
+const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: TOUR.placeElements, body: TOUR.pickElementOrDraw };
 
 /** The Figure Editor (it has the Timing Diagram) tours three things; the Schematic Editor page, two. */
 // BUG46: a step's `restore` command runs when the user leaves the step, so "Open it" does not strand the next step on the wrong tab.
@@ -19,8 +19,8 @@ export function tourSteps({ timing }) {
     ELEMENTS,
   ];
   return [
-    { ...ELEMENTS, body: TOUR.pickAnElementOnThe2 },
-    { id: "wiring", target: ".fe-canvas", place: "center", title: TOUR.drawWires, body: TOUR.pressWToDrawA },
+    { ...ELEMENTS, body: TOUR.pickElement },
+    { id: "wiring", target: ".fe-canvas", place: "center", title: TOUR.drawWires, body: TOUR.pressWToDraw },
   ];
 }
 

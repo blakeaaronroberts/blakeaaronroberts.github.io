@@ -1196,16 +1196,16 @@ export function lint(doc, pack) {
   const out = [];
   const els = doc.elements;
   for (const el of els) {
-    if (el.level && !pack.levelColour(el.level)) out.push(fill(CHECK.levelHasNoColourIn, { id: el.id, level: el.level }));
+    if (el.level && !pack.levelColour(el.level)) out.push(fill(CHECK.levelNoColour, { id: el.id, level: el.level }));
     if (el.type === BLOCK) {
       try { normalizeBlock(el.params); } catch (e) { out.push(fill(CHECK.soItIsNotDrawn, { id: el.id, message: e.message })); }
     } else if (!pack.defFor(el)) out.push(fill(CHECK.isNotInTheSymbol, { id: el.id, type: el.type }));
-    else if (el.mirror && !pack.mirrorable(el.type)) out.push(fill(CHECK.mirroredButThePackDoes, { id: el.id, type: el.type }));
+    else if (el.mirror && !pack.mirrorable(el.type)) out.push(fill(CHECK.notMirrorable, { id: el.id, type: el.type }));
   }
   for (const w of doc.wires) {
-    if (w.level && !pack.levelColour(w.level)) out.push(fill(CHECK.levelHasNoColourIn, { id: w.id, level: w.level }));
+    if (w.level && !pack.levelColour(w.level)) out.push(fill(CHECK.levelNoColour, { id: w.id, level: w.level }));
     const a = endpoint(doc, pack, w.from), b = endpoint(doc, pack, w.to);
-    if (!a || !b) { out.push(fill(CHECK.endsOnWhichDoesNot, { id: w.id, value: !a ? JSON.stringify(w.from) : JSON.stringify(w.to) })); continue; }
+    if (!a || !b) { out.push(fill(CHECK.endsOnMissing, { id: w.id, value: !a ? JSON.stringify(w.from) : JSON.stringify(w.to) })); continue; }
     const c = route(a, b, w.via ?? [], w.first ?? null, w.route ?? []);
     for (const msg of directionProblems(c, a, b)) out.push(`${w.id} ${msg}`);
     for (const el of els) {
@@ -1216,7 +1216,7 @@ export function lint(doc, pack) {
         const lo = [Math.min(c[i][0], c[i + 1][0]), Math.min(c[i][1], c[i + 1][1])];
         const hi = [Math.max(c[i][0], c[i + 1][0]), Math.max(c[i][1], c[i + 1][1])];
         if (lo[0] < max[0] && hi[0] > min[0] && lo[1] < max[1] && hi[1] > min[1]) {
-          out.push(fill(CHECK.runsThrough, { id: w.id, id2: el.id }));
+          out.push(fill(CHECK.runsThrough, { id: w.id, element: el.id }));
           break;
         }
       }

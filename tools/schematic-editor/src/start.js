@@ -9,7 +9,7 @@ export const CHOICES = [
 ];
 
 export const EXAMPLE_STATUS = START.aFullAdderToStart;
-export const EMPTY_STATUS = START.pickAnElementOnThe;
+export const EMPTY_STATUS = START.pickElementHint;
 
 /** "chooser" only when nothing was opened by link and there is no autosave; otherwise the figure loads as before. */
 export function startAction({ opened, saved }) {

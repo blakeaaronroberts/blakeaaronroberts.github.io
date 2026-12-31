@@ -20,7 +20,7 @@ export function formatSize(n) {
 export function summaryLine(files) {
   if (!files.length) return EXPORTWIN.noFiles;
   const total = files.reduce((s, f) => s + (f.size || 0), 0);
-  return fill(EXPORTWIN.fileAbout, { count: files.length, count2: files.length === 1 ? "" : "s", total: formatSize(total) });
+  return fill(EXPORTWIN.fileAbout, { count: files.length, plural: files.length === 1 ? "" : "s", total: formatSize(total) });
 }
 
 /**

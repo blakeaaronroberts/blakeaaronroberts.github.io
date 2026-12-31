@@ -10,7 +10,7 @@ export const zoomText = (scale) => `${Math.round(0.05 / scale * 100)}%`;
 /** "Frame 3/8": `selected` is the frame shown, `count` how many frames the figure has (frame 0 included). */
 export const frameText = (selected, count) => count ? fill(BARS.cycle, { selected: Math.max(0, selected), count: count - 1 }) : BARS.noCycles;
 /** The part after the stepper's number input: "/8". */
-export const frameTotalText = (count) => count ? `/${count - 1}` : BARS.noCycles2;
+export const frameTotalText = (count) => count ? `/${count - 1}` : BARS.noCyclesLower;
 /** "Snap ½" or "Snap 1": `grid` is 1 for half a module (the default), 2 for a whole one. */
 export const gridText = (grid) => fill(BARS.snap, { grid: grid === 2 ? "1" : "½" });
 export const figureName = (title) => title?.trim() || UNTITLED;

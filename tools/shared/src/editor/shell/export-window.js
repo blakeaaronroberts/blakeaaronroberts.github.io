@@ -102,7 +102,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
   function drawFiles(list, note) {
     listed = list;
     total.textContent = summaryLine(list);
-    summary.textContent = fill(EXPORTWIN.files2, { count: list.length, count2: list.length ? `, ${formatSize(list.reduce((s, f) => s + (f.size || 0), 0))}` : "" });
+    summary.textContent = fill(EXPORTWIN.filesCount, { count: list.length, sizeNote: list.length ? `, ${formatSize(list.reduce((s, f) => s + (f.size || 0), 0))}` : "" });
     filesNote.textContent = note ?? "";
     tree.replaceChildren(...fileTree(list).map((r) => r.dir
       ? el("li", { class: "fe-xw-dir", style: `--depth:${r.depth}` }, el("span", { text: `${r.name}/` }))
