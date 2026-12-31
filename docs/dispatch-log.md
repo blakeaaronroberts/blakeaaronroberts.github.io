@@ -1675,3 +1675,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | builder-slides | figure library | SLIDES2 S2d | sonnet/low
 2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent a4eaffb767344b2df)
 2026-12-31 | builder-editor | save to library | SLIDES2 S2e (schematic, timing, FSM, block) | sonnet/low
+2026-12-31 | local-runner | full browser run on main | STAB1 | haiku/high
+2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent af9b80f15359e1fca)
+2026-12-31 | builder-logic | save to library | SLIDES2 S2e (truth table, K-map) | sonnet/low
+2026-12-31 | local-runner | n/a | n/a | n/a | stopped (agent ab4b159825a923bd7)
