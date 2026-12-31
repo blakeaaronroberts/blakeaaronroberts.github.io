@@ -46,3 +46,7 @@ Per batch: `quarto run tools/slides/test/run.js` and `tools/shared/test/run.js`,
 
 ## Out of scope
 PowerPoint export; publishing Blake's OSU theme or logo in the tool.
+
+## Status
+
+- S2c (2026-12-31, branch s2c): import .bib, insert citation, update references, `deck/refs.bib`; check 53 (citations, picture width). Unapproved strings: S.importBib, addCitation, updateRefs, reference, bibOpened, noBib, emptyBib, notOnRefs, refsBuilt, noCitations, unknownKeys.
