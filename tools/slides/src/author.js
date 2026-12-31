@@ -48,9 +48,10 @@ export const boxed = (tex) => `$$\n\\boxed{${String(tex).trim().replace(/^\$+|\$
 
 const cell = (v) => String(v).replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|").trim();
 /** A table (first row is the header) with an optional title above it. */
-export function writeTable({ title = "", rows }) {
+export function writeTable({ title = "", rows, align = [] }) {
+  const rule = { left: ":---", right: "---:", center: ":---:" };
   const line = (r) => `| ${r.map(cell).join(" | ")} |`;
-  return `${plain(title) ? `#### ${plain(title)}\n\n` : ""}${[line(rows[0]), line(rows[0].map(() => "---")), ...rows.slice(1).map(line)].join("\n")}`;
+  return `${plain(title) ? `#### ${plain(title)}\n\n` : ""}${[line(rows[0]), line(rows[0].map((_, c) => rule[align[c]] ?? "---")), ...rows.slice(1).map(line)].join("\n")}`;
 }
 
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
@@ -66,7 +67,8 @@ export function tableAt(md, offset) {
     while (head > s.first && !L[head].text.trim()) head--;
     const t = head >= s.first ? /^####\s+(.*?)\s*$/.exec(L[head].text) : null;
     const rows = [i, ...Array.from({ length: end - i - 1 }, (_, n) => i + 2 + n)].map((n) => cells(L[n].text));
-    return { from: L[t ? head : i].at, to: L[end].at + L[end].text.length, title: t?.[1] ?? "", rows: rows.map((r) => rows[0].map((_, c) => r[c] ?? "")) };
+    const align = cells(L[i + 1].text).map((c) => (c.startsWith(":") ? (c.endsWith(":") ? "center" : "left") : c.endsWith(":") ? "right" : ""));
+    return { align, from: L[t ? head : i].at, to: L[end].at + L[end].text.length, title: t?.[1] ?? "", rows: rows.map((r) => rows[0].map((_, c) => r[c] ?? "")) };
   }
   return null;
 }

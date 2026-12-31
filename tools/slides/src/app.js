@@ -57,7 +57,7 @@ const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, 
 const button = (attrs, label) => `<button type="button" class="${BUTTON}" ${attrs}>${esc(label)}</button>`;
 const attach = (label, data, accept, many = " multiple") => `<label class="slides-attach ${BUTTON}">${label} <input type="file" ${data} accept="${accept}"${many} hidden></label>`;
 const PICTURES = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", JSON_FILES = ".json,application/json";
-const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, h4: S.styleH4, h5: S.styleH5, h6: S.styleH6, bullet: S.styleBullet, number: S.styleNumber };
+const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, h4: S.styleH4, h5: S.styleH5, h6: S.styleH6, bullet: S.styleBullet, bullet2: S.styleBullet2, bullet3: S.styleBullet3, number: S.styleNumber };
 const SNIPPETS = { text: [S.addText, S.textSnippet], heading: [S.addHeading, S.headingSnippet], list: [S.addList, S.listSnippet], table: [S.addTable, S.tableSnippet], equation: [S.addEquation, S.equationSnippet] };
 
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
@@ -466,7 +466,7 @@ export async function mount(element, options = {}) {
     const w = Number(widthBox.value);
     apply(setImageBox(source.value, ...widthSpan, { w: w >= 20 ? w : null }));
   });
-  format.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // the words stay selected
+  format.addEventListener("mousedown", (e) => { if (e.target.closest("button, [role=listbox]")) e.preventDefault(); });   // the words stay selected, and the style list is not redrawn under the press
   // Caret in the source box and no block picked: the bar formats the selected Markdown.
   const syncBar = () => { if (picked) return; FORMATS.forEach((k) => { const b = q(`[data-format="${k}"]`); b.disabled = document.activeElement !== source; tipFor(b); }); };
   for (const ev of ["focus", "blur"]) source.addEventListener(ev, () => setTimeout(syncBar));

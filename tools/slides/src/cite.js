@@ -353,14 +353,15 @@ export function updateReferences(md, bib) {
  * The edit that cites `key` on slide `index`: at `at` when that is in the slide's text, else at the end of the slide.
  * Null on a references slide.
  */
-export function citeAt(md, at, index, key) {
+export function citeAt(md, at, index, key, locator = "") {
   const start = slidesOf(md)[index]?.start ?? md.length;
   const s = slideAt(md, start), lines = s.lines, { kind } = classify(lines);
   const own = lines.slice(s.first, s.last + 1);
   if (own.some((l) => /_class:.*\breferences\b/.test(l.text))) return null;
   const blocked = /<!--|-->|^\s*</;
   const here = own.findIndex((l) => at >= l.at && at <= l.at + l.text.length);
-  const cite = `[@${key}]`;
+  const loc = String(locator).replace(/[[\];\r\n]+/g, " ").trim();
+  const cite = `[@${key}${loc ? `, ${loc}` : ""}]`;
   const line = own[here];
   if (line?.text.trim() && kind[s.first + here] === "" && !blocked.test(line.text) && !DEF.test(line.text) && !/^ {0,3}#|^\s*\|/.test(line.text) && at > line.at) {
     const before = /\s/.test(md[at - 1]) ? "" : " ", after = /[\s.,;:!?)]|^$/.test(md[at] ?? "") ? "" : " ";
