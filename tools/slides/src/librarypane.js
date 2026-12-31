@@ -62,6 +62,18 @@ export function restoreFiles(state, { attached, waves, images, taken }) {
   for (const [k, h] of state?.taken ?? []) taken.set(k, h);
 }
 
+/** The stored files with this tab's changes since `base` applied: another tab's files stay. */
+export function mergeFiles(stored, base, mine) {
+  const out = {};
+  for (const part of Object.keys(mine)) {
+    const was = new Map(base?.[part] ?? []), now = new Map(mine[part]), all = new Map(stored?.[part] ?? []);
+    for (const k of was.keys()) if (!now.has(k)) all.delete(k);
+    for (const [k, v] of now) if (was.get(k) !== v || !all.has(k)) all.set(k, v);
+    out[part] = [...all];
+  }
+  return out;
+}
+
 /**
  * `deck`: { attached, waves, images, taken }. `say(msg)`; `insert(text)` puts Markdown at the caret; `figure(name, view)` puts a
  * figure block there; `changed(name)` draws the deck again after a source changed.
@@ -70,9 +82,14 @@ export function installLibrary({ box, library, key, deck, say, insert, figure, c
   const list = box.querySelector("ul");
   let last = Promise.resolve(), turn = 0;
   const failed = (e) => say(fill(S.libFailed, { error: String(e?.message ?? e) }));
-  /** Keep the attached files and pictures; writes follow one another, so the newest wins. */
-  const keep = () => (last = last.then(() => library.setState(key, filesOf(deck))).catch(failed));
-  const restore = async () => { try { restoreFiles(await library.getState(key), deck); } catch (e) { failed(e); } };
+  /** Keep the attached files and pictures; writes follow one another, and across tabs under a lock. */
+  let base = null;   // the files as this tab last wrote or read them
+  const write = async (mine) => {
+    const act = async () => { await library.setState(key, mergeFiles(await library.getState(key), base, mine)); base = mine; };
+    await (globalThis.navigator?.locks ? navigator.locks.request(`slides-files:${key}`, act) : act());
+  };
+  const keep = () => { const mine = filesOf(deck); return (last = last.then(() => write(mine)).catch(failed)); };
+  const restore = async () => { try { restoreFiles(await library.getState(key), deck); base = filesOf(deck); } catch (e) { failed(e); } };
 
   /** Copy a record into the deck: { picture } or { figure, view } to write, or null (said why). */
   async function take(record) {
