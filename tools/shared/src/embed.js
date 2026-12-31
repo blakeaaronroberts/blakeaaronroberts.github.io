@@ -8,6 +8,7 @@
 //
 // The message, posted to the parent window: { type: "tool-size", tool: <id>, height: <CSS px> }. A logic tool grows with its
 // output and sends the new height each time; an editor fills whatever it is given and sends EDITOR_HEIGHT once.
+import { EMBED } from "./strings.js";
 
 export const SIZE_MESSAGE = "tool-size";
 export const EDITOR_HEIGHT = 640;
@@ -38,7 +39,7 @@ export function cutLinks(root) {
 }
 
 /** Shown when the browser will not keep anything (a blocked or full storage). */
-export const NOT_KEPT = "Your edits are not kept.";
+export const NOT_KEPT = EMBED.yourEditsAreNotKept;
 
 /** Whether a link at `href`, on the page at `page`, goes to another page. Downloads (blob:, data:) and anchors do not. */
 export function leavesPage(href, page) {

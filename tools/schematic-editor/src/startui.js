@@ -2,12 +2,13 @@
 // Choices come from start.js (keys 1, 2, 3; Escape and the close button are Empty figure). "Open…" swaps the dialog's body
 // for a drop zone: a dropped file goes to `onFile`, "Choose file…" to `pickFile` (the editor's own file input).
 
+import { STARTUI, STARTHTML } from "./strings.js";
 import { CHOICES, choiceForKey } from "./start.js";
 
 const TEXT = {
-  example: ["Full adder example", "Eight cycles and a timing diagram"],
-  empty: ["Empty figure", "Place elements, press W to wire"],
-  open: ["Open…", "A saved .json or an SVG"],
+  example: [STARTUI.fullAdderExample, STARTUI.eightCyclesAndATiming],
+  empty: [STARTUI.emptyFigure, STARTUI.placeElementsPressWTo],
+  open: [STARTUI.open, STARTUI.aSavedJsonOrAn],
 };
 
 export function createStartChooser({ root, buttonClass, exampleSrc, openIcon, choose, onFile, pickFile }) {
@@ -16,24 +17,24 @@ export function createStartChooser({ root, buttonClass, exampleSrc, openIcon, ch
       <span class="fe-start-preview fe-start-preview-${id}" aria-hidden="true">${id === "example" ? `<img src="${exampleSrc}" alt="">` : id === "open" ? `<svg class="fe-icon" viewBox="0 0 16 16" focusable="false">${openIcon}</svg>` : ""}</span>
       <span class="fe-start-text"><strong>${TEXT[id][0]}</strong><span>${TEXT[id][1]}</span></span>
       <kbd class="fe-start-key" aria-hidden="true">${key}</kbd>
-      ${id === "example" ? `<span class="fe-start-tag">Recommended</span>` : ""}
+      ${id === "example" ? `<span class="fe-start-tag">${STARTUI.recommended}</span>` : ""}
     </button>`;
   root.insertAdjacentHTML("beforeend", `
     <dialog class="fe-start" aria-labelledby="fe-start-title">
       <div class="fe-start-choose">
         <div class="fe-start-head">
-          <h2 id="fe-start-title">Start a figure</h2>
-          <button type="button" class="fe-start-close" data-start="empty" aria-label="Close">✕</button>
+          <h2 id="fe-start-title">${STARTHTML.startAFigure}</h2>
+          <button type="button" class="fe-start-close" data-start="empty" aria-label="${STARTHTML.close}">✕</button>
         </div>
-        <p class="fe-start-intro">Autosave stays in this browser; use Save to take a figure to another computer.</p>
+        <p class="fe-start-intro">${STARTHTML.autosaveStaysInThisBrowser}</p>
         <div class="fe-start-options">${CHOICES.map(option).join("")}</div>
       </div>
       <div class="fe-start-drop" hidden>
-        <h2 id="fe-start-drop-title">Drop a figure here</h2>
-        <p>A saved figure (.json) or an SVG</p>
+        <h2 id="fe-start-drop-title">${STARTHTML.dropAFigureHere}</h2>
+        <p>${STARTHTML.aSavedFigureJsonOr}</p>
         <div class="fe-start-actions">
-          <button type="button" class="${buttonClass} fe-start-pick">Choose file…</button>
-          <button type="button" class="${buttonClass} fe-start-back">Back</button>
+          <button type="button" class="${buttonClass} fe-start-pick">${STARTHTML.chooseFile}</button>
+          <button type="button" class="${buttonClass} fe-start-back">${STARTHTML.back}</button>
         </div>
       </div>
     </dialog>`);

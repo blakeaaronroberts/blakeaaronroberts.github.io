@@ -8,5 +8,5 @@ Deno.test("Node levels holds a cycle select that follows the selected cycle", ()
   assert(/data-nl-cycle\]"\)\?\.addEventListener\("change"/.test(src) && src.includes('cycleSel.value = String('), "wired both ways");
 });
 Deno.test("export controls say cycles", () => {
-  assert(src.includes('btn("navframes", "Export cycles"') && win.includes('"Export cycles"') && !win.includes('"Export frames"'), "renamed");
+  assert(src.includes('btn("navframes", TOOLBAR.exportCycles') && win.includes('EXPORTWIN.exportCycles') && !win.includes('"Export frames"'), "renamed");
 });

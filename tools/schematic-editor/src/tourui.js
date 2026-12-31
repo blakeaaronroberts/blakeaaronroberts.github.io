@@ -1,5 +1,6 @@
 // U1.4: the parts of the first-run help that touch the page: the toast and the tour's spotlight and popover.
 // What the steps say and when the tour starts is in tour.js (tested). Colours come from the site's roles in editor.css.
+import { TOURUI, TOURHTML } from "./strings.js";
 
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -49,13 +50,13 @@ export function createTourUi({ root, tour, run, onEnd, onChange = () => {} }) {
     if (!s) return;
     const bars = Array.from({ length: tour.total }, (_, i) => `<i${i < tour.index ? " data-on" : ""}></i>`).join("");
     pop.innerHTML = `
-      <div class="fe-tour-head"><span class="label-mono">${tour.index} / ${tour.total}</span><span class="fe-tour-bars" aria-hidden="true">${bars}</span><button type="button" class="fe-tour-skip" data-tour="skip">Skip tour</button></div>
+      <div class="fe-tour-head"><span class="label-mono">${tour.index} / ${tour.total}</span><span class="fe-tour-bars" aria-hidden="true">${bars}</span><button type="button" class="fe-tour-skip" data-tour="skip">${TOURHTML.skipTour}</button></div>
       <h3 id="fe-tour-title">${esc(s.title)}</h3>
       <p id="fe-tour-body">${esc(s.body)}</p>
       <div class="fe-tour-foot">
-        ${tour.index > 1 ? `<button type="button" class="btn btn-sm fe-btn" data-tour="back">Back</button>` : ""}
+        ${tour.index > 1 ? `<button type="button" class="btn btn-sm fe-btn" data-tour="back">${TOURUI.back}</button>` : ""}
         ${s.action ? `<button type="button" class="btn btn-sm fe-btn" data-tour="action">${esc(s.actionLabel)}</button>` : ""}
-        <button type="button" class="btn btn-sm fe-btn fe-tour-next" data-tour="next">${tour.isLast ? "Done" : "Next"} <span aria-hidden="true">↵</span></button>
+        <button type="button" class="btn btn-sm fe-btn fe-tour-next" data-tour="next">${tour.isLast ? TOURUI.done : TOURUI.next} <span aria-hidden="true">↵</span></button>
       </div>`;
     place();
     pop.querySelector(".fe-tour-next").focus({ preventScroll: true });

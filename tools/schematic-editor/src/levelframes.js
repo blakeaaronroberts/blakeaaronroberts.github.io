@@ -9,6 +9,7 @@
 //
 // Every function returns a new document; none changes its argument.
 
+import { fill, FRAMES } from "./strings.js";
 import { clone, connectedWireIds, wiresForRefs } from "./doc.js";
 
 /** Where frames sit in the document's `groups`. */
@@ -257,7 +258,7 @@ export function framesFromSignals(doc, nets, signals, pack = null) {
     const levels = Object.fromEntries(Object.entries(old[i + 1]?.levels ?? {}).filter(([id]) => !driven.has(id)));
     const calculated = Object.fromEntries(Object.entries(old[i + 1]?.calculated ?? {}).filter(([id, value]) => !driven.has(id) && levels[id] === value));
     const forced = old[i + 1]?.forced;
-    return { name: `Step ${i + 1}`, levels, ...(Object.keys(calculated).length ? { calculated } : {}), ...(forced?.length ? { forced: [...forced] } : {}) };
+    return { name: fill(FRAMES.step, { value: i + 1 }), levels, ...(Object.keys(calculated).length ? { calculated } : {}), ...(forced?.length ? { forced: [...forced] } : {}) };
   })];
   const manual = frames.map(() => new Set());
   const matched = [], unmatched = [];

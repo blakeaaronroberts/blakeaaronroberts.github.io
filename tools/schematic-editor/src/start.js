@@ -1,4 +1,5 @@
 // U1.1: the start chooser. Pure decisions only; the dialog itself is built in app.js.
+import { START } from "./strings.js";
 
 /** The three ways to start, in order. `key` is the key that chooses it. */
 export const CHOICES = [
@@ -7,8 +8,8 @@ export const CHOICES = [
   { id: "open", key: "3" },
 ];
 
-export const EXAMPLE_STATUS = "A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.";
-export const EMPTY_STATUS = "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.";
+export const EXAMPLE_STATUS = START.aFullAdderToStart;
+export const EMPTY_STATUS = START.pickAnElementOnThe;
 
 /** "chooser" only when nothing was opened by link and there is no autosave; otherwise the figure loads as before. */
 export function startAction({ opened, saved }) {

@@ -5,6 +5,7 @@
 // - An element edits its own label; a drawn block edits its block text. A module's block is not edited here: a
 //   double-click on it opens it (F22.2).
 
+import { EDIT } from "./strings.js";
 import * as D from "./doc.js";
 import { BLOCK, geometryOf } from "./block.js";
 
@@ -17,14 +18,14 @@ export const opensSelectionPane = (sel) => !!(sel.elements?.length || sel.ports?
  */
 export function editRequest(doc, hits, instanceOf) {
   const port = hits.find((h) => h.kind === "port");
-  if (port) return { kind: "port", id: port.id, name: "Port label", text: doc.ports.find((p) => p.id === port.id)?.label ?? "" };
+  if (port) return { kind: "port", id: port.id, name: EDIT.portLabel, text: doc.ports.find((p) => p.id === port.id)?.label ?? "" };
   const label = hits.find((h) => h.kind === "label");
-  if (label) return { kind: "label", index: label.index, name: "Label", text: doc.labels[label.index]?.text ?? "" };
+  if (label) return { kind: "label", index: label.index, name: EDIT.label, text: doc.labels[label.index]?.text ?? "" };
   const body = hits.find((h) => h.kind === "element");
   const el = body && doc.elements.find((e) => e.id === body.id);
   if (!el || instanceOf(el)) return null;
   const text = el.type === BLOCK ? (geometryOf(el.params)?.params.label ?? el.params?.label ?? "") : (el.label ?? "");
-  return { kind: "element", id: el.id, name: "Block label", text };
+  return { kind: "element", id: el.id, name: EDIT.blockLabel, text };
 }
 
 /** The document with the typed text written to what `req` names. Throws a readable error for text that is not allowed. */

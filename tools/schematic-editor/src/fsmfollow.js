@@ -4,6 +4,7 @@
 // BUG35: the link runs both ways: a machine edit is built into the circuit (pushed()), a circuit change loads into the machine.
 // A machine edit that cannot be built (incomplete machine) markEdited()s, so the circuit does not overwrite it until a build works.
 // update() loads when the machine changed and nothing was edited by hand; markEdited() stops following for good.
+import { fill, FSMFOLLOW } from "./strings.js";
 export function createFsmFollow({ read, load }) {
   let edited = false, last = null;
   return {
@@ -25,5 +26,5 @@ export function createFsmFollow({ read, load }) {
 /** BUG35b: the line shown in the FSM tab when a machine edit cannot be built into the circuit ("" when it can). The circuit stays as it was. */
 export function unbuiltNote(error) {
   const why = String(error ?? "").trim();
-  return why ? `The circuit is unchanged: ${why}` : "";
+  return why ? fill(FSMFOLLOW.theCircuitIsUnchanged, { why }) : "";
 }

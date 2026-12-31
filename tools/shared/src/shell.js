@@ -5,6 +5,7 @@
 //
 //   mountShell(root, opts)    the logic tools' page: { main, group, seg, tab, toolButton, ... }
 
+import { fill, PROJECTNAME } from "./strings.js";
 import { toolById } from "./tools.js";
 import { storageKey } from "./embed.js";
 import { followSiteTheme } from "./theme.js";
@@ -29,7 +30,7 @@ export const toolButton = (label, onclick, title = "") =>
  *   get()   the current name         set(name, stem)   called with the new name and its lowercase_underscore stem
  * Returns { edit(), editing(), refreshLabel() }.
  */
-export function editableName(el, { get, set, label = "Project name" }) {
+export function editableName(el, { get, set, label = PROJECTNAME.projectName }) {
   let box = null;
   el.setAttribute("role", "button"); el.tabIndex = 0;
   el.classList.add("fe-name-editable");
@@ -42,7 +43,7 @@ export function editableName(el, { get, set, label = "Project name" }) {
     input.setAttribute("aria-label", label);
     const hint = make("span", { className: "fe-name-file label-mono" });
     hint.setAttribute("aria-live", "polite");
-    const show = () => { const r = resolveName(input.value); hint.textContent = r ? `Files: ${r.stem}_…` : "Type a name"; };
+    const show = () => { const r = resolveName(input.value); hint.textContent = r ? fill(PROJECTNAME.files, { stem: r.stem }) : PROJECTNAME.typeAName; };
     const wrap = make("span", { className: "fe-name-edit" }, input, hint);
     box = wrap; show();
     input.addEventListener("input", show);

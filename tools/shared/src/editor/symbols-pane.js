@@ -3,6 +3,7 @@
 // A tile places by setting its mode (a family tile at its defaults, and opens the pop-over), a chosen value restarts the mode with `args`
 // ({ [name]: value }). The same mechanism as the schematic's palette (sections, filter, size pop-over), over the tool's own list.
 // No document logic here; the editor passes `tile(item)` (button html) and `place(mode, args)`.
+import { SYMBOLSHTML } from "../strings.js";
 
 const e2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -18,7 +19,7 @@ export function filterCatalog(catalog, query) {
 /** The accordion: one category open at a time; while a query is typed every match is open. */
 export function listHtml(catalog, { query = "", open = null, tile }) {
   const shown = filterCatalog(catalog, query), all = !!String(query).trim();
-  if (!shown.length) return `<p class="fe-hint fe-sym-none">No symbols match.</p>`;
+  if (!shown.length) return `<p class="fe-hint fe-sym-none">${SYMBOLSHTML.noSymbolsMatch}</p>`;
   const cur = shown.some((c) => c.id === open) ? open : shown[0].id;
   return shown.map((c) => {
     const on = all || c.id === cur;
@@ -29,7 +30,7 @@ export function listHtml(catalog, { query = "", open = null, tile }) {
 /** The pop-over: one fieldset of value buttons per parameter; with several parameters a Place button. */
 export function familyHtml(item, picked) {
   const ps = item.family;
-  return `<div class="fe-popover fe-sym-popover" role="dialog" aria-label="${e2(item.label)}: choose a size"><p class="label-mono">${e2(item.label)}</p>${ps.map((q) => `<fieldset><legend>${e2(q.label)}</legend><div class="fe-pop-values">${q.values.map(([v, name]) => `<button type="button" data-p="${e2(q.name)}" data-v="${e2(v)}" aria-pressed="${String(picked[q.name]) === String(v)}">${e2(name)}</button>`).join("")}</div></fieldset>`).join("")}${ps.length > 1 ? `<button type="button" class="btn btn-sm fe-btn fe-pop-place">Place</button>` : ""}<p class="fe-hint">Default: ${ps.map((q) => e2(q.values.find(([v]) => v === q.default)?.[1] ?? q.default)).join(", ")}. Esc closes.</p></div>`;
+  return `<div class="fe-popover fe-sym-popover" role="dialog" aria-label="${e2(item.label)}: choose a size"><p class="label-mono">${e2(item.label)}</p>${ps.map((q) => `<fieldset><legend>${e2(q.label)}</legend><div class="fe-pop-values">${q.values.map(([v, name]) => `<button type="button" data-p="${e2(q.name)}" data-v="${e2(v)}" aria-pressed="${String(picked[q.name]) === String(v)}">${e2(name)}</button>`).join("")}</div></fieldset>`).join("")}${ps.length > 1 ? `<button type="button" class="btn btn-sm fe-btn fe-pop-place">${SYMBOLSHTML.place}</button>` : ""}<p class="fe-hint">Default: ${ps.map((q) => e2(q.values.find(([v]) => v === q.default)?.[1] ?? q.default)).join(", ")}. Esc closes.</p></div>`;
 }
 
 /**

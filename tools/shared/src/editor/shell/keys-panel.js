@@ -3,11 +3,12 @@
 //
 //   keysHtml(rows)               the <dialog> html
 //   createKeysPanel(dialog)      { el, isOpen(), open(), close(), toggle() }
+import { SHELLHTML } from "../../strings.js";
 import { BUTTON, esc } from "./html.js";
 import { keyChips } from "./keychips.js";
 
 export const keysHtml = (rows) => `<dialog class="fe-help" aria-labelledby="fe-help-title">
-      <form method="dialog" class="fe-help-head"><h2 id="fe-help-title">Keys</h2><kbd aria-hidden="true">?</kbd><button class="${BUTTON} fe-help-close" aria-label="Close">✕</button></form>
+      <form method="dialog" class="fe-help-head"><h2 id="fe-help-title">${SHELLHTML.keys}</h2><kbd aria-hidden="true">?</kbd><button class="${BUTTON} fe-help-close" aria-label="${SHELLHTML.close}">✕</button></form>
       <table><tbody>${rows.map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
     </dialog>`;
 

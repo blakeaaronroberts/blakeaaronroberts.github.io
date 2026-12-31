@@ -1,6 +1,7 @@
 // The Schematic Editor's toolbar buttons (PERF2 step 2). A small module with no DOM and no app code, so a host
 // (the Figure Editor) can paint its shell before the editor's 255 KB app.js loads. app.js imports from here.
 
+import { TOOLBAR, TOOLHTML } from "./strings.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { TOP_ICONS } from "../../shared/src/editor/shell/top-rail.js";
 import { tipKeys } from "./tour.js";
@@ -21,22 +22,22 @@ export const btn = (cmd, label, keys = "", extra = "", title = label) => {
  */
 export function toolbarGroups() {
   return {
-    tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
-    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
-    clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
-    view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
-    grid: `<span class="fe-seg">${btn("gridhalf", "Snap ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Snap 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
-    file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
+    tool: `${btn("select", TOOLHTML.select, "Escape", ' aria-pressed="true"')}${btn("wire", TOOLHTML.wire, "W", ' aria-pressed="false"')}${btn("port", TOOLHTML.port, "P", ' aria-pressed="false"')}${btn("label", TOOLHTML.label, "T", ' aria-pressed="false"')}${btn("solder", TOOLHTML.solderDot, "", ' aria-pressed="false"', TOOLHTML.connectCrossingWires)}`,
+    edit: `${btn("rotate", TOOLHTML.rotate, "R")}${btn("mirror", TOOLHTML.mirror, "M")}${btn("mirrorv", TOOLHTML.mirrorVertically, "V")}${btn("delete", TOOLHTML.delete, "Delete")}`,
+    clipboard: `${btn("copy", TOOLHTML.copy, "Control+C")}${btn("paste", TOOLHTML.paste, "Control+V")}`,
+    view: `${btn("zoomout", TOOLHTML.zoomOut, "-")}${btn("zoomin", TOOLHTML.zoomIn, "+")}${btn("fit", TOOLHTML.fit, "F")}`,
+    grid: `<span class="fe-seg">${btn("gridhalf", TOOLHTML.snap, "", ' aria-pressed="true"', TOOLHTML.snapPartsToHalfA)}${btn("gridfull", TOOLHTML.snap1, "", ' aria-pressed="false"', TOOLHTML.snapPartsToAWhole)}</span>`,
+    file: `${btn("new", TOOLHTML.new)}${btn("importsv", TOOLHTML.importSystemVerilog, "", "", TOOLHTML.importSystemVerilogPasteOrOpen)}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
-    fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
+    fileend: `${btn("openproject", TOOLHTML.openProject, "", "", TOOLHTML.openAProjectZIPWritten)}${btn("save", TOOLHTML.save, "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="${TOOLHTML.exportTheActiveViewAs}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>${TOOLHTML.export}</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
-    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous cycle")}<span class="fe-stepword" aria-hidden="true">Cycle</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to cycle" data-tip="Type a cycle number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next cycle")}</span>`,
-    frameexport: btn("navframes", "Export cycles", "", "", "Export each cycle in the active workspace as SVG or PNG"),
-    help: btn("help", "Keys", "?"),
+    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", TOOLHTML.previousCycle)}<span class="fe-stepword" aria-hidden="true">${TOOLHTML.cycle}</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="${TOOLHTML.goToCycle}" data-tip="${TOOLHTML.typeACycleNumberAnd}"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", TOOLHTML.nextCycle)}</span>`,
+    frameexport: btn("navframes", TOOLBAR.exportCycles, "", "", TOOLBAR.exportEachCycleInThe),
+    help: btn("help", TOOLBAR.keys, "?"),
     // U1.5: the figure's name with its autosave state, over the left column
-    name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,
+    name: `<div class="fe-name"><span class="fe-name-title">${TOOLHTML.untitledFigure}</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">${TOOLHTML.notSavedYet}</span></span></div>`,
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
-    projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
+    projectzip: `${btn("projectzip", TOOLHTML.downloadProject, "", "", TOOLHTML.everyFigureAsSVGAnd)}`,
     timingviews: "",   // TM4: the Timing Diagram fills this with its Diagram and Source tabs
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-project-file" accept=".zip,application/zip" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };

@@ -563,3 +563,300 @@ export const SLIDE = {
 };
 
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
+
+export const BARS = {
+  untitledFigure: "Untitled figure",
+  autosaveIsOffThisBrowser: "Autosave is off: this browser will not store the figure. Use Save to keep it.",
+  noCycles: "No cycles",
+  cycle: "Cycle {selected}/{count}",
+  noCycles2: "no cycles",
+  snap: "Snap {grid}",
+  notSavedYet: "Not saved yet",
+  autosavedInThisBrowser: "Autosaved in this browser",
+  untilTheTourIsSeen: " until the tour is seen, ",
+  tour: "Tour {seen}/{total}",
+};
+
+export const CATEGORY = {
+  logicGates: "Logic gates",
+  sequential: "Sequential",
+  arithmeticAndSelection: "Arithmetic and selection",
+  dataConverters: "Data converters",
+  passiveAndSemiconductor: "Passive and semiconductor",
+  sourcesGroundAndMeters: "Sources, ground and meters",
+  blocks: "Blocks",
+  other: "Other",
+};
+
+export const PRESET = {
+  halfAdder: "Half adder",
+  halfAdderChevron: "Half adder (chevron)",
+  fullAdder: "Full adder",
+  fullAdderChevron: "Full adder (chevron)",
+  carryPropagateAdder: "Carry-propagate adder",
+  carryPropagateAdderChevron: "Carry-propagate adder (chevron)",
+  nBitCLA: "N-bit CLA",
+  nBitCLAChevron: "N-bit CLA (chevron)",
+  subtractor: "Subtractor",
+  subtractorChevron: "Subtractor (chevron)",
+  comparator: "Comparator",
+  shifter: "Shifter",
+  rotator: "Rotator",
+  multiplier: "Multiplier",
+  registerFile: "Register file",
+  shiftRegister: "Shift register",
+  gain: "Gain",
+  summingJunction: "Summing junction",
+  integrator: "Integrator",
+  genericBlock: "Generic block",
+};
+
+export const EDIT = {
+  portLabel: "Port label",
+  label: "Label",
+  blockLabel: "Block label",
+};
+
+export const EXPORT = {
+  notTypesetYet: "{describe}: not typeset yet",
+};
+
+export const FSMFOLLOW = {
+  theCircuitIsUnchanged: "The circuit is unchanged: {why}",
+};
+
+export const LEVELCOLOUR = {
+  levelHasContrast1With: "Level {row} has contrast {value}:1 with the background; at least {MIN_CONTRAST}:1 is needed to see a line.",
+  levelsAndLookAlike: "Levels {value} and {value2} look alike.",
+  levelsAndAreHardTo: "Levels {value} and {value2} are hard to tell apart with {list}.",
+};
+
+export const FRAMES = {
+  step: "Step {value}",
+};
+
+export const NAMES = {
+  isNotANetOf: "{old} is not a net of the circuit.",
+  hasNoWireToCarry: "{old} has no wire to carry a label.",
+  isAlreadyASignalName: "{name} is already a signal name.",
+};
+
+export const IMPORTUI = {
+  openProject: "Open project",
+  chooseAnotherFile: "Choose another file",
+  cancel: "Cancel",
+  wasNotOpenedNothingWas: "{name} was not opened. Nothing was changed.",
+  replacesWhatIsOpen: "replaces what is open",
+  skipped: "Skipped: {reason}",
+  open: "Open",
+  replaceCurrent: "Replace current",
+  nothingWasChanged: "Nothing was changed.",
+  replacesTheEarlierCircuitIs: "Replaces: {list}. The earlier circuit is kept in Restore.",
+  overTheSizeLimits: "Over the size limits.",
+  couldNotReadTheFile: "Could not read the file ({message}).",
+  files: "Files",
+};
+
+export const IMPORT = {
+  circuit: "Circuit",
+  timingDiagram: "Timing diagram",
+  truthTable: "Truth table",
+  theSavedCopy: "the saved copy",
+  enteredByHand: "entered by hand",
+  theScenario: "the scenario",
+  simulatorSetup: "Simulator setup",
+  viewSettings: "view settings",
+  theSettings: "the settings",
+  layoutAndViewSettings: "Layout and view settings",
+  paneLayout: "pane layout",
+  theLayout: "the layout",
+  paneLayout2: "Pane layout",
+  blockDiagram: "Block diagram",
+  theDiagram: "the diagram",
+  stateMachine: "State machine",
+  theMachine: "the machine",
+  requirements: "Requirements",
+  theRequirementsFile: "the requirements file",
+  document: "Document",
+  theDocumentFile: "the document file",
+  earlierSaves: "Earlier saves",
+  earlierSave: "earlier save",
+  formatIsNewerThanThis: "Format {format} is newer than this tool reads; the parts it knows are opened.",
+  openedFromAnOlderCircuit: "opened from an older circuit version",
+  circuitFileNotReadable: "Circuit file not readable ({message}).",
+  skipped: "Skipped: {name} ({message}).",
+  theProjectHoldsNoCircuit: "The project holds no circuit file (circuit.json).",
+  notAFileThisTool: "not a file this tool reads",
+  notOpenedByTheWorkbench: "not opened by the Workbench yet",
+  slidesDeck: "Slides deck",
+  skipped2: "Skipped: {path} ({reason}).",
+  couldNotStoreInThis: "Could not store {failed} in this browser (storage may be unavailable or full). Nothing was changed.",
+};
+
+export const SENDTIMING = {
+  noTraceToSendRun: "No trace to send: run the circuit first.",
+  theTimingDiagramIsNot: "The Timing Diagram is not available here.",
+  couldNotSendToTiming: "Could not send to Timing: {message}",
+  couldNotUpdateTiming: "Could not update Timing: {message}",
+};
+
+export const START = {
+  aFullAdderToStart: "A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.",
+  pickAnElementOnThe: "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.",
+};
+
+export const STARTUI = {
+  recommended: "Recommended",
+  eightCyclesAndATiming: "Eight cycles and a timing diagram",
+  fullAdderExample: "Full adder example",
+  placeElementsPressWTo: "Place elements, press W to wire",
+  emptyFigure: "Empty figure",
+  aSavedJsonOrAn: "A saved .json or an SVG",
+  open: "Open…",
+};
+
+export const SVPANEL = {
+  file: "File",
+  topModule: "Top module",
+  synthesisEngineDownload: "Synthesis engine download",
+  isTooLargeKBAnd: "{name} is too large: {count} KB, and the limit is {MAX_INPUT_BYTES} KB in all.",
+  opened: "Opened {list}.",
+  downloadingTheSynthesisEngineOf: "Downloading the synthesis engine, {doneAll} of {totalAll} MB (once)",
+  preparingTheSynthesisEngine: "Preparing the synthesis engine",
+  synthesising: "Synthesising",
+  theSynthesisEngineIsMB: "The synthesis engine is {e6} MB. Download it now?",
+  importing: "Importing…",
+  theImportWasCancelled: "The import was cancelled.",
+  theSynthesisEngineCouldNot: "The synthesis engine could not be loaded ({engineProblem}). Structural code still imports; code with always_comb or always_ff needs it. Try again.",
+  moreThanOneModuleCould: "More than one module could be the top. Choose one, then import again.",
+  problemNothingWasImported: "{count} problem{count2}; nothing was imported.",
+  importedElements: "Imported {id}: {count} elements{count2}.",
+  replaceTheFigureWithThis: "Replace the figure with this circuit? The current figure is replaced; Undo (Ctrl+Z) brings it back.",
+  theFigureCouldNotBe: "The figure could not be replaced: {message}",
+};
+
+export const SWEEP = {
+  thisCircuitStoresStateSwitch: "This circuit stores state. Switch to Sequential to draw its state table.",
+  theCircuitCanStoreA: "The circuit can store a level (a flip-flop, a latch or feedback).",
+  theCircuitCanStoreA2: "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.",
+  chooseAtLeastOneInput: "Choose at least one input and one output net.",
+  aTimingDiagramHoldsAt: "A timing diagram holds at most 64 cases; choose {MAX_SWEEP_INPUTS} or fewer inputs.",
+};
+
+export const LANES = {
+  unconnected: "Unconnected {id}",
+  unconnected2: "Unconnected ",
+};
+
+export const TOOLBAR = {
+  exportEachCycleInThe: "Export each cycle in the active workspace as SVG or PNG",
+  exportCycles: "Export cycles",
+  keys: "Keys",
+};
+
+export const TOUR = {
+  youReSetPressAny: "You’re set. Press ? any time for the keys.",
+  tourSkippedReplayItFrom: "Tour skipped. Replay it from the status bar.",
+  pickAnElementOnThe: "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.",
+  placeElements: "Place elements",
+  aFullAdderToStart: "A full adder to start: step through its eight cycles with ◀ ▶.",
+  stepThroughTheCycles: "Step through the cycles",
+  openIt: "Open it",
+  theSameEightCyclesAs: "The same eight cycles, as signals over time. Open it here, in its own tab.",
+  timingDiagram: "Timing Diagram",
+  pickAnElementOnThe2: "Pick an element on the left to place it.",
+  pressWToDrawA: "Press W to draw a wire; click a pin, junction or wire to finish it. Press ? for the keys.",
+  drawWires: "Draw wires",
+};
+
+export const TOURUI = {
+  back: "Back",
+  next: "Next",
+  done: "Done",
+};
+
+export const TRUTH = {
+  theTableNeedsAtLeast: "The table needs at least one input column and one output column.",
+  inputsNeedRowsTheTable: "{inputs} inputs need {inputs2} rows; the table has {count}.",
+  rowIsOutOfOrder: "Row {row} is out of order: the input columns count 0, 1, 2 ... in binary.",
+  rowIsNot01: "Row {row}, {value}: \"{value2}\" is not 0, 1 or X.",
+};
+
+export const CHECK = {
+  levelHasNoColourIn: "{id}: level {level} has no colour in this theme, so it is drawn in the default colour",
+  soItIsNotDrawn: "{id}: {message}, so it is not drawn",
+  isNotInTheSymbol: "{id}: \"{type}\" is not in the symbol pack, so it is not drawn",
+  mirroredButThePackDoes: "{id}: mirrored, but the pack does not mark {type} mirrorable (its text would print backwards)",
+  endsOnWhichDoesNot: "{id}: ends on {value}, which does not exist",
+  runsThrough: "{id} runs through {id2}",
+};
+
+export const SVHTML = {
+  importSystemVerilog: "Import SystemVerilog",
+  alwaysComb: "always_comb",
+  alwaysFf: "always_ff",
+  openSv: "Open .sv…",
+  systemverilogSource: "SystemVerilog source",
+  pasteSystemVerilogHereOrOpen: "Paste SystemVerilog here, or open a .sv file.",
+  download: "Download",
+  notNow: "Not now",
+  cancel: "Cancel",
+  keptInThisBrowserSo: "Kept in this browser so it downloads once. Clearing site data removes it.",
+  import: "Import",
+  replaceTheFigure: "Replace the figure",
+  close: "Close",
+  selectThisLine: "Select this line",
+};
+
+export const TOURHTML = {
+  skipTour: "Skip tour",
+};
+
+export const STARTHTML = {
+  startAFigure: "Start a figure",
+  close: "Close",
+  autosaveStaysInThisBrowser: "Autosave stays in this browser; use Save to take a figure to another computer.",
+  dropAFigureHere: "Drop a figure here",
+  aSavedFigureJsonOr: "A saved figure (.json) or an SVG",
+  chooseFile: "Choose file…",
+  back: "Back",
+};
+
+export const TOOLHTML = {
+  select: "Select",
+  wire: "Wire",
+  port: "Port",
+  label: "Label",
+  solderDot: "Solder dot",
+  connectCrossingWires: "Connect crossing wires",
+  rotate: "Rotate",
+  mirror: "Mirror",
+  mirrorVertically: "Mirror vertically",
+  delete: "Delete",
+  copy: "Copy",
+  paste: "Paste",
+  zoomOut: "Zoom out",
+  zoomIn: "Zoom in",
+  fit: "Fit",
+  snap: "Snap ½",
+  snapPartsToHalfA: "Snap parts to half a module",
+  snap1: "Snap 1",
+  snapPartsToAWhole: "Snap parts to a whole module",
+  new: "New",
+  importSystemVerilog: "Import SystemVerilog",
+  importSystemVerilogPasteOrOpen: "Import SystemVerilog: paste or open a .sv file",
+  openProject: "Open project…",
+  openAProjectZIPWritten: "Open a project ZIP written by Download project",
+  save: "Save",
+  export: "Export",
+  exportTheActiveViewAs: "Export the active view as SVG or PNG, or the circuit as SystemVerilog",
+  previousCycle: "Previous cycle",
+  nextCycle: "Next cycle",
+  cycle: "Cycle",
+  goToCycle: "Go to cycle",
+  typeACycleNumberAnd: "Type a cycle number and press Enter",
+  untitledFigure: "Untitled figure",
+  notSavedYet: "Not saved yet",
+  downloadProject: "Download project",
+  everyFigureAsSVGAnd: "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP",
+};

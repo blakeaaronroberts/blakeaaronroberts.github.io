@@ -9,6 +9,7 @@
 // (each <use> in the pack's SVG is expanded in place, and MathJax's labels are paths already),
 // colours resolved to attributes, and no fonts, links, ids, classes or CSS.
 
+import { fill, EXPORT } from "./strings.js";
 import { boxOf, elementBox, elementSvgBox, fmt, fromSvg, MODULE_CM, STEPS_PER_MODULE, svgTransform, toSvg } from "./geometry.js";
 import { allCorners, levelWireIds, serialize } from "./doc.js";
 import { metadataOf } from "./svgimport.js";
@@ -94,7 +95,7 @@ export function drawing(doc, pack, opts = {}) {
   const resolve = (item, describe, size = em, itemGap = gap, atSvg = null, dirSvg) => {
     if (item.error) { problems.push(`${describe}: ${item.error}`); return null; }
     const ts = typeset.get(item.tex);
-    if (!ts) { pending.push(item.tex); problems.push(`${describe}: not typeset yet`); return null; }
+    if (!ts) { pending.push(item.tex); problems.push(fill(EXPORT.notTypesetYet, { describe })); return null; }
     if (!ts.ok) { problems.push(`${describe}: ${ts.error}`); return null; }
     const dir = dirSvg !== undefined ? dirSvg : item.dir ? [item.dir[0], -item.dir[1]] : null;
     const own = labelStyleOf(doc, item.key), at = atSvg ?? toSvg(item.at);

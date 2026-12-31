@@ -5,6 +5,7 @@
 // Defaults live in the theme files; nothing here holds a colour of its own except what the user picked. A choice is applied
 // as an override of the theme role that colours that level, for whichever canvas (light or dark) is drawn or exported.
 
+import { fill, LEVELCOLOUR } from "./strings.js";
 import { LEVELS } from "./pack.js";
 
 export const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -88,13 +89,13 @@ export function warnings(colours, background) {
   const keys = KEYS.filter((k) => colours[k]);
   for (const k of keys) {
     const c = contrast(colours[k], background);
-    if (c < MIN_CONTRAST) out.push(`Level ${names[k]} has contrast ${c.toFixed(1)}:1 with the background; at least ${MIN_CONTRAST}:1 is needed to see a line.`);
+    if (c < MIN_CONTRAST) out.push(fill(LEVELCOLOUR.levelHasContrast1With, { row: names[k], value: c.toFixed(1), MIN_CONTRAST }));
   }
   for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
     const a = colours[keys[i]], b = colours[keys[j]];
-    if (difference(a, b) < MIN_DIFFERENCE) { out.push(`Levels ${names[keys[i]]} and ${names[keys[j]]} look alike.`); continue; }
+    if (difference(a, b) < MIN_DIFFERENCE) { out.push(fill(LEVELCOLOUR.levelsAndLookAlike, { value: names[keys[i]], value2: names[keys[j]] })); continue; }
     const hard = Object.keys(CVD).filter((v) => difference(a, b, v) < MIN_DIFFERENCE);
-    if (hard.length) out.push(`Levels ${names[keys[i]]} and ${names[keys[j]]} are hard to tell apart with ${hard.join(", ")}.`);
+    if (hard.length) out.push(fill(LEVELCOLOUR.levelsAndAreHardTo, { value: names[keys[i]], value2: names[keys[j]], list: hard.join(", ") }));
   }
   return out;
 }

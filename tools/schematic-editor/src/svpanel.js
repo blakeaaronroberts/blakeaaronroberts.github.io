@@ -2,6 +2,7 @@
 // replace the figure after a confirm (one Undo brings the old figure back). The work is svjob.js's: a Worker, 20 seconds, 200 KB.
 // The panel only builds the dialog and keeps its state; the editor gives it `replace(circuitText)` (an undoable load).
 
+import { fill, SVPANEL, SVHTML } from "./strings.js";
 import { MAX_INPUT_BYTES, candidateTops, endWarmWorker, formatProblem, prepareFiles, runImport } from "../../shared/src/svjob.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { lineRange } from "../../shared/src/svinput.js";
@@ -17,30 +18,30 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
   const build = () => {
     root.insertAdjacentHTML("beforeend", `
       <dialog class="fe-sv-dialog" aria-labelledby="fe-sv-title">
-        <h2 id="fe-sv-title">Import SystemVerilog</h2>
-        <p class="fe-sv-note">The import runs in this browser; nothing is uploaded. Code with <code>always_comb</code> or <code>always_ff</code> loads a synthesis engine (18 MB, once) when you import it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.</p>
+        <h2 id="fe-sv-title">${SVHTML.importSystemVerilog}</h2>
+        <p class="fe-sv-note">The import runs in this browser; nothing is uploaded. Code with <code>${SVHTML.alwaysComb}</code> or <code>${SVHTML.alwaysFf}</code> loads a synthesis engine (18 MB, once) when you import it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.</p>
         <div class="fe-sv-bar">
-          <button type="button" class="${buttonClass} fe-sv-open">Open .sv…</button>
+          <button type="button" class="${buttonClass} fe-sv-open">${SVHTML.openSv}</button>
           <input type="file" class="fe-sv-file" accept=".sv,.v,.svh,.vh,text/plain" multiple hidden>
-          <label class="fe-sv-which-label" hidden>File ${uiSelectHtml({ label: "File", attrs: { "data-sv": "which" } })}</label>
-          <label>Top module ${uiSelectHtml({ label: "Top module", options: [["", "automatic"]], attrs: { "data-sv": "top" } })}</label>
+          <label class="fe-sv-which-label" hidden>File ${uiSelectHtml({ label: SVPANEL.file, attrs: { "data-sv": "which" } })}</label>
+          <label>Top module ${uiSelectHtml({ label: SVPANEL.topModule, options: [["", "automatic"]], attrs: { "data-sv": "top" } })}</label>
         </div>
-        <textarea class="code-entry fe-sv-text" spellcheck="false" rows="14" aria-label="SystemVerilog source" placeholder="Paste SystemVerilog here, or open a .sv file."></textarea>
+        <textarea class="code-entry fe-sv-text" spellcheck="false" rows="14" aria-label="${SVHTML.systemverilogSource}" placeholder="${SVHTML.pasteSystemVerilogHereOrOpen}"></textarea>
         <p class="fe-sv-status" role="status" aria-live="polite"></p>
         <div class="fe-sv-engine" hidden>
-          <progress class="fe-sv-progress" max="1" value="0" aria-label="Synthesis engine download"></progress>
+          <progress class="fe-sv-progress" max="1" value="0" aria-label="${SVPANEL.synthesisEngineDownload}"></progress>
           <span class="fe-sv-engine-text" role="status" aria-live="polite"></span>
-          <button type="button" class="${buttonClass} fe-sv-ask-yes" hidden>Download</button>
-          <button type="button" class="${buttonClass} fe-sv-ask-no" hidden>Not now</button>
-          <button type="button" class="${buttonClass} fe-sv-cancel">Cancel</button>
+          <button type="button" class="${buttonClass} fe-sv-ask-yes" hidden>${SVHTML.download}</button>
+          <button type="button" class="${buttonClass} fe-sv-ask-no" hidden>${SVHTML.notNow}</button>
+          <button type="button" class="${buttonClass} fe-sv-cancel">${SVHTML.cancel}</button>
         </div>
-        <p class="fe-sv-stored" hidden>Kept in this browser so it downloads once. Clearing site data removes it.</p>
+        <p class="fe-sv-stored" hidden>${SVHTML.keptInThisBrowserSo}</p>
         <ol class="fe-sv-problems"></ol>
         <p class="fe-sv-confirm" hidden></p>
         <div class="fe-sv-actions">
-          <button type="button" class="${buttonClass} fe-sv-run">Import</button>
-          <button type="button" class="${buttonClass} fe-sv-replace" hidden>Replace the figure</button>
-          <button type="button" class="${buttonClass} fe-sv-close">Close</button>
+          <button type="button" class="${buttonClass} fe-sv-run">${SVHTML.import}</button>
+          <button type="button" class="${buttonClass} fe-sv-replace" hidden>${SVHTML.replaceTheFigure}</button>
+          <button type="button" class="${buttonClass} fe-sv-close">${SVHTML.close}</button>
         </div>
       </dialog>`);
     dialog = root.querySelector(".fe-sv-dialog");
@@ -79,13 +80,13 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     el.file.value = "";
     if (!chosen.length) return;
     const big = chosen.find((f) => f.size > MAX_INPUT_BYTES);
-    if (big) { say(`${big.name} is too large: ${Math.ceil(big.size / 1024)} KB, and the limit is ${MAX_INPUT_BYTES / 1024} KB in all.`, true); return; }
+    if (big) { say(fill(SVPANEL.isTooLargeKBAnd, { name: big.name, count: Math.ceil(big.size / 1024), MAX_INPUT_BYTES: MAX_INPUT_BYTES / 1024 }), true); return; }
     state.files = await Promise.all(chosen.map(async (f) => ({ name: f.name, text: await f.text() })));
     state.current = 0;
     el.text.value = state.files[0].text;
     listFiles(); invalidate();
     el.problems.innerHTML = "";
-    say(`Opened ${state.files.map((f) => f.name).join(", ")}.`);
+    say(fill(SVPANEL.opened, { list: state.files.map((f) => f.name).join(", ") }));
   }
 
   function showLine(key, line) {
@@ -101,7 +102,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
   function showProblems(problems) {
     el.problems.innerHTML = problems.map((p) => {
       const text = esc(formatProblem(p));
-      return p.file && p.line ? `<li><button type="button" class="fe-sv-problem" data-key="${esc(p.file)}" data-line="${p.line}" data-tip="Select this line">${text}</button></li>` : `<li>${text}</li>`;
+      return p.file && p.line ? `<li><button type="button" class="fe-sv-problem" data-key="${esc(p.file)}" data-line="${p.line}" data-tip="${SVHTML.selectThisLine}">${text}</button></li>` : `<li>${text}</li>`;
     }).join("");
   }
 
@@ -117,13 +118,13 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     if (e.kind === "download") {
       const whole = e.totalAll > 0 && e.doneAll >= e.totalAll;
       el.progress.value = e.totalAll ? e.doneAll / e.totalAll : 0;
-      el.engineText.textContent = whole ? "Preparing the synthesis engine" : `Downloading the synthesis engine, ${mb(e.doneAll)} of ${e.totalAll ? mb(e.totalAll) : "?"} MB (once)`;
+      el.engineText.textContent = whole ? SVPANEL.preparingTheSynthesisEngine : fill(SVPANEL.downloadingTheSynthesisEngineOf, { doneAll: mb(e.doneAll), totalAll: e.totalAll ? mb(e.totalAll) : "?" });
     } else if (e.kind === "cache") {
       el.stored.hidden = false;   // the engine is kept in this browser (F22.1c-3)
-      if (e.state === "hit") { el.progress.removeAttribute("value"); el.engineText.textContent = "Preparing the synthesis engine"; }   // from the cache: nothing downloads
+      if (e.state === "hit") { el.progress.removeAttribute("value"); el.engineText.textContent = SVPANEL.preparingTheSynthesisEngine; }   // from the cache: nothing downloads
     } else if (e.kind === "ready") {
       el.progress.value = 1;
-      el.engineText.textContent = "Synthesising";
+      el.engineText.textContent = SVPANEL.synthesising;
     }
   }
   /** Data Saver: ask before spending 18 MB; otherwise just go on. */
@@ -132,7 +133,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     return new Promise((resolve) => {
       el.engine.hidden = false;
       el.progress.value = 0;
-      el.engineText.textContent = `The synthesis engine is ${Math.round(bytes / 1e6)} MB. Download it now?`;
+      el.engineText.textContent = fill(SVPANEL.theSynthesisEngineIsMB, { e6: Math.round(bytes / 1e6) });
       el.askYes.hidden = el.askNo.hidden = false;
       const answer = (yes) => { el.askYes.hidden = el.askNo.hidden = true; el.askYes.onclick = el.askNo.onclick = null; resolve(yes); };
       el.askYes.onclick = () => answer(true);
@@ -149,7 +150,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     if (prepared.error) { say(prepared.error, true); return; }
     const token = ++state.token;
     el.run.disabled = true;
-    say("Importing…");
+    say(SVPANEL.importing);
     const top = el.top.value || undefined;
     const abort = state.abort = new AbortController();
     const r = await run(prepared.files, { top }, { synthesis: true, signal: abort.signal, onProgress, onAsk });
@@ -161,18 +162,18 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
       const tops = candidateTops(r.problems);
       const cancelled = r.problems.find((p) => p.construct === "cancel");
       const engineProblem = r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message));
-      if (cancelled) say("The import was cancelled.");
-      else if (engineProblem) say(`The synthesis engine could not be loaded (${reasonOf(engineProblem)}). Structural code still imports; code with always_comb or always_ff needs it. Try again.`, true);
-      else if (tops.length) { fillTops(tops, null); say("More than one module could be the top. Choose one, then import again.", true); }
-      else say(`${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}; nothing was imported.`, true);
+      if (cancelled) say(SVPANEL.theImportWasCancelled);
+      else if (engineProblem) say(fill(SVPANEL.theSynthesisEngineCouldNot, { engineProblem: reasonOf(engineProblem) }), true);
+      else if (tops.length) { fillTops(tops, null); say(SVPANEL.moreThanOneModuleCould, true); }
+      else say(fill(SVPANEL.problemNothingWasImported, { count: r.problems.length, count2: r.problems.length === 1 ? "" : "s" }), true);
       return;
     }
     state.result = r.circuit;
     const modules = Object.keys(r.circuit.modules ?? {});
     fillTops([r.circuit.id, ...modules].filter((n, i, a) => n && a.indexOf(n) === i), top ?? null);
     showProblems(r.problems);
-    say(`Imported ${r.circuit.id}: ${r.circuit.elements.length} elements${modules.length ? `, ${modules.length} module${modules.length === 1 ? "" : "s"}` : ""}.`);
-    el.confirm.textContent = "Replace the figure with this circuit? The current figure is replaced; Undo (Ctrl+Z) brings it back.";
+    say(fill(SVPANEL.importedElements, { id: r.circuit.id, count: r.circuit.elements.length, count2: modules.length ? `, ${modules.length} module${modules.length === 1 ? "" : "s"}` : "" }));
+    el.confirm.textContent = SVPANEL.replaceTheFigureWithThis;
     el.confirm.hidden = false;
     el.replace.hidden = false;
   }
@@ -182,7 +183,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
     try {
       replace(JSON.stringify(state.result, null, 2) + "\n");
       dialog.close();
-    } catch (e) { say(`The figure could not be replaced: ${e.message}`, true); }
+    } catch (e) { say(fill(SVPANEL.theFigureCouldNotBe, { message: e.message }), true); }
   }
 
   return {

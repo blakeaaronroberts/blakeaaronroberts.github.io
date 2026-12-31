@@ -12,6 +12,7 @@
 //   resizedWidth(start, dx, dock, width)   the pane's width after an edge drag of dx px (right dock: the grip is on its left edge)
 //   normalizeProps(saved)          SHELL5: { open, width? } for the right-docked properties pane, or null when nothing valid is saved
 //   MIN_STACK                      240: the narrowest the canvas stack stays between the two panes
+import { SHELLUI } from "../../strings.js";
 export const SIDES = ["left", "right"], DOCK_W = 176, DEFAULT_DOCK = "right", DOCK_MIN_W = 120, MIN_STACK = 240;
 
 const goodWidth = (w) => Number.isFinite(w) && w >= DOCK_MIN_W ? Math.round(w) : null;
@@ -54,4 +55,4 @@ export const FLOAT_ICONS = {
   docktop: '<path d="M2.5 3h11v10h-11z"/><path d="M2.5 6.5h11M6.2 5l1.8-1.5L9.8 5"/>',
   dockbottom: '<path d="M2.5 3h11v10h-11z"/><path d="M2.5 9.5h11M6.2 11l1.8 1.5L9.8 11"/>',
 };
-export const DOCK_NAMES = { left: "Dock left", right: "Dock right" };
+export const DOCK_NAMES = { left: SHELLUI.dockLeft, right: SHELLUI.dockRight };
