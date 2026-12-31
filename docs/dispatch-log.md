@@ -1695,3 +1695,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-31 | reviewer-code | review of today merges | SLIDES2 | haiku/low
 2026-12-31 | builder-editor | n/a | n/a | n/a | stopped (agent a4da3f457126ac030)
 2026-12-31 | reviewer-code | n/a | n/a | n/a | stopped (agent a0ee29a1fe366abea)
+2026-12-31 | builder-slides | review fixes 1,3,4,6,7 | SLIDES2 S2h | sonnet/low
+2026-12-31 | builder-editor | review fixes 2,5 | SLIDES2 S2i | sonnet/low
+2026-12-31 | builder-slides | n/a | n/a | n/a | stopped (agent aa0143323ee502e2f)
