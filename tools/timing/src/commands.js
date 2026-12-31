@@ -8,6 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
+import { STRINGS as STR, fill as tpl } from "./strings.js";
 import { addSignal, MAX_STEPS, nextLetter, stepLimit, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
@@ -75,10 +76,10 @@ export function intentForPointer(hit, { button = 0, detail = 1 } = {}) {
 }
 
 const lanesOf = (v) => (Array.isArray(v?.signal) ? v.signal : []);
-const nameOf = (v, i) => lanesOf(v)[i]?.name || `lane ${i + 1}`;
+const nameOf = (v, i) => lanesOf(v)[i]?.name || tpl(STR.laneN, { n: i + 1 });
 const spacer = (s) => !!s && !s.name && !s.wave;
-const steps = (k) => `${k} step${k === 1 ? "" : "s"}`;
-export const LIMIT = `${MAX_STEPS} steps at most.`;
+const steps = (k) => tpl(k === 1 ? STR.kStep : STR.kSteps, { k });
+export const LIMIT = tpl(STR.nStepsAtMost, { n: MAX_STEPS });
 const fmt = (x) => String(Math.round(x * 100) / 100);
 
 /** The next value for an intent, and a status line ("" when nothing changed). Intents that edit nothing return the value as it was. */
@@ -89,68 +90,68 @@ export function apply(value, intent) {
     case "cycle": {
       if (!sig) return { value, status: "" };
       const next = clickLevel(value, i.lane, i.step);
-      return done(paintRange(value, i.lane, i.step, i.step, next), `Set ${name} to ${LABEL[next] ?? next} at step ${i.step + 1}.`);
+      return done(paintRange(value, i.lane, i.step, i.step, next), tpl(STR.setNameToLevelAt, { name, level: LABEL[next] ?? next, step: i.step + 1 }));
     }
     case "set":
-      return done(paintRange(value, i.lane, i.step, i.step, i.value, i.label), `Set ${name} to ${LABEL[i.value] ?? i.value} at step ${i.step + 1}.`);
+      return done(paintRange(value, i.lane, i.step, i.step, i.value, i.label), tpl(STR.setNameToLevelAt, { name, level: LABEL[i.value] ?? i.value, step: i.step + 1 }));
     case "paint": {
       const a = Math.min(i.from, i.to), b = Math.max(i.from, i.to);
-      return done(paintRange(value, i.lane, a, b, i.value, i.label), `Painted ${name} ${DESCRIBE[i.value] ?? i.value} over steps ${a + 1} to ${b + 1}.`);
+      return done(paintRange(value, i.lane, a, b, i.value, i.label), tpl(STR.paintedNameLevelOverSteps, { name, level: DESCRIBE[i.value] ?? i.value, from: a + 1, to: b + 1 }));
     }
     case "move": {
       const lim = sig && transitionLimits(sig, i.step);
       if (!lim) return { value, status: "" };
       const to = Math.max(lim.min, Math.min(lim.max, Math.round(i.to ?? i.step + (i.by ?? 0))));
-      return done(moveTransition(value, i.lane, i.step, to), `Moved the change on ${name} to step ${to + 1}.`);
+      return done(moveTransition(value, i.lane, i.step, to), tpl(STR.movedTheChangeOnName, { name, step: to + 1 }));
     }
-    case "insert": { const k = i.count ?? 1; const next = insertSteps(value, i.at, k), added = charCount(next) - charCount(value); return next === value && k > 0 ? { value, status: LIMIT } : done(next, `Added ${steps(added)} at step ${i.at + 1}.`); }
+    case "insert": { const k = i.count ?? 1; const next = insertSteps(value, i.at, k), added = charCount(next) - charCount(value); return next === value && k > 0 ? { value, status: LIMIT } : done(next, tpl(STR.addedCountAtStepStep, { count: steps(added), step: i.at + 1 })); }
     case "delete": {
       const next = deleteSteps(value, i.at, i.count ?? 1), k = charCount(value) - charCount(next);
-      return done(next, `Removed ${steps(k)} at step ${i.at + 1}.`);
+      return done(next, tpl(STR.removedCountAtStepStep, { count: steps(k), step: i.at + 1 }));
     }
     case "rename": {
       const next = renameSignal(value, i.lane, i.name), wanted = String(i.name ?? "").trim();
-      if (next === value && sig && wanted && wanted !== sig.name) return { value, status: `${wanted} is already a signal name.` };
-      return done(next, `Renamed ${name} to ${wanted || "nothing"}.`);
+      if (next === value && sig && wanted && wanted !== sig.name) return { value, status: tpl(STR.nameIsAlreadyASignal, { name: wanted }) };
+      return done(next, tpl(STR.renamedNameToWanted, { name, wanted: wanted || STR.nothing }));
     }
     case "label": {
       const start = sig ? segmentAt(sig, i.step).start : -1;
-      return done(setDataLabel(value, i.lane, i.step, i.label), `Labelled the value on ${name} at step ${start + 1}.`);
+      return done(setDataLabel(value, i.lane, i.step, i.label), tpl(STR.labelledTheValueOnName, { name, step: start + 1 }));
     }
     case "connect": {
       const next = connect(value, i.from, i.to, { op: i.shape, label: i.label });
-      if (next === value && nextLetter(value) === null) return { value, status: "No node letters left (52 in use)." };
-      return done(next, `Added an arrow from ${nameOf(value, i.from?.lane)} to ${nameOf(value, i.to?.lane)}.`);
+      if (next === value && nextLetter(value) === null) return { value, status: STR.noNodeLettersLeft52 };
+      return done(next, tpl(STR.addedAnArrowFromFrom, { from: nameOf(value, i.from?.lane), to: nameOf(value, i.to?.lane) }));
     }
     case "reorder": {   // by: one place (Alt+Up, Alt+Down); to: the place a grip drag dropped it
       const j = Number.isInteger(i.to) ? i.to : i.lane + (i.by ?? 0);
-      return done(moveLane(value, i.lane, j), `Moved ${spacer(sig) ? "the spacer" : name} ${j < i.lane ? "up" : "down"}.`);
+      return done(moveLane(value, i.lane, j), tpl(STR.movedNameDirection, { name: spacer(sig) ? STR.theSpacer : name, direction: j < i.lane ? STR.up : STR.down }));
     }
     case "add": {   // the + Signal menu: one node, or every node (all)
       const names = [...new Set((i.names ?? []).map((x) => String(x ?? "").trim()).filter(Boolean))];
       const fresh = names.filter((x) => !lanesOf(value).some((s) => s?.name === x));
-      if (!fresh.length) return { value, status: names.length === 1 && !i.all ? `${names[0]} is already a signal.` : "" };
+      if (!fresh.length) return { value, status: names.length === 1 && !i.all ? tpl(STR.nameIsAlreadyASignal2, { name: names[0] }) : "" };
       const next = fresh.reduce((v, x) => addSignal(v, x, { clock: CLOCK_NAME.test(x), calculated: !!i.driven?.includes(x) }), value);   // driven: nets the circuit drives
-      return { value: next, status: i.all ? "Added every node." : `Added ${fresh.join(", ")}.` };
+      return { value: next, status: i.all ? STR.addedEveryNode : tpl(STR.addedNames, { names: fresh.join(", ") }) };
     }
     case "add-spacer":
-      return { value: addSpacer(value), status: "Added a spacer." };
+      return { value: addSpacer(value), status: STR.addedASpacer };
     case "plain": {   // TM4: a lane written with WaveDrom's <...> syntax, rewritten as period 0.5 (it draws the same)
       const sub = sig && subCycleOf(sig.wave, sig.period);
       if (!sub) return { value, status: "" };
-      if (sub.unsupported) return { value, status: `${name} cannot be converted: its period is not a whole number of half steps.` };
-      return { value: expandSubCycle(value, i.lane), status: `${name} is now plain: period 0.5, one character per half step.` };
+      if (sub.unsupported) return { value, status: tpl(STR.nameCannotBeConvertedIts, { name }) };
+      return { value: expandSubCycle(value, i.lane), status: tpl(STR.nameIsNowPlainPeriod, { name }) };
     }
     case "remove":
       if (!lanesOf(value)[i.lane]) return { value, status: "" };
-      return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
+      return { value: removeSignal(value, i.lane), status: spacer(sig) ? STR.removedTheSpacer : tpl(STR.removedName, { name }) };
     case "steps": {   // the end handle: the diagram has this many steps
       const n = stepCount(value), want = Math.round(Number(i.count) || n), c = Math.max(1, Math.min(stepLimit(value), want));
       if (c === n) return { value, status: want > n ? LIMIT : "" };
       // BUG1: the same operation as the Edit view's Steps buttons (setSteps), so the two can never disagree.
       const next = setSteps(value, c);
       if (!("steps" in (value.config ?? {}))) { delete next.config.steps; if (!Object.keys(next.config).length) delete next.config; }
-      return { value: next, status: c > n ? `Added ${steps(c - n)} at step ${n + 1}.` : `Removed ${steps(n - c)} at step ${c + 1}.` };
+      return { value: next, status: c > n ? tpl(STR.addedCountAtStepStep, { count: steps(c - n), step: n + 1 }) : tpl(STR.removedCountAtStepStep, { count: steps(n - c), step: c + 1 }) };
     }
     case "edge": case "edge-remove":
       return edit(value, i);
@@ -160,7 +161,7 @@ export function apply(value, intent) {
       if (!sig) return { value, status: "" };
       const d = Math.round(((Number(sig.delay) || 0) + (i.by ?? 0)) * 20) / 20;
       if (d === (Number(sig.delay) || 0)) return { value, status: "" };
-      return { value: setDelay(value, i.lane, d), status: `Delay of ${name}: ${fmt(d)} steps.` };
+      return { value: setDelay(value, i.lane, d), status: tpl(STR.delayOfNameValueSteps, { name, value: fmt(d) }) };
     }
     default:
       return { value, status: "" };   // focus, select, menu, cancel and the *-start intents are the canvas's own
@@ -227,7 +228,7 @@ export function edgeEnds(value, index) {
 }
 const endNames = (value, index) => {
   const ends = edgeEnds(value, index);
-  return ends ? `${nameOf(value, ends.from.lane)} to ${nameOf(value, ends.to.lane)}` : "?";
+  return ends ? tpl(STR.fromToTo, { from: nameOf(value, ends.from.lane), to: nameOf(value, ends.to.lane) }) : "?";
 };
 
 /** The arrow strip's list: "1: D to Q". */
@@ -245,14 +246,14 @@ function edit(value, i) {
   const same = { value, status: "" }, e = edgesOf(value)[i.edge];
   if (!e) return same;
   const ends = endNames(value, i.edge);
-  if (i.op === "edge-remove") return { value: removeEdge(value, i.edge), status: `Removed the arrow from ${ends}.` };
+  if (i.op === "edge-remove") return { value: removeEdge(value, i.edge), status: tpl(STR.removedTheArrowFromEnds, { ends }) };
   if (i.shape !== undefined) {
     const shape = EDGE_OPS.find(([op]) => op === i.shape);
-    return shape && shape[0] !== e.op ? { value: setEdge(value, i.edge, { op: shape[0] }), status: `Arrow from ${ends}: ${shape[1]}.` } : same;
+    return shape && shape[0] !== e.op ? { value: setEdge(value, i.edge, { op: shape[0] }), status: tpl(STR.arrowFromEndsShape, { ends, shape: shape[1] }) } : same;
   }
   const text = String(i.label ?? "").trim();
   if (text === e.label) return same;
-  return { value: setEdge(value, i.edge, { label: text }), status: text ? `Labelled the arrow from ${ends}.` : `Cleared the label of the arrow from ${ends}.` };
+  return { value: setEdge(value, i.edge, { label: text }), status: text ? tpl(STR.labelledTheArrowFromEnds, { ends }) : tpl(STR.clearedTheLabelOfThe, { ends }) };
 }
 
 /** One lane option from the context strip: clock, period, phase, group, delay, hidden (the wave) or hideName. */
@@ -261,18 +262,18 @@ function prop(value, i, sig, name) {
   if (!sig || spacer(sig)) return same;
   if (i.key === "clock") {
     const on = !!i.value;
-    return on === isClock(sig) ? same : { value: setClock(value, i.lane, on), status: on ? `Made ${name} a clock.` : `Made ${name} a plain signal.` };
+    return on === isClock(sig) ? same : { value: setClock(value, i.lane, on), status: on ? tpl(STR.madeNameAClock, { name }) : tpl(STR.madeNameAPlainSignal, { name }) };
   }
   if (!["period", "phase", "group", "delay", "hidden", "hideName"].includes(i.key)) return same;
   const next = setProp(value, i.lane, i.key, i.value), now = lanesOf(next)[i.lane][i.key];
   if (now === sig[i.key]) return same;
   const status = {
-    period: () => `Period of ${name}: ${fmt(now ?? 1)}.`,
-    phase: () => `Phase of ${name}: ${fmt(now ?? 0)}.`,
-    delay: () => `Delay of ${name}: ${fmt(now ?? 0)} steps.`,
-    group: () => `Group of ${name}: ${now ?? "none"}.`,
-    hidden: () => `${now ? "Hid" : "Showed"} the wave of ${name}.`,
-    hideName: () => `${now ? "Hid" : "Showed"} the name of ${name}.`,
+    period: () => tpl(STR.periodOfNameValue, { name, value: fmt(now ?? 1) }),
+    phase: () => tpl(STR.phaseOfNameValue, { name, value: fmt(now ?? 0) }),
+    delay: () => tpl(STR.delayOfNameValueSteps, { name, value: fmt(now ?? 0) }),
+    group: () => tpl(STR.groupOfNameValue, { name, value: now ?? STR.none }),
+    hidden: () => tpl(now ? STR.hidTheWaveOfName : STR.showedTheWaveOfName, { name }),
+    hideName: () => tpl(now ? STR.hidTheNameOfName : STR.showedTheNameOfName, { name }),
   }[i.key]();
   return { value: next, status };
 }
@@ -338,7 +339,7 @@ export function laneOptions(value, lane) {
 }
 
 /** The strip's list of lanes: "1: D", "2: spacer". */
-export const laneChoices = (value) => lanesOf(value).map((s, lane) => ({ lane, label: `${lane + 1}: ${spacer(s) ? "spacer" : s?.name || `lane ${lane + 1}`}` }));
+export const laneChoices = (value) => lanesOf(value).map((s, lane) => ({ lane, label: `${lane + 1}: ${spacer(s) ? "spacer" : s?.name || tpl(STR.laneN, { n: lane + 1 })}` }));
 
 /** The + Signal menu: the circuit's node names once each, marked when the diagram already has them. */
 export function signalMenu(value, names) {
@@ -423,15 +424,15 @@ export function cellName(value, lane, step) {
   const sig = lanesOf(value)[lane];
   if (!sig) return "";
   const seg = segmentAt(sig, step), ch = seg.ch === "2" ? "=" : seg.ch;
-  return `${nameOf(value, lane)}, step ${step + 1}, ${DESCRIBE[ch] ?? ch}${seg.label ? ` ${seg.label}` : ""}${seg.held ? ", held" : ""}`;
+  return `${tpl(STR.nameStepStepLevel, { name: nameOf(value, lane), step: step + 1, level: DESCRIBE[ch] ?? ch })}${seg.label ? ` ${seg.label}` : ""}${seg.held ? STR.held : ""}`;
 }
 
 /** apply() with the history: undo and redo, and one entry for an intent that changed the value. */
 export function perform(history, value, intent, link = null, linked = null) {
   // FX3: `linked` (shared/src/history.js linkHistory) also undoes or redoes the circuit when the step was a lane rename that renamed a net label.
   const stack = linked ?? history;
-  if (intent?.op === "undo") { const prev = stack.undo(value); return prev === null ? { value, status: "Nothing to undo." } : { value: prev, status: "Undid the last change." }; }
-  if (intent?.op === "redo") { const next = stack.redo(value); return next === null ? { value, status: "Nothing to redo." } : { value: next, status: "Redid the change." }; }
+  if (intent?.op === "undo") { const prev = stack.undo(value); return prev === null ? { value, status: STR.nothingToUndo } : { value: prev, status: STR.undidTheLastChange }; }
+  if (intent?.op === "redo") { const next = stack.redo(value); return next === null ? { value, status: STR.nothingToRedo } : { value: next, status: STR.redidTheChange }; }
   const r = apply(value, intent);
   let viaCircuit = false;
   // FX2: a lane that is a circuit node is renamed through the circuit (its net label), so the name stays one name; if the circuit refuses, nothing changes.

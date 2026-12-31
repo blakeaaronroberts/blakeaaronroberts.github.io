@@ -1,6 +1,7 @@
 // The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Workbench
 // (F18). Three swappable views: Edit, a step editor that exposes every WaveDrom feature without typing source; Diagram,
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
+import { STRINGS as STR, fill as tpl } from "./strings.js";
 import { floatTimingFields } from "./floatfields.js";
 import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
@@ -63,7 +64,7 @@ export function mount(root, {
   if (!siteLinks) cutLinks(root);
   if (!siteLinks) for (const b of [...root.querySelectorAll("[data-do=fit-slide]"), ...(controlsRoot?.querySelectorAll("[data-do=fit-slide]") ?? [])]) (b.closest("details:not(.td-side-size, .td-side-look)") ?? b).remove();
   page?.mountRail();
-  const project = docked ? null : attachProjectName(root.querySelector(".fe-toolbar"), "Timing Diagram");
+  const project = docked ? null : attachProjectName(root.querySelector(".fe-toolbar"), STR.timingDiagram);
   const stem = () => project?.stem() ?? "timing-diagram";
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
   if (viewTabsRoot) viewTabsRoot.innerHTML = viewTabs(B);
@@ -137,7 +138,7 @@ export function mount(root, {
   const figureRole = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
   const dataDefaults = (dark) => dataRoles(dark).map(figureRole);
   const pickerColour = (colour) => pickerValue(colour, figureRole("ink"));
-  function fitToView() { custom = false; render(); say("Diagram fitted to the viewer."); }
+  function fitToView() { custom = false; render(); say(STR.diagramFittedToTheViewer); }
   const nodesMarkup = (nodes) => nodes.map((node) => `<${node.tag}${node.attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("")}>${nodesMarkup(node.children)}</${node.tag}>`).join("");
   const inlineMath = (text) => {
     const parsed = betaFeatures ? nameTypesets.get(text) : null;
@@ -201,10 +202,10 @@ export function mount(root, {
     const quiet = o?.quiet === true;
     if (!quiet) status.removeAttribute("data-error");
     for (const step of editing ? [drawDiagram, renderBrushes, renderEdges, renderBands, renderChips] : [drawDiagram, renderBands, renderChips]) {
-      try { step(); } catch (e) { console.error(e); say(`Could not redraw (${e.message}).`, true); }
+      try { step(); } catch (e) { console.error(e); say(tpl(STR.couldNotRedrawMessage, { message: e.message }), true); }
     }
     const n = value.signal.filter((s) => s.name || s.wave).length;
-    if (!quiet && !status.hasAttribute("data-error")) say(n ? `${n} signal${n === 1 ? "" : "s"}, ${stepCount(value)} steps.` : "Empty: add a node from the circuit to start.");
+    if (!quiet && !status.hasAttribute("data-error")) say(n ? tpl(n === 1 ? STR.nSignalStepsSteps : STR.nSignalsStepsSteps, { n, steps: stepCount(value) }) : STR.emptyAddANodeFrom);
   }
   /** The free space in the view window for the drawing. */
   function viewRoom() {
@@ -271,7 +272,7 @@ export function mount(root, {
       if (k < 1) drawn = drawResult(darkNow, false, imageScaleOf(value) * k);
     }
     geometry = drawn?.geometry ?? null;
-    (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">${editing ? "No signals yet: add a node in the Edit view." : "No signals yet: use + Signal to add one."}</p>`;
+    (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">${editing ? STR.noSignalsYetAddA : STR.noSignalsYetUseAdd}</p>`;
     if (betaFeatures && geometry) {   // the layout size, before Image size
       wIn.value = String(Math.round(geometry.width * 100) / 100);
       hIn.value = String(Math.round(geometry.height * 100) / 100);
@@ -293,10 +294,10 @@ export function mount(root, {
         nameTypesets.set(name, parsed);
         if (!parsed.ok) failures.push(parsed.error ? `${name}: ${parsed.error}` : name);
       }
-      if (failures.length) say(`Some timing labels remain plain text: ${failures.join(", ")}.`, true);
+      if (failures.length) say(tpl(STR.someTimingLabelsRemainPlain, { names: failures.join(", ") }), true);
     } catch (e) {
       for (const name of pending) nameTypesets.set(name, { ok: false });
-      say(`Could not typeset signal names: ${e.message}`, true);
+      say(tpl(STR.couldNotTypesetSignalNames, { message: e.message }), true);
     } finally {
       nameTypesetting = false;
       drawDiagram();
@@ -317,20 +318,20 @@ export function mount(root, {
   life.on(root, "click", (e) => {
     const t = e.target.closest("[data-sub-tab]");
     if (t) showSub(t.dataset.subTab);
-    if (e.target.closest("[data-do=place-nodes]")) { brush = "node"; renderBrushes(); showSub("signals"); say("Click a step on one signal, then a step on another: each gets a letter."); }
+    if (e.target.closest("[data-do=place-nodes]")) { brush = "node"; renderBrushes(); showSub("signals"); say(STR.clickAStepOnOne); }
     const p = e.target.closest("[data-slant]");
     if (p) commit(setSlant(value, p.dataset.slant));
   });
   const BRUSH_GROUPS = [
-    ["Levels", ["0", "1", "x", "z"]], ["Sharp and weak", ["h", "l", "u", "d"]], ["Data", ["=", "3", "4", "5", "6", "7", "8", "9"]],
-    ["Clocks", ["p", "n", "P", "N"]], ["Marks", ["|", "."]],
+    [STR.levels, ["0", "1", "x", "z"]], [STR.sharpAndWeak, ["h", "l", "u", "d"]], [STR.data, ["=", "3", "4", "5", "6", "7", "8", "9"]],
+    [STR.clocks, ["p", "n", "P", "N"]], [STR.marks, ["|", "."]],
   ];
   function renderBrushes() {
     const title = Object.fromEntries(WAVE);
     const b = (v, label, t) => `<button type="button" class="td-brush v-${v === "=" ? "data" : v === "|" ? "gap" : v === "." ? "hold" : v}" data-brush="${esc(v)}" aria-pressed="${brush === v}" data-tip="${esc(t)}">${esc(label)}</button>`;
-    brushes.innerHTML = `<div class="td-bgroup"><span class="label-mono">Click does</span>${b("cycle", "Cycle", "Each click steps through 0, 1, X, Z, data")}</div>` +
+    brushes.innerHTML = `<div class="td-bgroup"><span class="label-mono">${STR.clickDoes}</span>${b("cycle", STR.cycle, STR.eachClickStepsThrough0)}</div>` +
       BRUSH_GROUPS.map(([name, vs]) => `<div class="td-bgroup"><span class="label-mono">${name}</span>${vs.map((v) => b(v, LABEL[v] ?? v, title[v] ?? v)).join("")}</div>`).join("") +
-      `<div class="td-bgroup"><span class="label-mono">Arrows</span>${b("node", "• node", "Put a letter on a step so an arrow can join it to another")}</div>`;
+      `<div class="td-bgroup"><span class="label-mono">${STR.arrows}</span>${b("node", STR.node, STR.putALetterOnA)}</div>`;
   }
   brushes.addEventListener("click", (e) => { const t = e.target.closest("[data-brush]"); if (t) { brush = t.dataset.brush; renderBrushes(); } });
 
@@ -345,9 +346,9 @@ export function mount(root, {
   function renderEdges() {
     if (edgesEl.contains(document.activeElement) && document.activeElement.matches("input")) return;
     const letters = nodeLetters(value), es = edgesOf(value);
-    const pick = (v, f) => uiSelectHtml({ label: f === "from" ? "From node" : "To node", options: [...letters, ...(v && !letters.includes(v) ? [v] : [])].map((l) => [l, l]), value: v, attrs: { "data-edge-f": f } });
-    edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">Arrows between nodes</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ' disabled data-tip="Put two nodes on steps first (the • node brush)"' : ""}>+ Arrow</button></div>` +
-      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" data-float="Label" value="${esc(e.label)}"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" data-tip="Remove arrow">${iconSvg("close")}</button></div>`).join("");
+    const pick = (v, f) => uiSelectHtml({ label: f === "from" ? STR.fromNode : STR.toNode, options: [...letters, ...(v && !letters.includes(v) ? [v] : [])].map((l) => [l, l]), value: v, attrs: { "data-edge-f": f } });
+    edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">${STR.arrowsBetweenNodes}</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ` disabled data-tip="${STR.putTwoNodesOnSteps}"` : ""}>${STR.addArrow}</button></div>` +
+      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: STR.arrowShape, options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" data-float="${STR.label}" value="${esc(e.label)}"><button type="button" class="td-mini" data-edge-del aria-label="${STR.removeArrow}" data-tip="${STR.removeArrow}">${iconSvg("close")}</button></div>`).join("");
     hydrateSelects(edgesEl, document); floatTimingFields(edgesEl);
   }
   edgesEl.addEventListener("change", (e) => { const i = Number(e.target.closest("[data-e]")?.dataset.e), f = e.target.dataset.edgeF; if (f) commit(setEdge(value, i, { [f]: f === "label" ? e.target.value.trim() : e.target.value })); });
@@ -397,12 +398,12 @@ export function mount(root, {
 
   listen("click", (e) => {
     const act = e.target.closest("[data-do]")?.dataset.do;
-    if (act === "reset-look-colours") commit(resetTimingColours(value), "Restored theme colours.");
+    if (act === "reset-look-colours") commit(resetTimingColours(value), STR.restoredThemeColours);
     if (act === "reset-look") {
       custom = false; lockedAspectRatio = null;
       if (aspectLockIn) aspectLockIn.checked = false;
-      const changed = commit(resetTimingLook(value), "Restored the timing look to defaults.");
-      if (!changed) { render(); say("Restored the timing look to defaults."); }
+      const changed = commit(resetTimingLook(value), STR.restoredTheTimingLookTo);
+      if (!changed) { render(); say(STR.restoredTheTimingLookTo); }
     }
     if (act === "steps-") commit(setSteps(value, stepCount(value) - 1));
     if (act === "steps+") { const next = setSteps(value, stepCount(value) + 1); if (next === value || stepCount(next) === stepCount(value)) say(LIMIT); else commit(next); }
@@ -414,49 +415,49 @@ export function mount(root, {
     if (act === "fit") fitToView();
     if (act === "export") exportSvg();
     if (act === "new" && (docked || !siteLinks)) {   // TM5 (D3): in the Workbench New is one Undo step; the host owns the figure, so only the diagram empties
-      if (!window.confirm("Start over? This empties the diagram. Undo brings it back.")) return;
+      if (!window.confirm(STR.startOverThisEmptiesThe)) return;
       custom = false;
-      commit(empty(), "New: the diagram is empty. Undo brings it back.");
+      commit(empty(), STR.newTheDiagramIsEmpty);
       return;
     }
     if (act === "open-trace") traceFile?.click();
     if (act === "new") {   // the page's New also clears the figure the Workbench keeps in this browser
-      if (!window.confirm("Start over? This clears the diagram and the figure in the Workbench.")) return;
+      if (!window.confirm(STR.startOverThisClearsThe)) return;
       clear();
       try { localStorage.removeItem(editorKey); } catch { /* storage unavailable */ }
-      nodes = []; renderChips(); say("New: the diagram and the figure are cleared.");
+      nodes = []; renderChips(); say(STR.newTheDiagramAndThe);
     }
-    if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name), calculated: nd.driven }); commit(v, "Added every node."); }
-    if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
-    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); (docked ? commit : load)(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
-    if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
+    if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name), calculated: nd.driven }); commit(v, STR.addedEveryNode); }
+    if (act === "add-custom") { const name = window.prompt(STR.nameOfTheSignal); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
+    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); (docked ? commit : load)(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), STR.usingTheSourceTheLook); showView(editing ? "edit" : "diagram"); }
+    if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say(STR.sourceEditorClearedTheDiagram); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
-    if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), `${stem()}.json`); say(`Saved WaveDrom source as ${stem()}.json.`); }
-    if (act === "src-copy") { navigator.clipboard?.writeText(srcText.value).then(() => say("Copied the WaveDrom source."), () => say("The browser would not copy; select the text and copy it.", true)); }
+    if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), `${stem()}.json`); say(tpl(STR.savedWavedromSourceAsFile, { file: stem() })); }
+    if (act === "src-copy") { navigator.clipboard?.writeText(srcText.value).then(() => say(STR.copiedTheWavedromSource), () => say(STR.theBrowserWouldNotCopy, true)); }
   });
   const traceFile = $(".td-trace-file");
   traceFile?.addEventListener("change", async (e) => {   // TM5.7: a trace/0.1 file, drawn as one Undo step; a bad file changes nothing
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5e6) return say("That trace file is too large (maximum 5 MB).", true);
+    if (file.size > 5e6) return say(STR.thatTraceFileIsToo, true);
     try {
       const next = fromTrace(JSON.parse(await file.text()));
-      commit(next, `Opened ${file.name} as a diagram. Undo brings the last one back.`);
-    } catch (error) { say(error instanceof SyntaxError ? `Could not read the trace: ${error.message}` : error.message, true); }
+      commit(next, tpl(STR.openedFileAsADiagram, { file: file.name }));
+    } catch (error) { say(error instanceof SyntaxError ? tpl(STR.couldNotReadTheTrace, { message: error.message }) : error.message, true); }
   });
   srcFile?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 5e6) return say("That source file is too large (maximum 5 MB).", true);
+    if (file.size > 5e6) return say(STR.thatSourceFileIsToo, true);
     try {
       const text = await file.text();
       srcText.value = text;
       syncSourceLines();
       const parsed = parseSource(text);
-      say(parsed.ok ? `Loaded ${file.name}. Review it, then choose Use this source.` : `Loaded ${file.name}, but it needs correction: ${parsed.error}`, !parsed.ok);
-    } catch (error) { say(`Could not read ${file.name}: ${error.message}`, true); }
+      say(parsed.ok ? tpl(STR.loadedFileReviewItThen, { file: file.name }) : tpl(STR.loadedFileButItNeeds, { file: file.name, error: parsed.error }), !parsed.ok);
+    } catch (error) { say(tpl(STR.couldNotReadFileMessage, { file: file.name, message: error.message }), true); }
   });
   for (const [i, other] of [[wIn, hIn], [hIn, wIn]]) i.addEventListener("input", () => {
     custom = true;
@@ -479,7 +480,7 @@ export function mount(root, {
       chips.innerHTML = nodes.length ? nodes.map((nd) => {
         const label = betaFeatures && texSignalName ? `\\(${esc(texSignalName(nd.name))}\\)` : esc(nd.name);
         return `<button type="button" class="td-chip" data-node="${esc(nd.name)}">${label}</button>`;
-      }).join("") : `<span class="fe-hint">No circuit yet: draw one in the Workbench, or open a circuit file.</span>`;
+      }).join("") : `<span class="fe-hint">${STR.noCircuitYetDrawOne}</span>`;
       if (nodes.length && betaFeatures && texSignalName && typesetSignalNames) {
         const run = ++chipTypesetRun;
         typesetSignalNames(nodes.map((nd) => nd.name)).then(() => {
@@ -489,7 +490,7 @@ export function mount(root, {
         }).catch((error) => {
           if (run !== chipTypesetRun) return;
           for (const button of chips.querySelectorAll("[data-node]")) button.textContent = button.dataset.node;
-          say(`Could not typeset node buttons: ${error.message}`, true);
+          say(tpl(STR.couldNotTypesetNodeButtons, { message: error.message }), true);
         });
       }
     }
@@ -500,9 +501,9 @@ export function mount(root, {
       button.disabled = active;
     }
     const bad = nodes.length ? unknownNames(value.signal.map((s) => s.name).filter(Boolean), nodes) : [];
-    if (flag) flag.textContent = bad.length ? `Not in the circuit: ${bad.join(", ")}` : "";
+    if (flag) flag.textContent = bad.length ? tpl(STR.notInTheCircuitNames, { names: bad.join(", ") }) : "";
   }
-  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node), calculated: nodes.some((nd) => nd.driven && nd.name === b.dataset.node) }), `Added ${b.dataset.node}.`); });
+  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node), calculated: nodes.some((nd) => nd.driven && nd.name === b.dataset.node) }), tpl(STR.addedName, { name: b.dataset.node })); });
   /** The editor hands over its circuit: node names for the buttons and its frames for the Cycle list. */
   function setCircuit(text) {
     const res = nodesOf(text, { mergeConnected: mergeConnectedNodes, allowTexNames: allowTexSignalNames });
@@ -516,9 +517,9 @@ export function mount(root, {
   $("[data-do=open]").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
-    if (f.size > 5e6) return say("That file is too large to be a circuit.", true);
+    if (f.size > 5e6) return say(STR.thatFileIsTooLarge, true);
     setCircuit(await f.text());
-    say(`Nodes from ${f.name}.`);
+    say(tpl(STR.nodesFromFile, { file: f.name }));
   });
 
   // ---- exports ----
@@ -530,9 +531,9 @@ export function mount(root, {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   function exportSvg() {
-    if (!value.signal.length) return say("Nothing to export yet.", true);
+    if (!value.signal.length) return say(STR.nothingToExportYet, true);
     save(new Blob([svgText()], { type: "image/svg+xml" }), `${stem()}.svg`);
-    say(`Exported ${stem()}.svg (live text, not outlined; width and height as shown).`);
+    say(tpl(STR.exportedFileSvgLiveText, { file: stem() }));
   }
   // PNG at 300 dpi: the SVG's px are 96 dpi, so every px becomes 300/96 pixels.
   const DPI_SCALE = 300 / 96, MAX_PX = 16000;
@@ -548,9 +549,9 @@ export function mount(root, {
     return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("could not make the PNG"))), "image/png"));
   }
   async function exportFrame(index, format, filename) {
-    if (!value.signal.length) throw new Error("Nothing to export yet.");
-    if (!Number.isInteger(index) || index < -1) throw new Error("Choose a valid timing cycle.");
-    if (format !== "svg" && format !== "png") throw new Error("Choose SVG or PNG.");
+    if (!value.signal.length) throw new Error(STR.nothingToExportYet);
+    if (!Number.isInteger(index) || index < -1) throw new Error(STR.chooseAValidTimingCycle);
+    if (format !== "svg" && format !== "png") throw new Error(STR.chooseSvgOrPng);
     const previous = frame;
     frame = index;
     let xml;
@@ -560,8 +561,8 @@ export function mount(root, {
   }
   life.on(root, "click", async (e) => {
     if (!e.target.closest("[data-do=export-png]")) return;
-    if (!value.signal.length) return say("Nothing to export yet.", true);
-    try { save(await pngBlob(svgText()), `${stem()}.png`); say(`Exported ${stem()}.png at 300 dpi.`); } catch (err) { say(err.message, true); }
+    if (!value.signal.length) return say(STR.nothingToExportYet, true);
+    try { save(await pngBlob(svgText()), `${stem()}.png`); say(tpl(STR.exportedFilePngAt300, { file: stem() })); } catch (err) { say(err.message, true); }
   });
 
   // ---- frames from the editor: the marked step, and one diagram per frame ----
@@ -589,15 +590,15 @@ export function mount(root, {
       await new Promise((r) => setTimeout(r, 200));
     }
     frame = keep; frameSel.value = String(keep); render();
-    say(`Exported ${frameNames.length} diagrams, each with its step marked (${stem()}-01 to ${String(frameNames.length).padStart(2, "0")}).`);
+    say(tpl(STR.exportedNDiagramsEachWith, { n: frameNames.length, file: stem(), last: String(frameNames.length).padStart(2, "0") }));
   });
 
   // T2.3: one SVG and one PNG per step (frames, when the editor has them, add the frame name); refused while labels are untypeset
   life.on(root, "click", async (e) => {
     if (!e.target.closest("[data-do=steps-export]")) return;
-    if (!value.signal.length) return say("Nothing to export yet.", true);
+    if (!value.signal.length) return say(STR.nothingToExportYet, true);
     const wait = betaFeatures && typesetSignalNames ? untypesetLabels([...value.signal.map((s) => s?.name), ...edgesOf(value).map((x) => x.label)], nameTypesets) : [];
-    if (wait.length) return say(`Labels are not typeset yet (${wait.join(", ")}); export refused.`, true);
+    if (wait.length) return say(tpl(STR.labelsAreNotTypesetYet, { names: wait.join(", ") }), true);
     const steps = stepCount(value), plan = stepExportPlan({ stem: stem(), steps, frames: frameNames });
     try {
       for (const f of plan) {
@@ -606,7 +607,7 @@ export function mount(root, {
         save(f.format === "svg" ? new Blob([xml], { type: "image/svg+xml" }) : await pngBlob(xml), f.name);
         await new Promise((r) => setTimeout(r, 200));
       }
-      say(`Exported ${plan.length} files, one SVG and one PNG per step (${plan[0]?.name} to ${plan.at(-1)?.name}).`);
+      say(tpl(STR.exportedNFilesOneSvg, { n: plan.length, first: plan[0]?.name, last: plan.at(-1)?.name }));
     } catch (err) { say(err.message, true); } finally { stepMark = null; }
   });
 
@@ -616,7 +617,7 @@ export function mount(root, {
     store.set(storageKey, waveText(value));
     try { localStorage.removeItem(sendKey); } catch { /* storage unavailable */ }
     setFrames([]);
-    say("New: the diagram is empty.");
+    say(STR.newTheDiagramIsEmpty2);
   }
   // ---- to the Workbench's slide ----
   /** Per-step levels of each named signal, for the editor's frames: 0 1 X Z, or null where there is no level (data boxes). */
@@ -635,22 +636,22 @@ export function mount(root, {
   });
   life.on(root, "click", (e) => {
     if (!e.target.closest("[data-do=send]")) return;
-    if (!value.signal.length) return say("Nothing to send yet.", true);
+    if (!value.signal.length) return say(STR.nothingToSendYet, true);
     const svg = drawNow(false, true), dimensions = /<svg[^>]* width="([\d.]+)" height="([\d.]+)"/.exec(svg);
     store.set(sendKey, JSON.stringify({ svg, w: Number(dimensions[1]), h: Number(dimensions[2]), signals: signalLevels(), source: toWaveDrom(value), at: Date.now() }));
     onSend?.();
-    say("Sent: the slide's timing regions show this diagram, and the editor's cycles are filled from its steps.");
+    say(STR.sentTheSlideSTiming);
   });
   // Fit to the slide's first timing region (the slide is saved in the editor's figure, groups.slide; regions in 0.5 cm modules).
   listen("click", (e) => {
     if (!e.target.closest("[data-do=fit-slide]")) return;
     let region = null;
     try { region = (editorDataOf(JSON.parse((editorKey && store.get(editorKey)) || "{}")).slide?.regions ?? []).find((r) => r?.kind === "timing"); } catch { region = null; }
-    if (!region) return say("The slide has no timing region: pick a layout with one in the Workbench's Slide pane.", true);
+    if (!region) return say(STR.theSlideHasNoTiming, true);
     const px = (m) => Math.round(((m * 0.5) / 2.54) * 96 * 100) / 100;
     wIn.value = px(region.w); hIn.value = px(region.h);
     custom = true; render();
-    say(`Sized to ${(region.w * 0.5).toFixed(1)} x ${(region.h * 0.5).toFixed(1)} cm: the slide's timing region.`);
+    say(tpl(STR.sizedToWXH, { w: (region.w * 0.5).toFixed(1), h: (region.h * 0.5).toFixed(1) }));
   });
 
   const fromEditor = editorKey && store.get(editorKey);
@@ -660,22 +661,22 @@ export function mount(root, {
   /** Docked, the slide always shows the current diagram: no Send button needed. */
   function autoSend() {
     try { localStorage.setItem(sendKey, JSON.stringify({ svg: "", w: Number(wIn.value) || natural.w, h: Number(hIn.value) || natural.h, signals: signalLevels(), source: toWaveDrom(value), at: Date.now() })); }
-    catch (error) { say(`Could not sync timing levels to the schematic: ${error.message}`, true); }
+    catch (error) { say(tpl(STR.couldNotSyncTimingLevels, { message: error.message }), true); }
   }
   if (docked) autoSend();
   function setSignalLevels(step, levels) {
-    if (!Number.isInteger(step) || step < 0 || step >= 64) return { updated: false, error: "Choose a timing step from 1 to 64." };
-    if (!Object.values(levels ?? {}).some((level) => ["0", "1", "X", "Z"].includes(level))) return { updated: false, error: "The schematic has no named logic levels." };
+    if (!Number.isInteger(step) || step < 0 || step >= 64) return { updated: false, error: STR.chooseATimingStepFrom };
+    if (!Object.values(levels ?? {}).some((level) => ["0", "1", "X", "Z"].includes(level))) return { updated: false, error: STR.theSchematicHasNoNamed };
     // A frame the schematic pushes is one Undo step in this pane's history (Blake, E3 plan): commit records it.
     const r = setLevelsAt(value, step, levels);
     if (r.updated) commit(r.value, null);
-    return { updated: r.updated, missing: r.missing, error: r.updated ? null : "No timing signal matched the schematic's net labels." };
+    return { updated: r.updated, missing: r.missing, error: r.updated ? null : STR.noTimingSignalMatchedThe };
   }
   return { destroy() { life.dispose(); canvas?.destroy(); }, render, setCircuit, clear, fit: fitToView, showView, exportSvg, exportFrame,
     /** W3: show the names again from the host's labels (a port label or a signal label changed). */
     refreshNames() { nameTypesets.clear(); chipNames = null; chipTypesetRun++; renderChips(); render(); },
     exportAssets: async () => { const svg = svgText(); return { source: tidy(toWaveDrom(value)), svg, png: await pngBlob(svg) }; },
-    exportPng: async () => { try { save(await pngBlob(svgText()), `${stem()}.png`); say(`Exported ${stem()}.png at 300 dpi.`); } catch (err) { say(err.message, true); } },
+    exportPng: async () => { try { save(await pngBlob(svgText()), `${stem()}.png`); say(tpl(STR.exportedFilePngAt300, { file: stem() })); } catch (err) { say(err.message, true); } },
     setFrame(i) {
       frame = Number.isInteger(i) && i >= 0 && i < frameNames.length ? i : -1;
       frameSel.value = frame >= 0 ? String(frame) : "";

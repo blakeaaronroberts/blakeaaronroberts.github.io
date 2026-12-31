@@ -29,6 +29,6 @@ for (const [name, html] of [["page", pageShell("b")], ["dock", dockShell("b")]])
 
 Deno.test("UX2T3: edge-label input has a data-float label; legacy td-more fields are gone", async () => {
   const app = await Deno.readTextFile(new URL("../src/app.js", import.meta.url));
-  assert(/data-edge-f="label"[^>]*data-float="Label"/.test(app) || /data-float="Label"[^>]*data-edge-f="label"/.test(app), "edge label float");
+  assert(/data-edge-f="label"[^>]*data-float="\$\{STR\.label\}"/.test(app) || /data-float="\$\{STR\.label\}"[^>]*data-edge-f="label"/.test(app), "edge label float");
   assert(!/data-prop=/.test(app), "no legacy data-prop markup");
 });

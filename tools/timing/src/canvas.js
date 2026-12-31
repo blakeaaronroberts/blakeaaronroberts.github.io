@@ -27,6 +27,7 @@
 // the first step and drag (or click, then click the second; from the keyboard, A, move, Enter). A click on an arrow
 // chooses it: the arrow strip sets its shape and label, Delete removes it. Every gesture is one Undo step.
 
+import { STRINGS as STR, fill as tpl } from "./strings.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { arrowGuide, hitTest } from "./hit.js";
 import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
@@ -273,7 +274,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       const g = geometry(), c = g && hitTest(g, pointOf(e, g), { tolerance: 0 });
       drawOverlay();
       if (c?.kind === "cell" && editableIn(c.lane) && (c.lane !== d.from.lane || c.step !== d.from.step)) finishArrow({ lane: c.lane, step: c.step });
-      else if (arrowFrom) { say(`Arrow from ${laneName(arrowFrom.lane)}, step ${arrowFrom.step + 1}: click where it ends.`); drawOverlay(); }
+      else if (arrowFrom) { say(tpl(STR.arrowFromLaneStepStep, { lane: laneName(arrowFrom.lane), step: arrowFrom.step + 1 })); drawOverlay(); }
       return;
     }
     history.end(value());
@@ -298,7 +299,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     setFocus({ lane: c.lane, step: c.step, anchor: null });
     run(dragIntent(value(), c.lane, c.step, c.step));
   }
-  const laneName = (lane) => value().signal[lane]?.name || `lane ${lane + 1}`;
+  const laneName = (lane) => value().signal[lane]?.name || tpl(STR.laneN, { n: lane + 1 });
   /** The Arrow button, the A key: arm or disarm the tool; `from` (the keyboard) names the first step at once. */
   function setArmed(on, from = null) {
     armed = on;
@@ -362,7 +363,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     arrowStripEl.hidden = !choices.length || grid.hidden;
     if (!arrowStripEl.hidden) {
       const key = choices.map((c) => c.label).join("\u0001");
-      if (key !== edgesKey) { edgesKey = key; edgeSel.options = [["", "None chosen"], ...choices.map((c) => [String(c.edge), c.label])]; }
+      if (key !== edgesKey) { edgesKey = key; edgeSel.options = [["", STR.noneChosen], ...choices.map((c) => [String(c.edge), c.label])]; }
       edgeSel.value = selEdge === null ? "" : String(selEdge);
       const o = selEdge === null ? null : edgeOptions(v, selEdge);
       shapeSel.disabled = labelIn.disabled = !o;
@@ -534,14 +535,14 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     closeField(false);
     const v = value(), f = textField(v, geometry(), intent);
     if (!f || !wrap) return false;
-    const name = v.signal[f.lane].name || `lane ${f.lane + 1}`;
+    const name = v.signal[f.lane].name || tpl(STR.laneN, { n: f.lane + 1 });
     const el = document.createElement("input");
     el.type = "text";
     el.className = "td-inplace";
     el.value = f.text;
     el.spellcheck = false;
     el.autocomplete = "off";
-    el.setAttribute("aria-label", f.kind === "name" ? `Name of ${name}` : `Label of the value on ${name} at step ${f.step + 1}`);
+    el.setAttribute("aria-label", f.kind === "name" ? tpl(STR.nameOfName, { name }) : tpl(STR.labelOfTheValueOn, { name, step: f.step + 1 }));
     field = { el, f, returnTo };
     wrap.append(el);
     placeField();
@@ -638,9 +639,9 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     addMenu.setAttribute("role", "menu");
     addMenu.setAttribute("aria-labelledby", addBtn.id);
     // a node's name is typeset as it is on the drawing (the chips of the Edit tab did this); its accessible name stays the plain text
-    addMenu.innerHTML = (items.length ? items.map((i) => item(`data-add="${esc(i.name)}" aria-label="${esc(i.name)}"`, i.name, i.present, typesetNames ? `\\(${esc(typesetNames.tex(i.name))}\\)` : null)).join("") : item("data-add-none", "No circuit yet: draw one in the Workbench, or open a circuit file.", true))
+    addMenu.innerHTML = (items.length ? items.map((i) => item(`data-add="${esc(i.name)}" aria-label="${esc(i.name)}"`, i.name, i.present, typesetNames ? `\\(${esc(typesetNames.tex(i.name))}\\)` : null)).join("") : item("data-add-none", STR.noCircuitYetDrawOne, true))
       + '<div class="td-menu-sep" role="separator"></div>'
-      + item("data-add-all", "All", !items.some((i) => !i.present)) + item("data-add-other", "Other…") + item("data-add-spacer", "Spacer");
+      + item("data-add-all", STR.all, !items.some((i) => !i.present)) + item("data-add-other", STR.other) + item("data-add-spacer", STR.spacer);
     document.body.append(addMenu);
     addBtn.setAttribute("aria-expanded", "true");
     const r = addBtn.getBoundingClientRect(), m = addMenu.getBoundingClientRect();
@@ -650,7 +651,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       typesetNames.run(m, items.map((i) => i.name)).catch((error) => {
         if (m !== addMenu) return;
         for (const b of m.querySelectorAll("[data-add]")) b.textContent = b.dataset.add;
-        say(`Could not typeset node names: ${error.message}`, true);
+        say(tpl(STR.couldNotTypesetNodeNames, { message: error.message }), true);
       });
     }
     const buttons = [...addMenu.querySelectorAll("button")];
@@ -718,11 +719,11 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     closeMenu();
     const v = value(), sig = v.signal[at.lane];
     if (!sig) return;
-    const cur = segmentAt(sig, at.step).ch, now = cur === "2" ? "=" : cur, name = sig.name || `lane ${at.lane + 1}`;
+    const cur = segmentAt(sig, at.step).ch, now = cur === "2" ? "=" : cur, name = sig.name || tpl(STR.laneN, { n: at.lane + 1 });
     menu = document.createElement("div");
     menu.className = "td-level-menu";
     menu.setAttribute("role", "menu");
-    menu.setAttribute("aria-label", `Level of ${name} at step ${at.step + 1}`);
+    menu.setAttribute("aria-label", tpl(STR.levelOfNameAtStep, { name, step: at.step + 1 }));
     menu.innerHTML = LEVEL_MENU.map((m) => `<button type="button" role="menuitemradio" aria-checked="${m.value === now}" data-level="${esc(m.value)}" tabindex="-1"><span class="td-level-key">${esc(menuKey(m.value))}</span> ${esc(m.label)}</button>`).join("");
     document.body.append(menu);
     const r = menu.getBoundingClientRect();
@@ -801,7 +802,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       case "cancel":
         e.preventDefault();
         if (cancelDrag()) { if (armed) setArmed(false); return; }
-        if (armed) { setArmed(false); say("Arrow cancelled."); return; }
+        if (armed) { setArmed(false); say(STR.arrowCancelled); return; }
         if (selEdge !== null) { selEdge = null; syncArrows(); return; }
         if (focus?.anchor !== null) setFocus({ ...focus, anchor: null });
         return;
@@ -810,7 +811,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
         e.preventDefault();
         if (busy() || !focus) return;
         if (armed && arrowFrom) {   // Enter ends the arrow begun with A, at the step the focus is on
-          if (focus.lane === arrowFrom.lane && focus.step === arrowFrom.step) return say("Move to a different step first, then press Enter.");
+          if (focus.lane === arrowFrom.lane && focus.step === arrowFrom.step) return say(STR.moveToADifferentStep);
           return finishArrow({ lane: focus.lane, step: focus.step });
         }
         openField({ op: "label-start", lane: focus.lane, step: focus.step });
@@ -818,10 +819,10 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       case "reorder": e.preventDefault(); if (!busy() && focus) reorder(focus.lane, focus.lane + intent.by); setFocus(focus, true); return;
       case "arrow-start":
         e.preventDefault();
-        if (armed) { setArmed(false); say("Arrow cancelled."); return; }
+        if (armed) { setArmed(false); say(STR.arrowCancelled); return; }
         if (busy() || !focus || !editableIn(focus.lane)) return;
         setArmed(true, { lane: focus.lane, step: focus.step });
-        say(`Arrow from ${laneName(focus.lane)}, step ${focus.step + 1}: move to where it ends, then press Enter.`);
+        say(tpl(STR.arrowFromLaneStepStep2, { lane: laneName(focus.lane), step: focus.step + 1 }));
         return;
       case "move": case "insert": case "delete": case "delay":
         e.preventDefault();
@@ -836,9 +837,9 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     const act = e.target.closest("[data-do]")?.dataset.do;
     if (act === "undo" || act === "redo") { cancelDrag(); run({ op: act }); }
     if (act === "add-spacer") { cancelDrag(); run({ op: "add-spacer" }); }
-    if (act === "arrow") { cancelDrag(); if (armed) setArmed(false); else { setArmed(true); say("Arrow: press the first step and drag to the second."); } }
+    if (act === "arrow") { cancelDrag(); if (armed) setArmed(false); else { setArmed(true); say(STR.arrowPressTheFirstStep); } }
     if (act === "add-step" || act === "remove-step") {
-      if (!focus) return say("Choose a step first.");
+      if (!focus) return say(STR.chooseAStepFirst);
       const intent = atFocus({ op: act === "add-step" ? "insert" : "delete", count: 1 }, focus, value());
       run(intent);
       grid.focus({ preventScroll: true });
